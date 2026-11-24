@@ -12,8 +12,8 @@ jobs:
       # Skip local-only dev/eval/scaffolding tools in CI.
       MISE_DISABLE_TOOLS: node,npm:promptfoo,npm:skills,gh,pre-commit
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
       - name: Verify tools and restore development skills
         run: |
           biome ci Taskfile.yml
@@ -21,3 +21,7 @@ jobs:
           apm install --frozen
       - name: Run full verification gate
         run: task check
+      - name: Verify marketplace.json is up to date
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: apm pack --check-clean

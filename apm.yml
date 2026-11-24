@@ -24,18 +24,17 @@ marketplace:
       path: marketplace.json
   packages:
     - name: mise-usage
+      description: Configure tools, versions, and environment variables with mise-en-place.
       source: ./skills/mise-usage
     - name: my-skill-creator
+      description: Create, update, review, and evaluate skills in the agent-skills catalog.
       source: ./skills/my-skill-creator
     - name: openai-harness-engineer
+      description: Design, audit, shrink, and harden repository agent harnesses.
       source: ./skills/openai-harness-engineer
     - name: taskfile-authoring
+      description: Write, review, refactor, and lint Go Task Taskfile.yml workflows.
       source: ./skills/taskfile-authoring
-    - name: skill-creator
-      source: https://github.com/openai/skills
-      subdir: skills/.system/skill-creator
-      ref: 49f948faa9258a0c61caceaf225e179651397431
-      license: Apache-2.0
     - name: adding-dbt-unit-test
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/adding-dbt-unit-test
@@ -46,21 +45,11 @@ marketplace:
       subdir: skills/dbt/skills/answering-natural-language-questions-with-dbt
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
-    - name: attach-db
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/attach-db
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
     - name: building-dbt-semantic-layer
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/building-dbt-semantic-layer
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
-    - name: coding-standards
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/coding-standards
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
     - name: colima
       source: https://github.com/abiosoft/colima
       subdir: skills
@@ -71,21 +60,6 @@ marketplace:
       subdir: skills/dbt/skills/configuring-dbt-mcp-server
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
-    - name: convert-file
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/convert-file
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
-    - name: create-kit-v3
-      source: https://github.com/docker/sandbox-kit-spec
-      subdir: skills/create-kit-v3
-      ref: 4d932451613f8df89c8468e2bb7c5286882897ca
-      license: Apache-2.0
-    - name: data-science
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/data-science
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
     - name: dlt-skill
       source: https://github.com/untitled-data-company/data-skills
       subdir: skills/dlt-skill
@@ -116,6 +90,11 @@ marketplace:
       subdir: skills/docker-compose-patterns
       ref: caeee2024f7527d890a29dd1732b62a112f56d0e
       license: Apache-2.0
+    - name: docker-create-kit-v3
+      source: https://github.com/docker/sandbox-kit-spec
+      subdir: skills/create-kit-v3
+      ref: 4d932451613f8df89c8468e2bb7c5286882897ca
+      license: Apache-2.0
     - name: docker-destructive-guardrails
       source: https://github.com/docker/skills
       subdir: skills/docker-destructive-guardrails
@@ -141,9 +120,49 @@ marketplace:
       subdir: skills/docker-sandboxes-network-credentials
       ref: caeee2024f7527d890a29dd1732b62a112f56d0e
       license: Apache-2.0
+    - name: duckdb-attach-db
+      source: https://github.com/duckdb/duckdb-skills
+      subdir: skills/attach-db
+      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
+      license: MIT
+    - name: duckdb-convert-file
+      source: https://github.com/duckdb/duckdb-skills
+      subdir: skills/convert-file
+      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
+      license: MIT
     - name: duckdb-docs
       source: https://github.com/duckdb/duckdb-skills
       subdir: skills/duckdb-docs
+      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
+      license: MIT
+    - name: duckdb-install
+      source: https://github.com/duckdb/duckdb-skills
+      subdir: skills/install-duckdb
+      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
+      license: MIT
+    - name: duckdb-query
+      source: https://github.com/duckdb/duckdb-skills
+      subdir: skills/query
+      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
+      license: MIT
+    - name: duckdb-read-file
+      source: https://github.com/duckdb/duckdb-skills
+      subdir: skills/read-file
+      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
+      license: MIT
+    - name: duckdb-read-memories
+      source: https://github.com/duckdb/duckdb-skills
+      subdir: skills/read-memories
+      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
+      license: MIT
+    - name: duckdb-s3-explore
+      source: https://github.com/duckdb/duckdb-skills
+      subdir: skills/s3-explore
+      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
+      license: MIT
+    - name: duckdb-spatial
+      source: https://github.com/duckdb/duckdb-skills
+      subdir: skills/spatial
       ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
       license: MIT
     - name: fetching-dbt-docs
@@ -151,11 +170,6 @@ marketplace:
       subdir: skills/dbt/skills/fetching-dbt-docs
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
-    - name: install-duckdb
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/install-duckdb
-      ref: 6e57977a89d6e0582a97c62051d382a1a6b4733c
-      license: MIT
     - name: lean-bisect
       source: https://github.com/leanprover/skills
       subdir: skills/lean-bisect
@@ -164,6 +178,11 @@ marketplace:
     - name: lean-mwe
       source: https://github.com/leanprover/skills
       subdir: skills/lean-mwe
+      ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
+      license: Apache-2.0
+    - name: lean-nightly-testing
+      source: https://github.com/leanprover/skills
+      subdir: skills/nightly-testing
       ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
       license: Apache-2.0
     - name: lean-pr
@@ -201,31 +220,41 @@ marketplace:
       subdir: skills/mathlib-review
       ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
       license: Apache-2.0
-    - name: nightly-testing
-      source: https://github.com/leanprover/skills
-      subdir: skills/nightly-testing
-      ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
+    - name: openai-skill-creator
+      source: https://github.com/openai/skills
+      subdir: skills/.system/skill-creator
+      ref: 49f948faa9258a0c61caceaf225e179651397431
       license: Apache-2.0
-    - name: query
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/query
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
+    - name: python-coding-standards
+      source: https://github.com/ludo-technologies/python-best-practices
+      subdir: skills/coding-standards
+      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
+      license: MIT
+    - name: python-data-science
+      source: https://github.com/ludo-technologies/python-best-practices
+      subdir: skills/data-science
+      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
+      license: MIT
+    - name: python-testing
+      source: https://github.com/ludo-technologies/python-best-practices
+      subdir: skills/testing
+      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
+      license: MIT
+    - name: python-tooling
+      source: https://github.com/ludo-technologies/python-best-practices
+      subdir: skills/tooling
+      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
+      license: MIT
+    - name: python-web-application
+      source: https://github.com/ludo-technologies/python-best-practices
+      subdir: skills/web-application
+      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
       license: MIT
     - name: querying-the-dbt-information-schema
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/querying-the-dbt-information-schema
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
-    - name: read-file
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/read-file
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
-    - name: read-memories
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/read-memories
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
     - name: review-and-refactor
       source: https://github.com/github/awesome-copilot
       subdir: skills/review-and-refactor
@@ -241,26 +270,6 @@ marketplace:
       subdir: skills/dbt/skills/running-dbt-commands
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
-    - name: s3-explore
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/s3-explore
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
-    - name: spatial
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/spatial
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
-    - name: testing
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/testing
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
-    - name: tooling
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/tooling
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
     - name: troubleshooting-dbt-job-errors
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/troubleshooting-dbt-job-errors
@@ -286,11 +295,6 @@ marketplace:
       subdir: plugins/astral/skills/uv
       ref: 855418fb9ebfada49a8345a5c3ada9db2cdc2419
       license: Apache-2.0 OR MIT
-    - name: web-application
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/web-application
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
     - name: working-with-dbt-mesh
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/working-with-dbt-mesh
