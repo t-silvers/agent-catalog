@@ -45,6 +45,26 @@ marketplace:
       subdir: skills/dbt/skills/answering-natural-language-questions-with-dbt
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
+    - name: astral-ruff
+      source: https://github.com/astral-sh/agent-plugins
+      subdir: plugins/astral/skills/ruff
+      ref: 855418fb9ebfada49a8345a5c3ada9db2cdc2419
+      license: Apache-2.0 OR MIT
+    - name: astral-ty
+      source: https://github.com/astral-sh/agent-plugins
+      subdir: plugins/astral/skills/ty
+      ref: 855418fb9ebfada49a8345a5c3ada9db2cdc2419
+      license: Apache-2.0 OR MIT
+    - name: astral-uv
+      source: https://github.com/astral-sh/agent-plugins
+      subdir: plugins/astral/skills/uv
+      ref: 855418fb9ebfada49a8345a5c3ada9db2cdc2419
+      license: Apache-2.0 OR MIT
+    - name: awesome-copilot-review-and-refactor
+      source: https://github.com/github/awesome-copilot
+      subdir: skills/review-and-refactor
+      ref: f10fdb8b2660ce85c98f220b2f1ca24653768a5c
+      license: MIT
     - name: building-dbt-semantic-layer
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/building-dbt-semantic-layer
@@ -60,11 +80,6 @@ marketplace:
       subdir: skills/dbt/skills/configuring-dbt-mcp-server
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
-    - name: dlt-skill
-      source: https://github.com/untitled-data-company/data-skills
-      subdir: skills/dlt-skill
-      ref: 639351f1838d3e2a5e625d2b1290753ed9313cf2
-      license: MIT
     - name: docker-agent-config
       source: https://github.com/docker/skills
       subdir: skills/docker-agent-config
@@ -90,11 +105,6 @@ marketplace:
       subdir: skills/docker-compose-patterns
       ref: caeee2024f7527d890a29dd1732b62a112f56d0e
       license: Apache-2.0
-    - name: docker-create-kit-v3
-      source: https://github.com/docker/sandbox-kit-spec
-      subdir: skills/create-kit-v3
-      ref: 4d932451613f8df89c8468e2bb7c5286882897ca
-      license: Apache-2.0
     - name: docker-destructive-guardrails
       source: https://github.com/docker/skills
       subdir: skills/docker-destructive-guardrails
@@ -109,6 +119,11 @@ marketplace:
       source: https://github.com/docker/skills
       subdir: skills/docker-project-foundations
       ref: caeee2024f7527d890a29dd1732b62a112f56d0e
+      license: Apache-2.0
+    - name: docker-sandbox-create-kit-v3
+      source: https://github.com/docker/sandbox-kit-spec
+      subdir: skills/create-kit-v3
+      ref: 4d932451613f8df89c8468e2bb7c5286882897ca
       license: Apache-2.0
     - name: docker-sandboxes-lifecycle
       source: https://github.com/docker/skills
@@ -200,6 +215,31 @@ marketplace:
       subdir: skills/lean-setup
       ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
       license: Apache-2.0
+    - name: ludo-python-coding-standards
+      source: https://github.com/ludo-technologies/python-best-practices
+      subdir: skills/coding-standards
+      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
+      license: MIT
+    - name: ludo-python-data-science
+      source: https://github.com/ludo-technologies/python-best-practices
+      subdir: skills/data-science
+      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
+      license: MIT
+    - name: ludo-python-testing
+      source: https://github.com/ludo-technologies/python-best-practices
+      subdir: skills/testing
+      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
+      license: MIT
+    - name: ludo-python-tooling
+      source: https://github.com/ludo-technologies/python-best-practices
+      subdir: skills/tooling
+      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
+      license: MIT
+    - name: ludo-python-web-application
+      source: https://github.com/ludo-technologies/python-best-practices
+      subdir: skills/web-application
+      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
+      license: MIT
     - name: maintaining-dbt-documentation
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/maintaining-dbt-documentation
@@ -225,46 +265,11 @@ marketplace:
       subdir: skills/.system/skill-creator
       ref: 49f948faa9258a0c61caceaf225e179651397431
       license: Apache-2.0
-    - name: python-coding-standards
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/coding-standards
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
-    - name: python-data-science
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/data-science
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
-    - name: python-testing
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/testing
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
-    - name: python-tooling
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/tooling
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
-    - name: python-web-application
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/web-application
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
     - name: querying-the-dbt-information-schema
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/querying-the-dbt-information-schema
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
-    - name: review-and-refactor
-      source: https://github.com/github/awesome-copilot
-      subdir: skills/review-and-refactor
-      ref: f10fdb8b2660ce85c98f220b2f1ca24653768a5c
-      license: MIT
-    - name: ruff
-      source: https://github.com/astral-sh/agent-plugins
-      subdir: plugins/astral/skills/ruff
-      ref: 855418fb9ebfada49a8345a5c3ada9db2cdc2419
-      license: Apache-2.0 OR MIT
     - name: running-dbt-commands
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/running-dbt-commands
@@ -275,11 +280,11 @@ marketplace:
       subdir: skills/dbt/skills/troubleshooting-dbt-job-errors
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
-    - name: ty
-      source: https://github.com/astral-sh/agent-plugins
-      subdir: plugins/astral/skills/ty
-      ref: 855418fb9ebfada49a8345a5c3ada9db2cdc2419
-      license: Apache-2.0 OR MIT
+    - name: untitled-data-dlt
+      source: https://github.com/untitled-data-company/data-skills
+      subdir: skills/dlt-skill
+      ref: 639351f1838d3e2a5e625d2b1290753ed9313cf2
+      license: MIT
     - name: using-dbt-for-analytics-engineering
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/using-dbt-for-analytics-engineering
@@ -290,11 +295,6 @@ marketplace:
       subdir: skills/dbt/skills/using-dbt-state
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
-    - name: uv
-      source: https://github.com/astral-sh/agent-plugins
-      subdir: plugins/astral/skills/uv
-      ref: 855418fb9ebfada49a8345a5c3ada9db2cdc2419
-      license: Apache-2.0 OR MIT
     - name: working-with-dbt-mesh
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/working-with-dbt-mesh

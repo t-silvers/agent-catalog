@@ -50,6 +50,54 @@
       }
     },
     {
+      "name": "astral-ruff",
+      "license": "Apache-2.0 OR MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/astral-sh/agent-plugins",
+        "path": "plugins/astral/skills/ruff",
+        "ref": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "sha": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "astral-ty",
+      "license": "Apache-2.0 OR MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/astral-sh/agent-plugins",
+        "path": "plugins/astral/skills/ty",
+        "ref": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "sha": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "astral-uv",
+      "license": "Apache-2.0 OR MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/astral-sh/agent-plugins",
+        "path": "plugins/astral/skills/uv",
+        "ref": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "sha": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "awesome-copilot-review-and-refactor",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/github/awesome-copilot",
+        "path": "skills/review-and-refactor",
+        "ref": "f10fdb8b2660ce85c98f220b2f1ca24653768a5c",
+        "sha": "f10fdb8b2660ce85c98f220b2f1ca24653768a5c",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
       "name": "building-dbt-semantic-layer",
       "license": "Apache-2.0",
       "source": {
@@ -82,18 +130,6 @@
         "path": "skills/dbt/skills/configuring-dbt-mcp-server",
         "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
         "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "dlt-skill",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/untitled-data-company/data-skills",
-        "path": "skills/dlt-skill",
-        "ref": "639351f1838d3e2a5e625d2b1290753ed9313cf2",
-        "sha": "639351f1838d3e2a5e625d2b1290753ed9313cf2",
         "tag_pattern": "v{version}"
       }
     },
@@ -158,18 +194,6 @@
       }
     },
     {
-      "name": "docker-create-kit-v3",
-      "license": "Apache-2.0",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/docker/sandbox-kit-spec",
-        "path": "skills/create-kit-v3",
-        "ref": "4d932451613f8df89c8468e2bb7c5286882897ca",
-        "sha": "4d932451613f8df89c8468e2bb7c5286882897ca",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
       "name": "docker-destructive-guardrails",
       "license": "Apache-2.0",
       "source": {
@@ -202,6 +226,18 @@
         "path": "skills/docker-project-foundations",
         "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
         "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-sandbox-create-kit-v3",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/sandbox-kit-spec",
+        "path": "skills/create-kit-v3",
+        "ref": "4d932451613f8df89c8468e2bb7c5286882897ca",
+        "sha": "4d932451613f8df89c8468e2bb7c5286882897ca",
         "tag_pattern": "v{version}"
       }
     },
@@ -422,6 +458,66 @@
       }
     },
     {
+      "name": "ludo-python-coding-standards",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ludo-technologies/python-best-practices",
+        "path": "skills/coding-standards",
+        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "ludo-python-data-science",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ludo-technologies/python-best-practices",
+        "path": "skills/data-science",
+        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "ludo-python-testing",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ludo-technologies/python-best-practices",
+        "path": "skills/testing",
+        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "ludo-python-tooling",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ludo-technologies/python-best-practices",
+        "path": "skills/tooling",
+        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "ludo-python-web-application",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ludo-technologies/python-best-practices",
+        "path": "skills/web-application",
+        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
       "name": "maintaining-dbt-documentation",
       "license": "Apache-2.0",
       "source": {
@@ -482,66 +578,6 @@
       }
     },
     {
-      "name": "python-coding-standards",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/ludo-technologies/python-best-practices",
-        "path": "skills/coding-standards",
-        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "python-data-science",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/ludo-technologies/python-best-practices",
-        "path": "skills/data-science",
-        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "python-testing",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/ludo-technologies/python-best-practices",
-        "path": "skills/testing",
-        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "python-tooling",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/ludo-technologies/python-best-practices",
-        "path": "skills/tooling",
-        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "python-web-application",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/ludo-technologies/python-best-practices",
-        "path": "skills/web-application",
-        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
       "name": "querying-the-dbt-information-schema",
       "license": "Apache-2.0",
       "source": {
@@ -550,30 +586,6 @@
         "path": "skills/dbt/skills/querying-the-dbt-information-schema",
         "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
         "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "review-and-refactor",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/github/awesome-copilot",
-        "path": "skills/review-and-refactor",
-        "ref": "f10fdb8b2660ce85c98f220b2f1ca24653768a5c",
-        "sha": "f10fdb8b2660ce85c98f220b2f1ca24653768a5c",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "ruff",
-      "license": "Apache-2.0 OR MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/astral-sh/agent-plugins",
-        "path": "plugins/astral/skills/ruff",
-        "ref": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
-        "sha": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
         "tag_pattern": "v{version}"
       }
     },
@@ -602,14 +614,14 @@
       }
     },
     {
-      "name": "ty",
-      "license": "Apache-2.0 OR MIT",
+      "name": "untitled-data-dlt",
+      "license": "MIT",
       "source": {
         "source": "git-subdir",
-        "url": "https://github.com/astral-sh/agent-plugins",
-        "path": "plugins/astral/skills/ty",
-        "ref": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
-        "sha": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "url": "https://github.com/untitled-data-company/data-skills",
+        "path": "skills/dlt-skill",
+        "ref": "639351f1838d3e2a5e625d2b1290753ed9313cf2",
+        "sha": "639351f1838d3e2a5e625d2b1290753ed9313cf2",
         "tag_pattern": "v{version}"
       }
     },
@@ -634,18 +646,6 @@
         "path": "skills/dbt/skills/using-dbt-state",
         "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
         "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "uv",
-      "license": "Apache-2.0 OR MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/astral-sh/agent-plugins",
-        "path": "plugins/astral/skills/uv",
-        "ref": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
-        "sha": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
         "tag_pattern": "v{version}"
       }
     },

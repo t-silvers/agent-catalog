@@ -17,7 +17,7 @@ dependencies:
   apm:
     - { name: taskfile-authoring, marketplace: agent-skills }
     - { name: mise-usage, marketplace: agent-skills }
-    - { name: review-and-refactor, marketplace: agent-skills }
+    - { name: awesome-copilot-review-and-refactor, marketplace: agent-skills }
 ```
 
 Install from your project root, then commit `apm.yml`, `apm.lock.yaml`, and `.gitignore`:
@@ -38,8 +38,8 @@ If a project already declares the `agent-skills` marketplace (or you registered 
 
 ```sh
 task browse
-task install NAME=review-and-refactor PROJECT=../my-project
-task uninstall NAME=review-and-refactor PROJECT=../my-project
+task install NAME=awesome-copilot-review-and-refactor PROJECT=../my-project
+task uninstall NAME=awesome-copilot-review-and-refactor PROJECT=../my-project
 ```
 
 For previewing unreleased local edits in another project before pushing, point `source` at your local `./apm.yml` or register it explicitly (see [docs/workflow-reference.md](docs/workflow-reference.md#local-preview-and-registration)).
@@ -124,12 +124,12 @@ skills find <query>
 
 # Add a reviewed upstream skill (40-char commit SHA) and rebuild marketplace.json
 task catalog:add -- https://github.com/github/awesome-copilot \
-  --name review-and-refactor --subdir skills/review-and-refactor \
+  --name awesome-copilot-review-and-refactor --subdir skills/review-and-refactor \
   --ref f10fdb8b2660ce85c98f220b2f1ca24653768a5c
 task catalog:build
 
 # Remove a catalog entry and rebuild marketplace.json
-task catalog:remove NAME=review-and-refactor
+task catalog:remove NAME=awesome-copilot-review-and-refactor
 task catalog:build
 
 # Refresh offline references (e.g., skills/mise-usage/references/docs.md)
