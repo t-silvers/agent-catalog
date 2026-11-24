@@ -1,0 +1,17 @@
+[tools]
+apm = "0.38.1"
+biome = "latest"
+gh = "latest"
+node = "lts"
+pre-commit = "latest"
+python = "3.14"
+task = "latest"
+uv = "latest"
+"github:Fission-AI/OpenSpec" = "2"
+"npm:promptfoo" = "latest"
+"npm:skills" = "latest"
+"pipx:cisco-ai-skill-scanner" = "latest"
+"pipx:git+https://github.com/agentskills/agentskills#subdirectory=skills-ref" = "main"
+
+[settings.pipx]
+uvx = true

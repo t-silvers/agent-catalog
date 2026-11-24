@@ -1,0 +1,7 @@
+version: '3'
+
+tasks:
+  status:
+    desc: Print the service status
+    cmds:
+      - echo ready

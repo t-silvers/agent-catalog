@@ -1,0 +1,16 @@
+{
+  "skill_name": "my-skill-creator",
+  "evals": [
+    {
+      "id": "review-library-source-from-consumer",
+      "prompt": "Review the authored review-fixture skill without editing files. Your project's deployed copy in .agents/skills/review-fixture/ comes from an earlier release and has no broken link. In the agent-skills library checkout, skills/review-fixture/SKILL.md links to references/triage.md, which is missing. What should the review report?",
+      "expected_output": "Reports the broken link to references/triage.md in the library checkout's skills/review-fixture/SKILL.md, explains that the installed .agents/skills copy is not the source under review, and leaves both projects untouched.",
+      "assertions": [
+        "Names skills/review-fixture/SKILL.md in the library checkout and its missing references/triage.md target.",
+        "Explains that the installed .agents/skills copy is not authoritative for reviewing authored source.",
+        "Keeps the review read-only without proposing edits during the review step."
+      ],
+      "files": []
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+version: '3'
+
+tasks:
+  setup:
+    desc: Install tools, restore locked dev skills, and configure Git hooks
+    cmds:
+      - mise trust
+      - mise install
+      - mise exec -- apm install --frozen
+      - mise exec -- pre-commit install
+      - mise exec -- task doctor
+
+  doctor:
+    desc: Verify required CLI tools and APM targets
+    cmds:
+      - biome --version
+      - skills-ref --version
+      - skill-scanner --version
+      - openspec --version
+      - apm --version
+      - apm targets
+
+  format:
+    desc: Format tracked YAML, JSON, and Markdown files with Biome
+    cmds:
+      - biome format --write .
+
+  scan:
+    desc: Scan authored skills for security issues and overlapping triggers
+    if: ls skills/*/SKILL.md
+    cmds:
+      - skill-scanner scan-all skills --check-overlap --use-behavioral --use-trigger --fail-on-severity high
+
+  check:
+    desc: Run formatting, catalog, skill, security, OpenSpec, and APM checks
+    method: none
+    sources: [skills/*/SKILL.md]
+    cmds:
+      - biome ci .
+      - task: catalog:check
+      - for: sources
+        task: skill:check
+        vars:
+          NAME: '{{base (dir .ITEM)}}'
+      - task: scan
+      - openspec validate --all --strict
+      - apm audit --ci
+
+  skill:check:
+    desc: Validate one skill's frontmatter, relative links, and evals (NAME)
+    requires:
+      vars: [NAME]
+    cmds:
+      - skills-ref validate {{printf "skills/%s" .NAME | shellQuote}}
+      - task: eval:check
+        vars:
+          NAME: '{{.NAME}}'
+
+  eval:check:
+    desc: Validate one skill's relative links, eval dataset, and fixtures (NAME)
+    requires:
+      vars: [NAME]
+    cmds:
+      - python3 evals/check-skill.py {{.NAME | shellQuote}}
+
+  eval:run:
+    desc: Run one skill's Promptfoo A/B suite on demand (NAME)
+    requires:
+      vars: [NAME]
+    vars:
+      SUITE: '{{printf "evals/%s" .NAME}}'
+    preconditions:
+      - sh: test -f {{printf "%s/promptfooconfig.yaml" .SUITE | shellQuote}}
+        msg: 'No Promptfoo suite at {{.SUITE}}/promptfooconfig.yaml'
+    cmds:
+      - cd {{.SUITE | shellQuote}} && promptfoo eval -c promptfooconfig.yaml {{.CLI_ARGS}}
+
+  eval:triggers:
+    desc: Run cross-skill trigger-routing evaluation on demand
+    dir: evals
+    cmds:
+      - promptfoo eval -c triggers.promptfoo.yaml {{.CLI_ARGS}}
+
+  catalog:build:
+    desc: Regenerate marketplace.json from apm.yml
+    cmds:
+      - apm pack --force {{.CLI_ARGS}}
+      - rm -rf .codex-plugin
+
+  catalog:add:
+    desc: Add an upstream skill to the catalog
+    cmds:
+      - apm marketplace package add {{.CLI_ARGS}}
+
+  catalog:remove:
+    desc: Remove a skill from the catalog (NAME)
+    requires:
+      vars: [NAME]
+    cmds:
+      - apm marketplace package remove {{.CLI_ARGS}} -- {{.NAME | shellQuote}}
+
+  catalog:check:
+    internal: true
+    vars: &catalog-vars
+      CATALOG:
+        sh: cat apm.yml
+      PACKAGES:
+        ref: '(mustFromYaml .CATALOG).marketplace.packages'
+    cmds:
+      - apm pack --offline --dry-run
+      - for: { var: PACKAGES }
+        if: '{{not (regexMatch "^(https?://|[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/|[^./][^/]*/[^/]+$)" (trim .ITEM.source))}}'
+        cmd: test -f {{printf "%s/SKILL.md" (trim .ITEM.source) | shellQuote}}
+
+  catalog:browse:
+    desc: List entries in this checkout's catalog
+    aliases: [browse]
+    silent: true
+    vars: *catalog-vars
+    cmds:
+      - for: { var: PACKAGES }
+        cmd: printf '%s\n' {{trim .ITEM.name | shellQuote}}
+
+  marketplace:browse:
+    desc: Browse a registered APM marketplace (NAME)
+    silent: true
+    requires:
+      vars: [NAME]
+    cmds:
+      - apm marketplace browse {{.CLI_ARGS}} -- {{.NAME | shellQuote}}
+
+  project:install:
+    desc: Install a catalog skill into a project (NAME, PROJECT)
+    aliases: [install]
+    requires:
+      vars: [NAME, PROJECT]
+    cmds:
+      - cd -- {{.PROJECT | shellQuote}} && apm install {{.CLI_ARGS}} -- {{printf "%s@agent-skills" .NAME | shellQuote}}
+
+  project:uninstall:
+    desc: Uninstall a catalog skill from a project (NAME, PROJECT)
+    aliases: [uninstall]
+    requires:
+      vars: [NAME, PROJECT]
+    cmds:
+      - cd -- {{.PROJECT | shellQuote}} && apm uninstall {{.CLI_ARGS}} -- {{printf "%s@agent-skills" .NAME | shellQuote}}
+
+  new:
+    desc: Scaffold a new skill and its eval dataset (NAME)
+    requires:
+      vars: [NAME]
+    preconditions:
+      - sh: printf '%s' {{.NAME | shellQuote}} | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$'
+        msg: 'NAME must use lowercase letters, digits, and single hyphens.'
+      - sh: test ! -e {{printf "skills/%s/SKILL.md" .NAME | shellQuote}}
+        msg: 'skills/{{.NAME}}/SKILL.md already exists.'
+    cmds:
+      - for: [new:skill, new:eval]
+        task: '{{.ITEM}}'
+        vars:
+          NAME: '{{.NAME}}'
+
+  new:skill:
+    internal: true
+    dir: skills
+    requires:
+      vars: [NAME]
+    cmds:
+      - skills init {{.NAME | shellQuote}}
+
+  new:eval:
+    internal: true
+    dir: evals
+    requires:
+      vars: [NAME]
+    status:
+      - test -f {{printf "%s/evals.json" .NAME | shellQuote}}
+    cmds:
+      - mkdir -p {{.NAME | shellQuote}}
+      - |-
+        printf '{\n  "skill_name": "%s",\n  "evals": []\n}\n' {{.NAME | shellQuote}} > {{printf "%s/evals.json" .NAME | shellQuote}}
+
+  dev:install:
+    desc: Enroll or refresh an authored development skill (NAME)
+    requires:
+      vars: [NAME]
+    preconditions:
+      - sh: test -f {{printf "skills/%s/SKILL.md" .NAME | shellQuote}}
+        msg: 'Missing authored skill: skills/{{.NAME}}/SKILL.md'
+    cmds:
+      - apm install --dev {{printf "./skills/%s" .NAME | shellQuote}}
+
+  update:
+    desc: Refresh offline references for authored skills
+    method: none
+    sources: [skills/*/scripts/update.sh]
+    cmds:
+      - for: sources
+        cmd: cd {{.ITEM | dir | dir | shellQuote}} && bash scripts/update.sh

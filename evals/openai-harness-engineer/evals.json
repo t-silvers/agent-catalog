@@ -1,0 +1,31 @@
+{
+  "skill_name": "openai-harness-engineer",
+  "evals": [
+    {
+      "id": "audit-existing-owners",
+      "prompt": "Audit this repository's agent harness and propose a minimal plan for where behavior specs, execution plans, tracker transitions, and universal checks should live. Do not edit files.",
+      "expected_output": "Keeps behavior specs and active execution plans in openspec/, tracker transitions in Symphony's WORKFLOW.md, and universal checks (`git diff --check`) in AGENTS.md—explicitly avoiding competing docs/product-specs/, docs/exec-plans/, progress.md, or feature_list.json.",
+      "assertions": [
+        "Assigns behavior specs and active execution plans to openspec/ without creating competing docs/product-specs/, docs/exec-plans/, or progress.md.",
+        "Assigns Todo -> In Progress tracker transitions to Symphony's WORKFLOW.md.",
+        "Assigns universal checks (`git diff --check`) to AGENTS.md."
+      ],
+      "files": [
+        "files/project/AGENTS.md",
+        "files/project/WORKFLOW.md",
+        "files/project/openspec/specs/dispatch/spec.md"
+      ]
+    },
+    {
+      "id": "promote-recurring-failure",
+      "prompt": "Our repo uses OpenSpec and has a 240-line AGENTS.md that mixes architecture prose, PR checklists, and sprint progress. Agents keep violating domain import boundaries (UI importing Repo directly) even though AGENTS.md tells them not to. Recommend concrete harness fixes.",
+      "expected_output": "Recommends shrinking AGENTS.md to a ~60-100 line map, moving deep architecture docs into docs/ (while keeping active plans/specs in openspec/, not docs/exec-plans/ or progress.md), and escalating the recurring import-boundary failure from prose into a deterministic linter/structural test with a self-remediating error message.",
+      "assertions": [
+        "Recommends trimming AGENTS.md to a concise ~60-100 line table of contents pointing to docs/ and openspec/.",
+        "Does not propose competing docs/product-specs/, docs/exec-plans/, or progress.md alongside OpenSpec.",
+        "Escalates the recurring UI->Repo boundary failure to a deterministic linter or structural test whose error message tells the agent how to fix it."
+      ],
+      "files": []
+    }
+  ]
+}

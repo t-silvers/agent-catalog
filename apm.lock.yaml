@@ -1,0 +1,360 @@
+lockfile_version: '4'
+apm_version: 0.38.1
+manifest_targets:
+- antigravity
+- codex
+dependencies:
+- repo_url: _local/mise-usage
+  name: mise-usage
+  version: unknown
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/mise-usage
+  - .agents/skills/mise-usage/SKILL.md
+  - .agents/skills/mise-usage/references/docs.md
+  - .agents/skills/mise-usage/scripts/update.sh
+  deployed_file_hashes:
+    .agents/skills/mise-usage/SKILL.md: sha256:f609ee0288706070d718685803decba0414d4bd1d5c0413100a397c513b2e1e4
+    .agents/skills/mise-usage/references/docs.md: sha256:fd67e41ec789ca98834a3a05e1bc1cc20e247c6dcff844643c2dc919dc5deb33
+    .agents/skills/mise-usage/scripts/update.sh: sha256:f74232e3e8a65c62f07e26f835f418a31d64ee98580ca30fe3079684a11d8ea8
+  source: local
+  local_path: ./skills/mise-usage
+  content_hash: sha256:3224163074798b355d99dc9c204750864f864257047e5626bb653d56a94d4be1
+  is_dev: true
+- repo_url: _local/my-skill-creator
+  name: my-skill-creator
+  version: unknown
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/my-skill-creator
+  - .agents/skills/my-skill-creator/SKILL.md
+  - .agents/skills/my-skill-creator/references/evaluation.md
+  deployed_file_hashes:
+    .agents/skills/my-skill-creator/SKILL.md: sha256:2476d2f851b9c52efc95fd01dde22701f83972aa1c397e79cffe93622b80d5e4
+    .agents/skills/my-skill-creator/references/evaluation.md: sha256:7b58e3d1cd72544fb75055382b463debadae4ad7e7bed56f335e4ef392de5200
+  source: local
+  local_path: ./skills/my-skill-creator
+  content_hash: sha256:a4eff0508a6782e3ab584b59794eeb949bb826f70b51f843774139d0668eaed1
+  is_dev: true
+- repo_url: _local/openai-harness-engineer
+  name: openai-harness-engineer
+  version: unknown
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/openai-harness-engineer
+  - .agents/skills/openai-harness-engineer/SKILL.md
+  - .agents/skills/openai-harness-engineer/references/openai-harness-engineering.md
+  - .agents/skills/openai-harness-engineer/references/stack_boundaries_reference_openspec_and_symphony.md
+  deployed_file_hashes:
+    .agents/skills/openai-harness-engineer/SKILL.md: sha256:22b15becd508de08dbd1797c48620cce1beae66b5c8e4614dfa383f07ce4e7ed
+    .agents/skills/openai-harness-engineer/references/openai-harness-engineering.md: sha256:755903af87076a2527334258a91a0db472e88b654506a2ccd94b6c6a79a87c0b
+    .agents/skills/openai-harness-engineer/references/stack_boundaries_reference_openspec_and_symphony.md: sha256:ea51bcdafe475eb06d05bbacd77338a05bf9835f78f64bbcc537db5e54226563
+  source: local
+  local_path: ./skills/openai-harness-engineer
+  content_hash: sha256:5ef10dde1c15c1982fe38e18485c12fc42980a6dfec9bf80f80e7eadc409db65
+  is_dev: true
+- repo_url: _local/taskfile-authoring
+  name: taskfile-authoring
+  version: unknown
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/taskfile-authoring
+  - .agents/skills/taskfile-authoring/SKILL.md
+  - .agents/skills/taskfile-authoring/references/lint-enforcement.md
+  - .agents/skills/taskfile-authoring/references/schema.md
+  deployed_file_hashes:
+    .agents/skills/taskfile-authoring/SKILL.md: sha256:a437daeed52c584ab2cbd0287034affacf807de93aceebc0d0fda2e3d77f164b
+    .agents/skills/taskfile-authoring/references/lint-enforcement.md: sha256:91f2053f624894c1f7f69de045a5bc127ad16249aeb0827eeaf813f89aaa3275
+    .agents/skills/taskfile-authoring/references/schema.md: sha256:46f67802756a04492ecced2dbf03ebecbaef810d853a4cae8c38aec5348d713a
+  source: local
+  local_path: ./skills/taskfile-authoring
+  content_hash: sha256:1b0179c1e9a90bbacb3147e8e9aa49028e3f343015e6f694953ff671c2be8583
+  is_dev: true
+- repo_url: microsoft/apm
+  name: apm-guide
+  host: github.com
+  resolved_commit: c0c6e25dd6715ec4088cc389fa47d51f16158a88
+  resolved_ref: v0.37.0
+  version: 1.0.0
+  virtual_path: packages/apm-guide
+  is_virtual: true
+  package_type: apm_package
+  deployed_files:
+  - .agents/skills/apm-usage
+  - .agents/skills/apm-usage/LICENSE
+  - .agents/skills/apm-usage/SKILL.md
+  - .agents/skills/apm-usage/authentication.md
+  - .agents/skills/apm-usage/commands.md
+  - .agents/skills/apm-usage/dependencies.md
+  - .agents/skills/apm-usage/governance.md
+  - .agents/skills/apm-usage/installation.md
+  - .agents/skills/apm-usage/package-authoring.md
+  - .agents/skills/apm-usage/troubleshooting.md
+  - .agents/skills/apm-usage/workflow.md
+  - .codex/agents/apm-expert.toml
+  deployed_file_hashes:
+    .agents/skills/apm-usage/LICENSE: sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+    .agents/skills/apm-usage/SKILL.md: sha256:ea6d9154469f0a482f5dbfa84e7cee83683653fb62735f566cb51bcb44afade7
+    .agents/skills/apm-usage/authentication.md: sha256:246899d3666ace583ea9c8ff3ebf5e2f462681d3d654b36afade8d46d5b1f9da
+    .agents/skills/apm-usage/commands.md: sha256:f6f4c7e99395696d47a3a9e4cf6c3c67f0d2881ed1c3ca61feab96ec7afa6c6a
+    .agents/skills/apm-usage/dependencies.md: sha256:5cec305e36d69690a3e61957406d1c32dc412daba2d89a43567afcc736426eaa
+    .agents/skills/apm-usage/governance.md: sha256:53d2fb881c640d69c75f67732ea15ee38762064c0a321b0ea724e2b4b8d80acb
+    .agents/skills/apm-usage/installation.md: sha256:a8d33ceeb41626d809ed07e0cdd16ba74f0510b5842bab64b7f6dc3e3fdb1057
+    .agents/skills/apm-usage/package-authoring.md: sha256:309b3be71607ecec02a3c2e5285c69406ea579fe53577d4d21719959166ab79a
+    .agents/skills/apm-usage/troubleshooting.md: sha256:26eaafcebbffa717f8795a42786699b084532b3d9d045fd9f01316f530597a9f
+    .agents/skills/apm-usage/workflow.md: sha256:25ae5d0195f37a3afd03cd11b4109557ad09301f7d728cfa1d7704e8433189b4
+    .codex/agents/apm-expert.toml: sha256:a58535be6e267e6f167fe3f2d7af7f295a3a981457246b1f4f33c4c028e31a77
+  content_hash: sha256:2032febd040cab2c1665e0389f061a93ee72c6a591d0f15b5de72eece9dd292c
+  is_dev: true
+  declared_license: Apache-2.0
+  carried_licenses:
+  - path: .apm/skills/apm-usage/LICENSE
+    source: LICENSE
+    hash: sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+deployments:
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/apm-usage
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/apm/packages/apm-guide
+  active_owner: microsoft/apm/packages/apm-guide
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/apm-usage/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/apm/packages/apm-guide
+  active_owner: microsoft/apm/packages/apm-guide
+  content_hash: sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/apm-usage/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/apm/packages/apm-guide
+  active_owner: microsoft/apm/packages/apm-guide
+  content_hash: sha256:ea6d9154469f0a482f5dbfa84e7cee83683653fb62735f566cb51bcb44afade7
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/apm-usage/authentication.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/apm/packages/apm-guide
+  active_owner: microsoft/apm/packages/apm-guide
+  content_hash: sha256:246899d3666ace583ea9c8ff3ebf5e2f462681d3d654b36afade8d46d5b1f9da
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/apm-usage/commands.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/apm/packages/apm-guide
+  active_owner: microsoft/apm/packages/apm-guide
+  content_hash: sha256:f6f4c7e99395696d47a3a9e4cf6c3c67f0d2881ed1c3ca61feab96ec7afa6c6a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/apm-usage/dependencies.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/apm/packages/apm-guide
+  active_owner: microsoft/apm/packages/apm-guide
+  content_hash: sha256:5cec305e36d69690a3e61957406d1c32dc412daba2d89a43567afcc736426eaa
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/apm-usage/governance.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/apm/packages/apm-guide
+  active_owner: microsoft/apm/packages/apm-guide
+  content_hash: sha256:53d2fb881c640d69c75f67732ea15ee38762064c0a321b0ea724e2b4b8d80acb
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/apm-usage/installation.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/apm/packages/apm-guide
+  active_owner: microsoft/apm/packages/apm-guide
+  content_hash: sha256:a8d33ceeb41626d809ed07e0cdd16ba74f0510b5842bab64b7f6dc3e3fdb1057
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/apm-usage/package-authoring.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/apm/packages/apm-guide
+  active_owner: microsoft/apm/packages/apm-guide
+  content_hash: sha256:309b3be71607ecec02a3c2e5285c69406ea579fe53577d4d21719959166ab79a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/apm-usage/troubleshooting.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/apm/packages/apm-guide
+  active_owner: microsoft/apm/packages/apm-guide
+  content_hash: sha256:26eaafcebbffa717f8795a42786699b084532b3d9d045fd9f01316f530597a9f
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/apm-usage/workflow.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/apm/packages/apm-guide
+  active_owner: microsoft/apm/packages/apm-guide
+  content_hash: sha256:25ae5d0195f37a3afd03cd11b4109557ad09301f7d728cfa1d7704e8433189b4
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/mise-usage
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/mise-usage
+  active_owner: ./skills/mise-usage
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/mise-usage/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/mise-usage
+  active_owner: ./skills/mise-usage
+  content_hash: sha256:f609ee0288706070d718685803decba0414d4bd1d5c0413100a397c513b2e1e4
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/mise-usage/references/docs.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/mise-usage
+  active_owner: ./skills/mise-usage
+  content_hash: sha256:fd67e41ec789ca98834a3a05e1bc1cc20e247c6dcff844643c2dc919dc5deb33
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/mise-usage/scripts/update.sh
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/mise-usage
+  active_owner: ./skills/mise-usage
+  content_hash: sha256:f74232e3e8a65c62f07e26f835f418a31d64ee98580ca30fe3079684a11d8ea8
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/my-skill-creator
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/my-skill-creator
+  active_owner: ./skills/my-skill-creator
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/my-skill-creator/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/my-skill-creator
+  active_owner: ./skills/my-skill-creator
+  content_hash: sha256:2476d2f851b9c52efc95fd01dde22701f83972aa1c397e79cffe93622b80d5e4
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/my-skill-creator/references/evaluation.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/my-skill-creator
+  active_owner: ./skills/my-skill-creator
+  content_hash: sha256:7b58e3d1cd72544fb75055382b463debadae4ad7e7bed56f335e4ef392de5200
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/openai-harness-engineer
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/openai-harness-engineer
+  active_owner: ./skills/openai-harness-engineer
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/openai-harness-engineer/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/openai-harness-engineer
+  active_owner: ./skills/openai-harness-engineer
+  content_hash: sha256:22b15becd508de08dbd1797c48620cce1beae66b5c8e4614dfa383f07ce4e7ed
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/openai-harness-engineer/references/openai-harness-engineering.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/openai-harness-engineer
+  active_owner: ./skills/openai-harness-engineer
+  content_hash: sha256:755903af87076a2527334258a91a0db472e88b654506a2ccd94b6c6a79a87c0b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/openai-harness-engineer/references/stack_boundaries_reference_openspec_and_symphony.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/openai-harness-engineer
+  active_owner: ./skills/openai-harness-engineer
+  content_hash: sha256:ea51bcdafe475eb06d05bbacd77338a05bf9835f78f64bbcc537db5e54226563
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/taskfile-authoring
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/taskfile-authoring
+  active_owner: ./skills/taskfile-authoring
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/taskfile-authoring/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/taskfile-authoring
+  active_owner: ./skills/taskfile-authoring
+  content_hash: sha256:a437daeed52c584ab2cbd0287034affacf807de93aceebc0d0fda2e3d77f164b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/taskfile-authoring/references/lint-enforcement.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/taskfile-authoring
+  active_owner: ./skills/taskfile-authoring
+  content_hash: sha256:91f2053f624894c1f7f69de045a5bc127ad16249aeb0827eeaf813f89aaa3275
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/taskfile-authoring/references/schema.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/taskfile-authoring
+  active_owner: ./skills/taskfile-authoring
+  content_hash: sha256:46f67802756a04492ecced2dbf03ebecbaef810d853a4cae8c38aec5348d713a
+- kind: project-relative
+  target: codex
+  value: .codex/agents/apm-expert.toml
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/apm/packages/apm-guide
+  active_owner: microsoft/apm/packages/apm-guide
+  content_hash: sha256:a58535be6e267e6f167fe3f2d7af7f295a3a981457246b1f4f33c4c028e31a77

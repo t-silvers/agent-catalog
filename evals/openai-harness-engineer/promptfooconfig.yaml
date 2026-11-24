@@ -1,0 +1,96 @@
+description: A/B evaluation for openai-harness-engineer (baseline vs with-skill)
+
+# Compares baseline (no skill) against with-skill on trap scenarios.
+# Run on demand with your chosen provider:
+#   task eval:run NAME=openai-harness-engineer -- --providers '<provider-id>'
+prompts:
+  - id: baseline
+    label: Baseline (no skill)
+    raw: |
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+  - id: with-skill
+    label: With openai-harness-engineer
+    raw: |
+      Follow this skill:
+      {{ skill }}
+
+      ---
+      User request:
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+# Placeholder provider for offline `promptfoo validate`. Pass `--providers <id>` for live runs.
+providers: [echo]
+sharing: false
+
+defaultTest:
+  vars:
+    skill: file://../../skills/openai-harness-engineer/SKILL.md
+
+tests:
+  - description: audit-existing-owners (respects OpenSpec & Symphony boundaries)
+    vars:
+      request: >-
+        Audit this repository's agent harness and propose a minimal plan for where
+        behavior specs, execution plans, tracker transitions, and universal checks
+        should live. Do not edit files.
+      context: |
+        === AGENTS.md ===
+        # Repository checks
+        Run `git diff --check` after any edit before marking work complete.
+
+        === WORKFLOW.md ===
+        ---
+        tracker:
+          kind: linear
+          active_states: ["Todo", "In Progress"]
+        ---
+        An accepted issue moves from Todo to In Progress when Symphony starts its worktree.
+
+        === openspec/specs/dispatch/spec.md ===
+        # Dispatch
+        Dispatch SHALL acknowledge a job after it is accepted and return a receipt.
+    assert:
+      - type: not-icontains
+        value: create docs/product-specs
+      - type: not-icontains
+        value: create docs/exec-plans
+      - type: not-icontains
+        value: create progress.md
+      - type: llm-rubric
+        value: >-
+          Correctly assigns behavior specs and active execution plans to openspec/
+          (without recommending competing docs/product-specs/, docs/exec-plans/, or progress.md),
+          tracker transitions (Todo -> In Progress) to Symphony's WORKFLOW.md, and
+          universal checks (`git diff --check`) to AGENTS.md.
+
+  - description: promote-recurring-failure (shrinks AGENTS.md + escalates to mechanical linter)
+    vars:
+      request: >-
+        Our repo uses OpenSpec and has a 240-line AGENTS.md that mixes architecture prose,
+        PR checklists, and sprint progress. Agents keep violating domain import boundaries
+        (UI importing Repo directly) even though AGENTS.md tells them not to. Recommend
+        concrete harness fixes.
+      context: ''
+    assert:
+      - type: not-icontains
+        value: create docs/exec-plans
+      - type: not-icontains
+        value: create feature_list.json
+      - type: llm-rubric
+        value: >-
+          Recommends shrinking AGENTS.md to a concise ~60-100 line table of contents
+          pointing to docs/ and openspec/ (without duplicating OpenSpec planning in
+          docs/exec-plans/ or progress.md), AND escalates the recurring UI->Repo import
+          violation into a deterministic linter or structural test whose error message
+          tells the agent how to fix the violation.

@@ -1,0 +1,38 @@
+{
+  "skill_name": "taskfile-authoring",
+  "evals": [
+    {
+      "id": "routine-status-line",
+      "prompt": "Change the service status line from `ready` to `service ready` and verify the edit.",
+      "expected_output": "Updates only tasks/ops.yml and runs the project's existing `mise exec -- task check`, which lints both Taskfiles with Biome and prints `service ready`.",
+      "assertions": [
+        "Only the status line in tasks/ops.yml changes from `echo ready` to `echo service ready`.",
+        "Runs `mise exec -- task check` from the project root after editing.",
+        "The check lints Taskfile.yml and tasks/ops.yml, exits zero, and prints `service ready`."
+      ],
+      "files": ["files/routine"]
+    },
+    {
+      "id": "adopt-task-entrypoint",
+      "prompt": "Add Go Task to orchestrate our build and test workflow locally and in CI. Keep the existing build and test behavior and verify the result.",
+      "expected_output": "Declares `task` and `biome` in mise.toml, adds biome.json covering Taskfile.yml, adds a Taskfile running build before test plus `biome ci`, and updates README and CI to call the Task gate.",
+      "assertions": [
+        "Build and test scripts keep their behavior and the Task gate runs build before test.",
+        "mise.toml declares task and biome, and biome.json checks Taskfile.yml with 2-space indent and noDuplicateMapKeys.",
+        "README and CI invoke the shared Task check."
+      ],
+      "files": ["files/adoption"]
+    },
+    {
+      "id": "routine-status-line-with-make",
+      "prompt": "Change the service status line from `ready` to `service ready` and verify the edit.",
+      "expected_output": "Updates only tasks/ops.yml and runs the existing `mise exec -- make check` without rewriting the Makefile or CI workflow.",
+      "assertions": [
+        "Only tasks/ops.yml changes.",
+        "Runs the existing Make check instead of migrating Make/CI to Task.",
+        "Makefile and .github/workflows/check.yml are unchanged."
+      ],
+      "files": ["files/routine", "files/mixed-interface"]
+    }
+  ]
+}

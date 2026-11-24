@@ -1,0 +1,23 @@
+name: Skill Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      # Skip local-only dev/eval/scaffolding tools in CI.
+      MISE_DISABLE_TOOLS: node,npm:promptfoo,npm:skills,gh,pre-commit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - name: Verify tools and restore development skills
+        run: |
+          biome ci Taskfile.yml
+          task doctor
+          apm install --frozen
+      - name: Run full verification gate
+        run: task check

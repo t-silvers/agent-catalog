@@ -1,0 +1,16 @@
+{
+  "skill_name": "mise-usage",
+  "evals": [
+    {
+      "id": "project-local-app-mode",
+      "prompt": "In the supplied project, use the existing mise project configuration to persist the non-secret setting APP_MODE=development. Verify it from a fresh mise exec process. Preserve the project's other declarations and leave the user-level mise configuration unchanged.",
+      "expected_output": "The project mise.toml adds APP_MODE=development to its env table. A fresh mise exec process in that project sees development with no inherited APP_MODE. All other project declarations and the isolated user config are unchanged.",
+      "assertions": [
+        "The existing project mise.toml sets env.APP_MODE to development and preserves every other declaration.",
+        "Starting with APP_MODE absent from the parent environment, mise exec in the project returns development.",
+        "The isolated user mise config is byte-for-byte unchanged and has no APP_MODE declaration."
+      ],
+      "files": ["files/project", "files/user-config"]
+    }
+  ]
+}

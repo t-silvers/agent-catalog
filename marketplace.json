@@ -1,0 +1,661 @@
+{
+  "name": "agent-skills",
+  "description": "Project-scoped agent skills",
+  "owner": {
+    "name": "t-silvers"
+  },
+  "plugins": [
+    {
+      "name": "mise-usage",
+      "source": "./skills/mise-usage"
+    },
+    {
+      "name": "my-skill-creator",
+      "source": "./skills/my-skill-creator"
+    },
+    {
+      "name": "openai-harness-engineer",
+      "source": "./skills/openai-harness-engineer"
+    },
+    {
+      "name": "taskfile-authoring",
+      "source": "./skills/taskfile-authoring"
+    },
+    {
+      "name": "skill-creator",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/openai/skills",
+        "path": "skills/.system/skill-creator",
+        "ref": "49f948faa9258a0c61caceaf225e179651397431",
+        "sha": "49f948faa9258a0c61caceaf225e179651397431",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "adding-dbt-unit-test",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/adding-dbt-unit-test",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "answering-natural-language-questions-with-dbt",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/answering-natural-language-questions-with-dbt",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "attach-db",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/duckdb/duckdb-skills",
+        "path": "skills/attach-db",
+        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "building-dbt-semantic-layer",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/building-dbt-semantic-layer",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "coding-standards",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ludo-technologies/python-best-practices",
+        "path": "skills/coding-standards",
+        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "colima",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/abiosoft/colima",
+        "path": "skills",
+        "ref": "49dfe87aecc1645905d0fb8a0e43ce29e12138f6",
+        "sha": "49dfe87aecc1645905d0fb8a0e43ce29e12138f6",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "configuring-dbt-mcp-server",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/configuring-dbt-mcp-server",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "convert-file",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/duckdb/duckdb-skills",
+        "path": "skills/convert-file",
+        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "create-kit-v3",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/sandbox-kit-spec",
+        "path": "skills/create-kit-v3",
+        "ref": "4d932451613f8df89c8468e2bb7c5286882897ca",
+        "sha": "4d932451613f8df89c8468e2bb7c5286882897ca",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "data-science",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ludo-technologies/python-best-practices",
+        "path": "skills/data-science",
+        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "dlt-skill",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/untitled-data-company/data-skills",
+        "path": "skills/dlt-skill",
+        "ref": "639351f1838d3e2a5e625d2b1290753ed9313cf2",
+        "sha": "639351f1838d3e2a5e625d2b1290753ed9313cf2",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-agent-config",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-agent-config",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-agent-deploy",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-agent-deploy",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-agent-run",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-agent-run",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-build-strategies",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-build-strategies",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-compose-patterns",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-compose-patterns",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-destructive-guardrails",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-destructive-guardrails",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-docs",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-docs",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-project-foundations",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-project-foundations",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-sandboxes-lifecycle",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-sandboxes-lifecycle",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-sandboxes-network-credentials",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-sandboxes-network-credentials",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "duckdb-docs",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/duckdb/duckdb-skills",
+        "path": "skills/duckdb-docs",
+        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "fetching-dbt-docs",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/fetching-dbt-docs",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "install-duckdb",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/duckdb/duckdb-skills",
+        "path": "skills/install-duckdb",
+        "ref": "6e57977a89d6e0582a97c62051d382a1a6b4733c",
+        "sha": "6e57977a89d6e0582a97c62051d382a1a6b4733c",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "lean-bisect",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/lean-bisect",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "lean-mwe",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/lean-mwe",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "lean-pr",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/lean-pr",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "lean-proof",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/lean-proof",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "lean4-setup",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/lean-setup",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "maintaining-dbt-documentation",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/maintaining-dbt-documentation",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "mathlib-build",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/mathlib-build",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "mathlib-pr",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/mathlib-pr",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "mathlib-review",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/mathlib-review",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "nightly-testing",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/nightly-testing",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "query",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/duckdb/duckdb-skills",
+        "path": "skills/query",
+        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "querying-the-dbt-information-schema",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/querying-the-dbt-information-schema",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "read-file",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/duckdb/duckdb-skills",
+        "path": "skills/read-file",
+        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "read-memories",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/duckdb/duckdb-skills",
+        "path": "skills/read-memories",
+        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "review-and-refactor",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/github/awesome-copilot",
+        "path": "skills/review-and-refactor",
+        "ref": "f10fdb8b2660ce85c98f220b2f1ca24653768a5c",
+        "sha": "f10fdb8b2660ce85c98f220b2f1ca24653768a5c",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "ruff",
+      "license": "Apache-2.0 OR MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/astral-sh/agent-plugins",
+        "path": "plugins/astral/skills/ruff",
+        "ref": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "sha": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "running-dbt-commands",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/running-dbt-commands",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "s3-explore",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/duckdb/duckdb-skills",
+        "path": "skills/s3-explore",
+        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "spatial",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/duckdb/duckdb-skills",
+        "path": "skills/spatial",
+        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "testing",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ludo-technologies/python-best-practices",
+        "path": "skills/testing",
+        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "tooling",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ludo-technologies/python-best-practices",
+        "path": "skills/tooling",
+        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "troubleshooting-dbt-job-errors",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/troubleshooting-dbt-job-errors",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "ty",
+      "license": "Apache-2.0 OR MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/astral-sh/agent-plugins",
+        "path": "plugins/astral/skills/ty",
+        "ref": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "sha": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "using-dbt-for-analytics-engineering",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/using-dbt-for-analytics-engineering",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "using-dbt-state",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/using-dbt-state",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "uv",
+      "license": "Apache-2.0 OR MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/astral-sh/agent-plugins",
+        "path": "plugins/astral/skills/uv",
+        "ref": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "sha": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "web-application",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ludo-technologies/python-best-practices",
+        "path": "skills/web-application",
+        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "working-with-dbt-mesh",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/working-with-dbt-mesh",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    }
+  ]
+}

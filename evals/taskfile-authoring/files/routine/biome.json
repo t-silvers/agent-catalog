@@ -1,0 +1,21 @@
+{
+  "files": {
+    "includes": ["Taskfile.yml", "tasks/**/*.yml", "biome.json"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "yaml": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "linter": {
+    "rules": {
+      "nursery": {
+        "noDuplicateMapKeys": "error"
+      }
+    }
+  }
+}

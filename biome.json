@@ -1,0 +1,42 @@
+{
+  "files": {
+    "includes": [
+      "Taskfile.yml",
+      "apm.yml",
+      ".github/workflows/*.yml",
+      ".pre-commit-config.yaml",
+      "biome.json",
+      "AGENTS.md",
+      "README.md",
+      "docs/*.md",
+      "skills/README.md",
+      "skills/*/references/*.md",
+      "!skills/mise-usage/references/docs.md",
+      "evals/*.yaml",
+      "evals/*/*.json",
+      "evals/*/*.yaml",
+      "!!evals/*/files"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "yaml": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "markdown": {
+    "formatter": {
+      "formatEmbeds": false
+    }
+  },
+  "linter": {
+    "rules": {
+      "nursery": {
+        "noDuplicateMapKeys": "error"
+      }
+    }
+  }
+}

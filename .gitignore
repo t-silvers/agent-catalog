@@ -1,0 +1,12 @@
+# macOS Finder metadata
+.DS_Store
+
+# APM cache, receipts, and local deployments
+.agents/**
+.apm-local/**
+.codex/**
+apm_modules/
+
+# Local task and evaluation state
+.promptfoo/**
+.task/**

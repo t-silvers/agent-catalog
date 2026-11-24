@@ -1,0 +1,11 @@
+version: '3'
+
+includes:
+  ops: ./tasks/ops.yml
+
+tasks:
+  check:
+    desc: Check Taskfiles and run the status command
+    cmds:
+      - biome ci .
+      - task: ops:status
