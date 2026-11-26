@@ -1,0 +1,71 @@
+[ ] manage project skill configs ("how to use this project to furnish skills for a new, agent-dev project?")
+[ ] refactor agent-authored skills
+    [ ] new/improved evals
+    [ ] getting all `mise` docs (address current workaround and revert to original `update.sh`)
+    [ ] correct skill docs
+        [ ] mise
+        [ ] clarify role of Task as task runner, not *univerally* the command entrypoint (too strong)
+    [ ] Taskfile yamllint -> biome
+        [ ] ensure full Task style guide is linted (or as much as possible)
+[ ] create skills for ...
+    [ ] HedgeDoc
+    [ ] multi-repo projects
+        [ ] openspec store
+        [ ] openspec worksets
+    [ ] openai symphony
+[ ] add chore tasks for git, e.g. (from other project of mine),
+
+    ```yaml
+    ci:watch:
+        desc: Await GitHub Actions CI for HEAD and print failed logs on failure
+        cmds:
+        - .github/scripts/watch-ci.sh {{.CLI_ARGS}}
+
+    release:
+        desc: Bump version (PART=minor), test, commit, and publish after GitHub Actions passes
+        prompt: Publish next ({{.PART}}) versioned release?
+        vars:
+        PART: '{{.PART | default "minor"}}'
+        preconditions:
+        - sh: test -n "$(git status --porcelain)"
+            msg: Working tree is clean; nothing to release.
+        cmds:
+        - task: release:bump
+            vars:
+            PART: "{{.PART}}"
+        - task: release:commit
+        - task: release:publish
+
+    release:bump:
+        internal: true
+        requires:
+        vars: [PART]
+        cmds:
+        - uv version --bump {{.PART | shellQuote}}
+
+    release:commit:
+        internal: true
+        vars:
+        VERSION:
+            sh: uv version --short
+        cmds:
+        - uv lock --check
+        - task: test:ci
+        - git add -A
+        - git commit -m "Release v{{.VERSION}}"
+
+    release:publish:
+        desc: Push HEAD, await GitHub Actions, tag, and publish Release (retry here after fixing CI)
+        vars:
+        VERSION:
+            sh: uv version --short
+        preconditions:
+        - sh: test -z "$(git status --porcelain)"
+            msg: Working tree has uncommitted changes; commit them before running `task release:publish`.
+        cmds:
+        - git push
+        - task: ci:watch
+        - git tag -a "v{{.VERSION}}" -m "Release v{{.VERSION}}"
+        - git push origin "refs/tags/v{{.VERSION}}"
+        - gh release create "v{{.VERSION}}" --verify-tag --generate-notes {{.CLI_ARGS}}
+    ```

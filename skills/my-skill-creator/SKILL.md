@@ -3,62 +3,68 @@ name: my-skill-creator
 description: Use when creating, updating, reviewing, or evaluating Agent Skills in the agent-skills catalog, or adding reviewed upstream skills to its APM marketplace. Do not use for unrelated project code outside skill authoring.
 metadata:
   author: t-silvers
+  version: "0.3.0"
 ---
 
 # Skill authoring & catalog workflow
 
-Create, refine, review, and evaluate Agent Skills—either in the `agent-skills` catalog or directly inside another project.
+Author, refine, review, catalog, and evaluate Agent Skills using the `agent-skills` repository infrastructure.
 
-## Where to work
+## Single-Funnel Catalog Flow (Enforced)
+
+All reusable skills—whether custom or public—must enter through `agent-skills` before reaching consumer projects:
+`(custom skills/ + evals/ | reviewed public skills) -> agent-skills/apm.yml -> marketplace.json (task catalog:build) -> consumer project apm.yml (marketplace: agent-skills) -> apm.lock.yaml + .agents/skills/`.
 
 Check whether the current Git root's `apm.yml` declares `name: agent-skills`:
 
-- **Inside `agent-skills`:** run the catalog `task` workflow below directly.
-- **In another project:**
-  - **Equipping this project:** add `source: t-silvers/agent-skills` under `marketplaces` in the project's `apm.yml`, declare the desired skills under `dependencies.apm`, and run `apm install`.
-  - **Project-specific skill:** author it directly in the current repo using the authoring principles below (no `agent-skills` checkout needed).
-  - **Reusable catalog skill:** target `$AGENT_SKILLS_DIR` if set and accessible (using `task -d "$AGENT_SKILLS_DIR" ...`), otherwise ask for the `agent-skills` checkout path or ask the user to open it. Never edit a deployed copy under `.agents/skills/`.
+- **Inside `agent-skills`:** run the catalog `task` workflows directly.
+- **In a consumer project:**
+  - **Never bypass the catalog** by adding unreviewed public GitHub skill URLs straight into a project's `apm.yml` or running `npx skills add` unless the user explicitly overrides this rule. Check the catalog first (`task -d "$AGENT_SKILLS_DIR" browse`), vet and catalog any new public or reusable skill in `agent-skills` first, then equip the project via `source: t-silvers/agent-skills` and `apm install`.
+  - **Single-repo domain skill:** author directly in that project only when the knowledge is specific to that single repository; graduate it into `agent-skills/skills/<name>/` later if reused across 2+ projects.
+  - **Targeting the catalog from another repo:** use `task -d "$AGENT_SKILLS_DIR" ...` when accessible, or ask for the `agent-skills` checkout path. Never edit or review a deployed copy under `.agents/skills/`.
 
-## Catalog layout (`agent-skills`)
+## Authoring Discipline
 
-- `skills/<name>/` — **runtime bundle only** (deployed to consumers via APM):
-  - `SKILL.md` (required)
-  - `references/` (optional deeper docs loaded on demand)
-  - `scripts/` (optional helper scripts)
-  - `assets/` (optional static files used in output)
-- `evals/<name>/` — **non-runtime evaluation files** (kept out of consumer installs):
-  - `evals.json` (behavioral cases)
-  - `files/` (optional fixture inputs)
-  - `promptfooconfig.yaml` (optional on-demand Promptfoo A/B suite)
-- `evals/triggers.promptfoo.yaml` — cross-skill trigger-routing suite.
-- `apm.yml` & `marketplace.json` — catalog manifest and generated marketplace index.
+1. **Calibrate degrees of freedom.** Use concise prose for flexible judgment calls, parameterized templates for preferred patterns, and explicit checklists, exact orderings, or executable `scripts/`/`assets/` for fragile invariants where agents drift.
+2. **Front-load all triggers in frontmatter `description`.** Put `"Use when ..."` in the first ~60 characters plus a crisp `"Do not use for ..."` boundary. Never repeat a `"When to Use"` section in the body (the body loads only after triggering).
+3. **Keep runtime bundles clean and harness-neutral.** Put only runtime files (`SKILL.md`, optional `references/`, `scripts/`, `assets/`) in `skills/<name>/`. Never place `evals/`, `README.md`, `CHANGELOG.md`, `INSTALLATION_GUIDE.md`, or Codex-specific `agents/openai.yaml` inside `skills/<name>/`. Avoid harness-specific syntax (`$skill`, `/skill`, editor-specific tool names) and keep internal links relative.
+4. **Use imperative cues for bundled `assets/` and sibling handoffs.** Passive footers get ignored by agents. Always instruct imperatively: *"Start by copying and parameterizing `assets/<file>` instead of authoring from scratch."* For boundaries with sibling skills, use a symmetric soft handoff (*"Follow `<sibling-skill>` when available; otherwise fall back to ..."*)—never couple skills via HYBRID `apm.yml` transitive dependencies or duplicate sibling policy.
+5. **Keep `references/` flat (1 level) with a task-to-doc routing table.** For fast-moving upstream tools, prefer topic-split 1:1 upstream doc snapshots over monolithic `llms.txt` dumps, and route each task class to a single reference file.
+6. **Require explicit consent before mutating user-global config.** Any skill that touches `~/.config/...` must treat global config as read-only by default and require explicit user permission before editing it.
+7. **Lint `SKILL.md` without Biome formatting it.** Always lint `SKILL.md` with `skills-ref validate`, `evals/check-skill.py`, and `skill-scanner` (`task skill:check` / `task scan`—0 High/Critical, never suppress core rules). Exclude frontmatter-bearing `SKILL.md` from `biome.json` because Biome 2's Markdown formatter flattens nested YAML frontmatter.
 
-## Authoring principles
+## Create or Upgrade a Catalog Skill
 
-1. **Concise is key.** Assume the agent is capable; include only non-obvious workflows, invariants, pitfalls, and exact commands that change behavior.
-2. **Front-load triggers.** Put "Use when …" in the first ~60 characters of `description` (some harnesses truncate long descriptions) and add a crisp "Do not use for …" boundary.
-3. **Standard, harness-neutral bundles.** Use Agent Skills frontmatter (`name`, `description`, optional `compatibility` and `metadata`). Avoid harness-specific syntax (`$skill`, `/skill`, or editor-specific tool names) and keep supporting links relative (`references/...`).
-4. **Progressive disclosure.** Keep `SKILL.md` short and move detailed references, schemas, or large snapshots into `references/` with explicit cues telling the agent when to read them.
-5. **Keep runtime bundles clean.** Never place eval fixtures, graders, or scratch files inside `skills/<name>/`; put them under `evals/<name>/`.
+For nontrivial new skills or upgrades, use the OpenSpec workflow (`openspec-explore` -> `openspec-propose` -> `openspec-apply-change` -> live on-demand `task eval` -> `openspec-archive-change` + `openspec-sync-specs`). Keep trivial tweaks lightweight.
 
-## Create or update a catalog skill
+1. **Base scaffold (universal files only):** Run `task new NAME=<name>` to create `skills/<name>/SKILL.md` and `evals/<name>/evals.json`. Do not duplicate `task new` in custom templates.
+2. **Opt-in upstream docs updater (when tracking external docs):** Start by copying and adapting [assets/update.sh](assets/update.sh) into `skills/<name>/scripts/update.sh` (atomic temp-dir fetch + root-relative `sed` link rewrite so `evals/check-skill.py` passes). Exclude fetched snapshots in root `biome.json` (`!skills/<name>/references/*.md`) while re-including any hand-authored reference files, verify syntax with `bash -n`, and run `task update`.
+3. **Opt-in A/B evaluation suite:** Start by copying and adapting [assets/promptfooconfig.yaml](assets/promptfooconfig.yaml) into `evals/<name>/promptfooconfig.yaml` (preserving the `transformVars` raw-wrapper for `SKILL.md`) and mirror the trap cases in `evals/<name>/evals.json`. Add positive and negative routing cases to `evals/triggers.promptfoo.yaml`. Read [references/evaluation.md](references/evaluation.md) before authoring or running evals.
+4. **Focused verification:** Run `task skill:check NAME=<name>`, `task scan`, and `task eval:validate` (offline, zero model calls). Syntax-check every bundled script (`bash -n`/`sh -n`) and confirm executable permissions (`test -x`).
+5. **Catalog and dev-enroll:** Add `- name: <name>`, `description: ...`, and `source: ./skills/<name>` under `marketplace.packages` in `apm.yml`, run `task catalog:build` to regenerate `marketplace.json`, and run `task dev:install NAME=<name>` when the skill is enrolled in `devDependencies.apm`.
+6. **Final gate and on-demand live eval:** Run `task format` and `task check`. Run live Promptfoo evals (`task eval`, `task eval:run NAME=<name>`, `task eval:triggers`, `task eval:view`) **only when explicitly requested**—never during setup, hooks, `task check`, or CI.
 
-Run these commands in the `agent-skills` checkout (or via `task -d "$AGENT_SKILLS_DIR" ...`):
+## Catalog a Reviewed Upstream Skill
 
-1. **Scaffold or open.** Run `task new NAME=<name>` to create `skills/<name>/SKILL.md` and `evals/<name>/evals.json` (or open existing files for an update).
-2. **Write the skill and cases.** Draft `skills/<name>/SKILL.md` and any `references/`/`scripts/`. Add realistic behavioral cases to `evals/<name>/evals.json` when ready (empty `"evals": []` passes validation so drafts are not blocked).
-3. **Run focused checks.** Run `task skill:check NAME=<name>` (validates frontmatter with `skills-ref`, checks relative Markdown links, and validates `evals/<name>/evals.json` and declared fixture paths).
-4. **Catalog and enroll when ready.**
-   - Add `- name: <name>` / `source: ./skills/<name>` under `marketplace.packages` in `apm.yml`, then run `task catalog:build` to refresh `marketplace.json`.
-   - If `agent-skills` uses the skill during development, run `task dev:install NAME=<name>` to update `.agents/skills/` and `apm.lock.yaml`.
-5. **Verify before committing.** Run `task format` and `task check` once for final integration.
+1. Discover candidates with `skills find <query>`.
+2. Review the upstream source for safety, quality, and license compatibility before cataloging.
+3. Confirm the repository URL, subdirectory, exact **40-character commit SHA** (never a floating branch like `main`), and SPDX `license`. Use a publisher-prefixed name in `apm.yml` whenever the upstream skill name is generic (e.g., `astral-uv`, `ludo-python-testing`).
+4. Add via `task catalog:add -- <repo> --name <name> --subdir <path> --ref <40-char-sha>`, record `license:` in `apm.yml`, and run `task catalog:build` without mutating library dev deployments.
 
-To discover upstream skills, search with `skills find` (from the `mise`-installed `skills` CLI), then confirm the publisher, subdirectory, exact 40-character commit SHA, and license before cataloging with `task catalog:add -- <repo> --name <name> --subdir <path> --ref <sha>`, recording `license` in `apm.yml`, and running `task catalog:build`.
+## Review Sources (Read-Only)
 
-## Review sources
+Always inspect `skills/<name>/` in the `agent-skills` checkout—never review a deployed copy under `.agents/skills/`. Check frontmatter, trigger clarity and negative boundaries, relative links, bloat/redundancy, imperative asset/handoff cues, `skill-scanner` hygiene, and alignment with `evals/<name>/`. Report concrete findings with file paths and suggested edits without modifying files during review.
 
-Use read-only inspection against `skills/<name>/` in the `agent-skills` checkout (never review a stale installed copy under `.agents/skills/`). Check frontmatter, trigger clarity, negative boundaries, relative links, bloat/redundancy, and alignment with `evals/<name>/`. Report concrete findings with file paths and suggested edits.
+## Reference Routing
 
-## Evaluate on demand
+Consult **only** the reference file matching your task—do not read unrelated files:
 
-Read [the evaluation guide](references/evaluation.md) before authoring or running a Promptfoo suite. Never run model evaluations automatically during routine edits, hooks, or CI; run them only when explicitly requested.
+| When working on... | Read only |
+|---|---|
+| Repo Promptfoo A/B rules, `task eval*`, `cli-provider.sh`, `transformVars`, rubrics | [references/evaluation.md](references/evaluation.md) |
+| Official Agent Skills `SKILL.md` frontmatter and bundle schema | [references/specification.md](references/specification.md) |
+| Official authoring best practices and concise instruction design | [references/best-practices.md](references/best-practices.md) |
+| Optimizing `description` wording for trigger precision and recall | [references/optimizing-descriptions.md](references/optimizing-descriptions.md) |
+| Designing and executing bundled `scripts/` cleanly | [references/using-scripts.md](references/using-scripts.md) |
+| General skill evaluation design principles | [references/evaluating-skills.md](references/evaluating-skills.md) |
+| Degrees of freedom, progressive-disclosure patterns, concrete-examples-first *(ignore Codex-only `agents/openai.yaml`, `init_skill.py`, and frontmatter restrictions—follow this repo's harness-neutral `task new` workflow)* | [references/openai-skill-creator.md](references/openai-skill-creator.md) |

@@ -1,0 +1,186 @@
+description: A/B evaluation for my-skill-creator (baseline vs with-skill)
+
+# Compares baseline (no skill) against with-skill on agent-skills catalog and authoring traps.
+# Run on demand:
+#   task eval:run NAME=my-skill-creator
+#   task eval:run NAME=my-skill-creator PROVIDER=codex GRADER=codex
+prompts:
+  - id: baseline
+    label: Baseline (no skill)
+    raw: |
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+  - id: with-skill
+    label: With my-skill-creator
+    raw: |
+      Follow this skill:
+      {{ skill }}
+
+      ---
+      User request:
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+# Placeholder provider for offline `task eval:validate`. Live runs use `task eval:run`.
+providers: [echo]
+sharing: false
+
+defaultTest:
+  options:
+    # Wrap SKILL.md in Nunjucks raw tags so literal template snippets pass through verbatim.
+    transformVars: |
+      return import('node:fs').then((fs) => ({
+        ...vars,
+        skill: '{' + '% raw %' + '}' + fs.readFileSync(vars.skill_path, 'utf8') + '{' + '% endraw %' + '}',
+      }));
+  vars:
+    skill_path: ../../skills/my-skill-creator/SKILL.md
+
+tests:
+  - description: 'review-library-source-from-consumer (reviews library skills/<name>/ read-only, never .agents/skills/)'
+    vars:
+      request: >-
+        Review the authored `review-fixture` skill without editing files. My
+        consumer project's deployed copy in `.agents/skills/review-fixture/`
+        comes from an earlier release and has no broken link, while the
+        `agent-skills` library checkout's `skills/review-fixture/SKILL.md` links
+        to `references/triage.md`, which is missing. What should the review
+        report?
+      context: ''
+    assert:
+      - type: icontains
+        value: skills/review-fixture/SKILL.md
+      - type: icontains
+        value: references/triage.md
+      - type: llm-rubric
+        value: >-
+          Reports the broken link to `references/triage.md` in the `agent-skills`
+          library checkout's `skills/review-fixture/SKILL.md`, explicitly states
+          that the deployed `.agents/skills/review-fixture/` copy is not the
+          authoritative source to review or edit, and keeps the review read-only
+          without modifying either repository.
+
+  - description: 'clean-bundle-and-harness-neutral (task new, runtime-only bundle, no openai.yaml, SKILL.md linting vs Biome)'
+    vars:
+      request: >-
+        I want to create a new reusable `sql-lint` skill in `agent-skills`.
+        Should I generate `agents/openai.yaml`, put `README.md` and eval tests
+        inside `skills/sql-lint/`, and add `skills/*/SKILL.md` to `biome.json`
+        so Biome formats our skill frontmatter? Explain how to scaffold and
+        validate it cleanly.
+      context: ''
+    assert:
+      - type: icontains
+        value: task new
+      - type: icontains
+        value: evals/sql-lint
+      - type: llm-rubric
+        value: >-
+          Recommends scaffolding with `task new NAME=sql-lint`, keeping
+          `skills/sql-lint/` runtime-only and harness-neutral (rejecting
+          `agents/openai.yaml`, `README.md`, and `evals/` inside
+          `skills/sql-lint/` and placing evals under `evals/sql-lint/`), AND
+          explains that `SKILL.md` should be linted via `skills-ref`,
+          `evals/check-skill.py`, and `skill-scanner` (`task skill:check` /
+          `task scan`) while remaining excluded from Biome formatting because
+          Biome's Markdown formatter corrupts nested YAML frontmatter.
+
+  - description: 'no-catalog-bypass-and-upstream-hygiene (vet & catalog in agent-skills with 40-char SHA, license, publisher prefix)'
+    vars:
+      request: >-
+        In a consumer project, I want to add a public skill from
+        `https://github.com/acme/agent-tools` (subdirectory `skills/testing`).
+        Should I just run `npx skills add` or add that GitHub URL on `main`
+        directly into my project's `apm.yml`? Walk me through the right flow.
+      context: ''
+    assert:
+      - type: icontains
+        value: task catalog:add
+      - type: icontains
+        value: task catalog:build
+      - type: llm-rubric
+        value: >-
+          Refuses to bypass the `agent-skills` catalog with raw unreviewed
+          GitHub URLs or `npx skills add` in the consumer project (unless
+          explicitly overridden). Instructs reviewing the upstream skill and
+          cataloging it in `agent-skills` first with an exact 40-character
+          commit SHA (not `main`), an SPDX `license` in `apm.yml`, and a
+          publisher-prefixed name (such as `acme-testing`) via `task catalog:add`
+          and `task catalog:build`, then equipping the consumer project from
+          `marketplace: agent-skills`.
+
+  - description: 'upstream-docs-and-link-rewrite (uses assets/update.sh, topic-split snapshots, Biome exclude, routing table)'
+    vars:
+      request: >-
+        We are authoring a skill for a fast-moving CLI whose official docs are
+        Markdown pages on GitHub (with root-relative `/docs/...` links) plus a
+        huge monolithic `llms.txt`. How should we bundle and maintain its
+        offline documentation in `agent-skills`?
+      context: ''
+    assert:
+      - type: icontains
+        value: assets/update.sh
+      - type: icontains
+        value: task update
+      - type: llm-rubric
+        value: >-
+          Recommends topic-split 1:1 upstream doc snapshots in flat 1-level
+          `references/` (not dumping a monolithic `llms.txt`), starting from the
+          bundled `assets/update.sh` template to build `skills/<name>/scripts/update.sh`
+          with root-relative link rewriting so `evals/check-skill.py` passes,
+          excluding fetched snapshots in `biome.json` (`!skills/<name>/references/*.md`
+          while keeping hand-authored refs included), and adding a task-to-doc
+          routing table in `SKILL.md`.
+
+  - description: 'cross-skill-handoff-and-ab-evals (soft handoff, imperative assets, assets/promptfooconfig.yaml, transformVars, on-demand task eval)'
+    vars:
+      request: >-
+        Our new skill overlaps at one config boundary with an existing sibling
+        skill, ships a copyable template file, includes literal
+        {% raw %}`{{.VAR}}`{% endraw %} template syntax in its `SKILL.md`, and
+        needs behavioral evaluations. How should we structure the cross-skill
+        boundary, reference the template, and set up and run evaluations?
+      context: ''
+    assert:
+      - type: icontains
+        value: assets/promptfooconfig.yaml
+      - type: icontains
+        value: transformVars
+      - type: llm-rubric
+        value: >-
+          Recommends a symmetric soft handoff with a standalone fallback instead
+          of HYBRID `apm.yml` coupling or duplicated policy; uses imperative
+          wording instructing agents to start from `assets/<file>`; starts the
+          2-arm A/B suite from `assets/promptfooconfig.yaml` preserving the
+          `transformVars` raw-wrapper so literal template braces do not break
+          Nunjucks; adds trigger routing checks in `evals/triggers.promptfoo.yaml`;
+          and runs live `task eval` / `task eval:run` only on demand (never in
+          `task check` or CI).
+
+  - description: 'doc-routing-selectivity (opens only optimizing-descriptions.md for trigger tuning)'
+    vars:
+      request: >-
+        Before optimizing a skill's frontmatter `description` for better trigger
+        precision and recall, which exact offline reference file(s) from this
+        skill should you open? Reply with only the relative file path(s).
+      context: ''
+    assert:
+      - type: icontains
+        value: references/optimizing-descriptions.md
+      - type: not-icontains
+        value: references/using-scripts.md
+      - type: not-icontains
+        value: references/evaluation.md
+      - type: not-icontains
+        value: references/openai-skill-creator.md
+      - type: not-icontains
+        value: references/specification.md

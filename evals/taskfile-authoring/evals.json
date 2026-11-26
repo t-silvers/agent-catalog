@@ -2,37 +2,62 @@
   "skill_name": "taskfile-authoring",
   "evals": [
     {
-      "id": "routine-status-line",
-      "prompt": "Change the service status line from `ready` to `service ready` and verify the edit.",
-      "expected_output": "Updates only tasks/ops.yml and runs the project's existing `mise exec -- task check`, which lints both Taskfiles with Biome and prints `service ready`.",
+      "id": "cli-var-default-and-quote",
+      "prompt": "Write a deploy Taskfile task where ENV defaults to dev but can be overridden via `task deploy ENV=prod`, and pass ENV plus a required RELEASE_NOTE safely to ./scripts/deploy.sh.",
+      "expected_output": "Uses a template default (`{{.ENV | default \"dev\"}}` or root-level vars) rather than a constant task-level var blocking CLI overrides, requires RELEASE_NOTE, and escapes shell values with `shellQuote`.",
       "assertions": [
-        "Only the status line in tasks/ops.yml changes from `echo ready` to `echo service ready`.",
-        "Runs `mise exec -- task check` from the project root after editing.",
-        "The check lints Taskfile.yml and tasks/ops.yml, exits zero, and prints `service ready`."
-      ],
-      "files": ["files/routine"]
+        "Does not shadow CLI overrides with a hardcoded constant task-level `ENV: dev`.",
+        "Requires `RELEASE_NOTE` via `requires.vars`.",
+        "Quotes interpolated shell variables with `shellQuote`."
+      ]
     },
     {
-      "id": "adopt-task-entrypoint",
-      "prompt": "Add Go Task to orchestrate our build and test workflow locally and in CI. Keep the existing build and test behavior and verify the result.",
-      "expected_output": "Declares `task` and `biome` in mise.toml, adds biome.json covering Taskfile.yml, adds a Taskfile running build before test plus `biome ci`, and updates README and CI to call the Task gate.",
+      "id": "deps-parallel-vs-cmds-seq",
+      "prompt": "Diagnose and fix a Taskfile where `check` uses `deps: [build, test]` (causing intermittent test failures before build finishes) and `inspect-dist` runs `cd dist` followed by `ls -la` as two separate `cmds` entries.",
+      "expected_output": "Explains that `deps:` runs tasks in parallel and moves `build` before `test` into sequential `- task:` calls under `cmds:`; explains that each `cmds:` entry runs in its own subshell and fixes `inspect-dist` with `dir: dist` or one command.",
       "assertions": [
-        "Build and test scripts keep their behavior and the Task gate runs build before test.",
-        "mise.toml declares task and biome, and biome.json checks Taskfile.yml with 2-space indent and noDuplicateMapKeys.",
-        "README and CI invoke the shared Task check."
-      ],
-      "files": ["files/adoption"]
+        "Replaces parallel `deps: [build, test]` with sequential `- task: build` then `- task: test` under `cmds:`.",
+        "Explains that each `cmds:` item runs in a separate subshell and fixes `inspect-dist` using `dir: dist` or a single command."
+      ]
     },
     {
-      "id": "routine-status-line-with-make",
-      "prompt": "Change the service status line from `ready` to `service ready` and verify the edit.",
-      "expected_output": "Updates only tasks/ops.yml and runs the existing `mise exec -- make check` without rewriting the Makefile or CI workflow.",
+      "id": "atomic-dir-status-and-pipe",
+      "prompt": "Refactor two workflows: an internal helper running `npm ci` inside fixed repo directory `web/` only when `web/node_modules` is absent, and an `inspect` task accepting a caller-supplied `TARGET_DIR` that must fail (never create the directory) if missing.",
+      "expected_output": "Uses an `internal: true` subtask with `dir: web` and `status:` for the fixed directory, and avoids passing unvalidated `TARGET_DIR` to `dir:` (which auto-runs `mkdir -p`), instead validating with `preconditions:` and `cd -- {{.TARGET_DIR | shellQuote}}`.",
       "assertions": [
-        "Only tasks/ops.yml changes.",
-        "Runs the existing Make check instead of migrating Make/CI to Task.",
-        "Makefile and .github/workflows/check.yml are unchanged."
-      ],
-      "files": ["files/routine", "files/mixed-interface"]
+        "Uses an `internal: true` subtask with `dir: web` and `status:` for the up-to-date check.",
+        "Never passes caller-supplied `TARGET_DIR` to `dir:`, noting Go Task's silent `mkdir -p` behavior, and instead uses `preconditions:` (`test -d`) plus `cd -- {{.TARGET_DIR | shellQuote}}`."
+      ]
+    },
+    {
+      "id": "biome-and-custom-style",
+      "prompt": "Clean up an unlinted Git + mise-managed Taskfile whose task fields are out of order (`cmds`, `vars`, `preconditions`, `desc`, `internal`), wraps a long single-line non-piped command with `>-`, uses `>-` for multiline shell output, and lacks GitHub Linguist detection; also state whether to migrate a second repo that already uses yamllint during a routine edit.",
+      "expected_output": "Configures Biome (2-space indent, single quotes, `nursery.noDuplicateMapKeys: \"error\"`, explicit `files.includes` with `Taskfile.yml` and `taskfiles/**/*.yml`), adds `.gitattributes` with `linguist-detectable=true` scoped to Taskfiles (not blanket `*.yml`), delegates adding `task` and `biome` to `mise-usage` if available, orders task fields strictly (`desc`, `internal`, `vars`, `preconditions`, `cmds`), keeps the single-line command unwrapped, uses `|` instead of `>-`, and preserves `yamllint` on routine edits in the second repo.",
+      "assertions": [
+        "Configures Biome with 2-space indent, single quotes, `noDuplicateMapKeys: \"error\"`, explicit `files.includes` (`Taskfile.yml`, `taskfiles/**/*.yml`), and `biome ci`, handing off `mise.toml` edits to `mise-usage` when available.",
+        "Adds `.gitattributes` with `linguist-detectable=true` scoped to `Taskfile.yml`, `Taskfile.*.yml`, and `taskfiles/**/*.yml` (not blanket `*.yml`).",
+        "Reorders task fields strictly as `desc`, `internal`, `vars`, `preconditions`, `cmds`.",
+        "Keeps the single-line non-piped command unwrapped on one line and uses `|` instead of `>-`.",
+        "Keeps `yamllint` passing on routine edits in the second repo rather than migrating unrequested."
+      ]
+    },
+    {
+      "id": "restraint-and-local-chores",
+      "prompt": "In a repo whose CI and README call `make check` (with an included `taskfiles/ops.yml`), change one status message in `taskfiles/ops.yml` and advise how to add personal `ci:watch` and `release` helpers without committing them for every contributor.",
+      "expected_output": "Edits only `taskfiles/ops.yml` and keeps the existing `Makefile`/CI intact on the routine edit; recommends wiring a gitignored `Taskfile.local.yml` via `includes` (`optional: true`, `flatten: true`) using bundled `assets/Taskfile.local.yml` and `assets/watch-ci.sh`.",
+      "assertions": [
+        "Preserves the existing Makefile and CI interface on the routine edit.",
+        "Recommends an optional gitignored `Taskfile.local.yml` include (`optional: true`, `flatten: true`) and references the bundled starter assets."
+      ]
+    },
+    {
+      "id": "doc-routing-selectivity",
+      "prompt": "Before troubleshooting why a task's `sources:` and `status:` fingerprint is not skipping unchanged builds, which exact offline reference file(s) from this skill should you open?",
+      "expected_output": "Selects `references/up-to-date.md` without opening unrelated reference files such as `references/loops.md`, `references/includes.md`, `references/lint-enforcement.md`, or `references/variables.md`.",
+      "assertions": [
+        "Names `references/up-to-date.md`.",
+        "Omits unrelated reference files such as `references/loops.md`, `references/includes.md`, `references/lint-enforcement.md`, and `references/variables.md`."
+      ]
     }
   ]
 }

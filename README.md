@@ -2,6 +2,29 @@
 
 Personal [APM](https://github.com/microsoft/apm) catalog for authored [Agent Skills](https://agentskills.io) and reviewed upstream skills. See [skills/README.md](skills/README.md) for the skills maintained directly in this repo.
 
+## Catalog flow
+
+All reusable skills—whether custom or public—pass through this catalog before reaching consumer projects. Never drop unreviewed upstream GitHub skill URLs directly into a project's `apm.yml`; review and pin them here first so every downstream project consumes a vetted, locked marketplace entry. Single-repo domain skills live directly inside that project and graduate into this catalog only if reused.
+
+```mermaid
+flowchart LR
+  custom["Custom skills (skills/ + evals/)"]
+  public["Public skills (skills find + SHA & license review)"]
+  manifest["Catalog apm.yml"]
+  index["marketplace.json (task catalog:build)"]
+  proj["Project apm.yml (marketplace: agent-skills)"]
+  deployed["apm.lock.yaml + .agents/skills/"]
+  local["Project-specific skills (single-repo domain)"]
+
+  custom --> manifest
+  public --> manifest
+  manifest --> index
+  index -->|"apm install"| proj
+  proj -->|"apm install --frozen"| deployed
+  local --> proj
+  local -. "promote if reused" .-> custom
+```
+
 ## Equip a project with skills
 
 In your target project's root, declare this GitHub repository as a marketplace in `apm.yml` and list the skills you want. APM reads the committed `marketplace.json` and locks exact Git revisions so `apm install --frozen` works on any machine or CI runner—even after you continue editing this library.
@@ -86,14 +109,24 @@ For previewing unreleased local edits in another project before pushing, point `
 
 ## Evaluate skills on demand (Promptfoo)
 
-Model evaluations never run automatically during setup, hooks, `task check`, or CI. Run them explicitly with your chosen provider ID and shell credentials:
+Model evaluations never run automatically during setup, hooks, `task check`, or CI. By default, `mise.toml` routes runs through `evals/cli-provider.sh` against your signed-in CLI subscriptions (`agy:gemini-3.8-flash-medium` on Google Ultra; override with `PROVIDER=codex` / `GRADER=codex` for OpenAI Pro):
 
 ```sh
-# Compare baseline (no skill) vs with-skill on trap cases
-task eval:run NAME=openai-harness-engineer -- --providers '<provider-id>'
+# Validate all Promptfoo configs offline (zero model calls)
+task eval:validate
 
-# Test cross-skill trigger routing across all authored skills
-task eval:triggers -- --providers '<provider-id>'
+# Run cross-skill trigger routing plus all skill A/B suites
+task eval
+
+# Run one skill's A/B suite or trigger routing individually
+task eval:run NAME=mise-usage
+task eval:triggers
+
+# Override provider/grader (e.g., OpenAI Pro via codex)
+task eval:run NAME=taskfile-authoring PROVIDER=codex GRADER=codex
+
+# Inspect baseline vs with-skill outputs interactively
+task eval:view
 ```
 
 See [skills/my-skill-creator/references/evaluation.md](skills/my-skill-creator/references/evaluation.md) for A/B and rubric authoring guidelines.
@@ -132,7 +165,7 @@ task catalog:build
 task catalog:remove NAME=awesome-copilot-review-and-refactor
 task catalog:build
 
-# Refresh offline references (e.g., skills/mise-usage/references/docs.md)
+# Refresh offline topic references (skills/*/scripts/update.sh)
 task update
 ```
 

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Scaffold Python and uv in the current project"
+#MISE dir="{{cwd}}"
+#USAGE arg "[version]" default="3.14" help="Python version to pin in mise.toml"
+
+set -euo pipefail
+
+# Installs python and uv into project mise.toml; keep project workflows in Taskfile.yml.
+mise use --path mise.toml "python@${usage_version}" uv@latest
+mise settings set --local python.uv_venv_auto "create|source"
+
+if [ ! -f pyproject.toml ]; then
+  mise exec -- uv init --bare
+fi

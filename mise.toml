@@ -1,8 +1,10 @@
 [tools]
+antigravity-cli = "latest"
 apm = "0.38.1"
 biome = "latest"
+codex = "latest"
 gh = "latest"
-node = "lts"
+node = "26.7"
 pre-commit = "latest"
 python = "3.14"
 task = "latest"
@@ -10,8 +12,9 @@ uv = "latest"
 "github:Fission-AI/OpenSpec" = "2"
 "npm:promptfoo" = "latest"
 "npm:skills" = "latest"
-"pipx:cisco-ai-skill-scanner" = "latest"
-"pipx:git+https://github.com/agentskills/agentskills#subdirectory=skills-ref" = "main"
+"pypi:cisco-ai-skill-scanner" = "latest"
+"pypi:git+https://github.com/agentskills/agentskills#subdirectory=skills-ref" = "main"
 
-[settings.pipx]
-uvx = true
+[env]
+EVAL_PROVIDER = "agy:gemini-3.8-flash-medium"
+EVAL_GRADER = "agy:gemini-3.8-flash-medium"

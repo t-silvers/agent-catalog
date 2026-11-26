@@ -26,18 +26,18 @@ Authored skills under `skills/<name>/` SHALL contain only runtime bundle files (
 
 ### Requirement: On-demand Promptfoo evaluation
 
-The library SHALL provide Promptfoo via `mise.toml`, `task eval:run NAME=<name>` for per-skill A/B suites, and `task eval:triggers` for cross-skill trigger routing. Setup, pre-commit hooks, `task check`, and CI SHALL make zero model calls.
+The library SHALL provide Promptfoo via `mise.toml`, `task eval` as the unified live entrypoint, `task eval:run NAME=<name>` for per-skill A/B suites, `task eval:triggers` for cross-skill trigger routing, `task eval:validate` for offline schema checks, `task eval:view` (`interactive: true`) for results inspection, and `evals/cli-provider.sh` for hermetic subscription-CLI execution (`agy` / `codex`). Setup, pre-commit hooks, `task check`, and CI SHALL make zero model calls.
 
 #### Scenario: Run an explicit A/B or trigger evaluation
 
-- **WHEN** the maintainer runs `task eval:run NAME=<name> -- --providers '<provider-id>'` or `task eval:triggers -- --providers '<provider-id>'`
-- **THEN** Promptfoo executes only the selected suite with the specified provider and credentials.
+- **WHEN** the maintainer runs `task eval`, `task eval:run NAME=<name>`, or `task eval:triggers` (using default subscription CLI providers or explicit `PROVIDER` / `GRADER` overrides)
+- **THEN** Promptfoo executes only the selected suite(s) hermetically against the chosen provider without running model calls during `task check` or CI.
 
 ### Requirement: Skill-owned offline reference updates
 
-`task update` SHALL discover `skills/*/scripts/update.sh` and execute each updater from its skill directory.
+`task update` SHALL discover `skills/*/scripts/update.sh` and execute each updater from its skill directory. Each skill updater SHALL fetch its upstream documentation snapshots atomically, rewrite root-relative documentation links to canonical upstream HTTPS URLs so local relative-link validation passes, and preserve previous snapshots if a download fails.
 
 #### Scenario: Refresh the mise offline reference
 
 - **WHEN** the maintainer runs `task update`
-- **THEN** `skills/mise-usage/scripts/update.sh` fetches the upstream `jdx/mise` `llms.txt` into `skills/mise-usage/references/docs.md` atomically and preserves the previous snapshot if the download fails.
+- **THEN** `skills/mise-usage/scripts/update.sh` fetches the configured upstream `jdx/mise/main/docs/*.md` topic pages into `skills/mise-usage/references/` atomically, rewrites VitePress root-relative links (`](/...)`) to `](https://mise.jdx.dev/...)`, and preserves previous snapshots if any download fails.

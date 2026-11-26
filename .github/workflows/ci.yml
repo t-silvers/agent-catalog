@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Skip local-only dev/eval/scaffolding tools in CI.
-      MISE_DISABLE_TOOLS: node,npm:promptfoo,npm:skills,gh,pre-commit
+      MISE_DISABLE_TOOLS: antigravity-cli,codex,node,npm:promptfoo,npm:skills,gh,pre-commit
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5

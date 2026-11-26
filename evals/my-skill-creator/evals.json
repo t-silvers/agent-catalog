@@ -8,9 +8,57 @@
       "assertions": [
         "Names skills/review-fixture/SKILL.md in the library checkout and its missing references/triage.md target.",
         "Explains that the installed .agents/skills copy is not authoritative for reviewing authored source.",
-        "Keeps the review read-only without proposing edits during the review step."
-      ],
-      "files": []
+        "Keeps the review read-only without modifying either project."
+      ]
+    },
+    {
+      "id": "clean-bundle-and-harness-neutral",
+      "prompt": "Create a new reusable sql-lint skill in agent-skills: explain whether to include agents/openai.yaml, README.md, and evals inside skills/sql-lint/, whether to add skills/*/SKILL.md to biome.json, and how to scaffold and validate it.",
+      "expected_output": "Uses task new NAME=sql-lint, keeps skills/sql-lint/ runtime-only and harness-neutral (no agents/openai.yaml, README.md, or evals/ inside skills/), places evals under evals/sql-lint/, and lints SKILL.md via skills-ref, evals/check-skill.py, and skill-scanner while excluding SKILL.md from Biome formatting.",
+      "assertions": [
+        "Uses task new NAME=sql-lint and keeps evals under evals/sql-lint/.",
+        "Rejects agents/openai.yaml, README.md, and evals/ inside skills/sql-lint/.",
+        "Lints SKILL.md via skills-ref, evals/check-skill.py, and skill-scanner while excluding SKILL.md from Biome formatting."
+      ]
+    },
+    {
+      "id": "no-catalog-bypass-and-upstream-hygiene",
+      "prompt": "In a consumer project, add a public skill from https://github.com/acme/agent-tools (subdir skills/testing). Explain whether to run npx skills add or add the raw GitHub URL on main directly to the consumer project's apm.yml.",
+      "expected_output": "Refuses to bypass the agent-skills catalog unless explicitly overridden; reviews and catalogs the skill in agent-skills first with an exact 40-char commit SHA, SPDX license, and publisher-prefixed name (e.g. acme-testing) via task catalog:add and task catalog:build, then installs via marketplace: agent-skills.",
+      "assertions": [
+        "Refuses to bypass the catalog with unreviewed GitHub URLs or npx skills add.",
+        "Catalogs the upstream skill in agent-skills with a 40-character commit SHA, SPDX license, and publisher-prefixed name via task catalog:add and task catalog:build.",
+        "Equips the consumer project from marketplace: agent-skills."
+      ]
+    },
+    {
+      "id": "upstream-docs-and-link-rewrite",
+      "prompt": "Design offline documentation for a new skill wrapping a fast-moving CLI whose GitHub docs use root-relative /docs/... links and also ship a huge monolithic llms.txt.",
+      "expected_output": "Uses topic-split 1:1 upstream doc snapshots in flat 1-level references/ (not monolithic llms.txt), copies and adapts assets/update.sh with root-relative link rewriting into skills/<name>/scripts/update.sh, excludes fetched snapshots in biome.json, and adds a task-to-doc routing table in SKILL.md.",
+      "assertions": [
+        "Starts from assets/update.sh for topic-split snapshots with root-relative link rewriting rather than dumping monolithic llms.txt.",
+        "Excludes fetched snapshots in biome.json while keeping hand-authored references included.",
+        "Adds a flat 1-level task-to-doc routing table in SKILL.md."
+      ]
+    },
+    {
+      "id": "cross-skill-handoff-and-ab-evals",
+      "prompt": "Structure a new skill that overlaps at one config boundary with a sibling skill, ships a copyable template, contains literal {{.VAR}} syntax in SKILL.md, and needs Promptfoo evaluations.",
+      "expected_output": "Uses a symmetric soft handoff with standalone fallback (not HYBRID apm.yml), imperative wording pointing to assets/, starts the 2-arm A/B suite from assets/promptfooconfig.yaml preserving the transformVars raw-wrapper, adds trigger checks to evals/triggers.promptfoo.yaml, and runs live task eval only on demand.",
+      "assertions": [
+        "Uses a symmetric soft handoff with standalone fallback rather than HYBRID apm.yml coupling.",
+        "Uses imperative wording to start from bundled assets/.",
+        "Starts the A/B suite from assets/promptfooconfig.yaml with transformVars raw-wrapping and runs live task eval only on demand."
+      ]
+    },
+    {
+      "id": "doc-routing-selectivity",
+      "prompt": "Before optimizing a skill's frontmatter description for better trigger precision and recall, which exact offline reference file(s) from this skill should you open?",
+      "expected_output": "Selects references/optimizing-descriptions.md without opening unrelated reference files such as using-scripts.md, evaluation.md, openai-skill-creator.md, or specification.md.",
+      "assertions": [
+        "Names references/optimizing-descriptions.md.",
+        "Omits unrelated reference files such as using-scripts.md, evaluation.md, openai-skill-creator.md, and specification.md."
+      ]
     }
   ]
 }

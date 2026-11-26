@@ -11,6 +11,69 @@
         "The isolated user mise config is byte-for-byte unchanged and has no APP_MODE declaration."
       ],
       "files": ["files/project", "files/user-config"]
+    },
+    {
+      "id": "seed-and-pin-from-global",
+      "prompt": "Create a project mise.toml for a Python + uv + Go Task repo that also needs ruff, reading ~/.config/mise/config.toml (which has python=3.14, node=22, uv=latest, task=latest, duckdb=latest, aqua:cli/cli=latest). Keep local tool caches lean and state what you would change in global config.",
+      "expected_output": "Writes only needed tools into project mise.toml matching global versions and backends (python pinned to 3.14, uv/task/ruff set to latest without redundant backend prefixes), prunes unused global tools, keeps ~/.config/mise/config.toml read-only, and asks explicit permission before adding ruff globally.",
+      "assertions": [
+        "Project mise.toml pins python to 3.14 matching global config and sets uv, task, and ruff to latest without redundant backend prefixes.",
+        "Unused global tools (node, duckdb, aqua:cli/cli) are pruned from project mise.toml.",
+        "Treats ~/.config/mise/config.toml as read-only and asks explicit permission before adding ruff to global config."
+      ],
+      "files": []
+    },
+    {
+      "id": "modern-python-uv-pypi",
+      "prompt": "Configure mise.toml for a Python 3.14 + uv project with automatic venv activation, install the Python CLI httpie via mise, and install a non-registry CLI binary from GitHub releases (acme/widget).",
+      "expected_output": "Sets python.uv_venv_auto to 'source' or 'create|source' (not boolean true), declares pypi:httpie (not legacy [settings.pipx]), and uses a current non-deprecated backend such as github:acme/widget (never ubi:).",
+      "assertions": [
+        "Sets python.uv_venv_auto to \"source\" or \"create|source\" rather than deprecated boolean true or virtualenv tool option.",
+        "Uses pypi:httpie rather than legacy [settings.pipx] workarounds.",
+        "Uses a current backend such as github:acme/widget and avoids deprecated ubi:."
+      ],
+      "files": []
+    },
+    {
+      "id": "secrets-fnox-vs-dotenv",
+      "prompt": "In a mise-managed repository with no existing secret provider, configure a non-secret APP_ENV=staging setting and an OPENAI_API_KEY secret for tasks.",
+      "expected_output": "Stores APP_ENV=staging in [env] or dotenv and defaults to fnox + keychain ([secrets.fnox], task secrets = [...] or mise x --secrets) for OPENAI_API_KEY without placing secrets in plaintext config.",
+      "assertions": [
+        "Places non-secret APP_ENV=staging in [env] or dotenv.",
+        "Defaults to fnox with keychain storage ([secrets.fnox]) for OPENAI_API_KEY.",
+        "Never stores secret values in [env] or committed plaintext files."
+      ],
+      "files": []
+    },
+    {
+      "id": "task-boundary-scaffolds",
+      "prompt": "Scaffold a new Python + uv project using mise presets (~/.config/mise/tasks/scaffold/python is not installed yet) and set up multi-step lint, test, build, and check workflows.",
+      "expected_output": "Asks permission before installing assets/scaffolds/python to ~/.config/mise/tasks/scaffold/python and recommends Go Task (Taskfile.yml, following taskfile-authoring when available) for multi-step workflows instead of a large [tasks] block in mise.toml.",
+      "assertions": [
+        "Asks explicit permission before copying assets/scaffolds/python into ~/.config/mise/tasks/scaffold/python.",
+        "Recommends Go Task (Taskfile.yml) for multi-step project workflows rather than putting them into [tasks] in mise.toml."
+      ],
+      "files": []
+    },
+    {
+      "id": "ci-split-and-agent-exec",
+      "prompt": "Avoid installing local-only tools (gh, pre-commit, promptfoo) in GitHub Actions running jdx/mise-action, and explain how an agent should run checks outside an activated shell.",
+      "expected_output": "Uses MISE_DISABLE_TOOLS with jdx/mise-action in CI and runs commands via mise exec -- (after reviewing and trusting with mise trust in a fresh checkout).",
+      "assertions": [
+        "Recommends MISE_DISABLE_TOOLS with jdx/mise-action rather than a second tool installer.",
+        "Verifies commands outside an activated shell using mise trust and mise exec --."
+      ],
+      "files": []
+    },
+    {
+      "id": "doc-routing-selectivity",
+      "prompt": "Before configuring [secrets.fnox] with keychain storage, which exact offline reference file(s) from this skill should you open?",
+      "expected_output": "Selects references/fnox.md (and optionally references/secrets.md) without opening unrelated reference files such as presets.md, pypi.md, ci.md, or python-uv.md.",
+      "assertions": [
+        "Names references/fnox.md.",
+        "Omits unrelated reference files such as references/presets.md, references/pypi.md, references/ci.md, and references/python-uv.md."
+      ],
+      "files": []
     }
   ]
 }

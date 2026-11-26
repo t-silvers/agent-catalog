@@ -4,41 +4,95 @@ description: Use when writing, reviewing, refactoring, or linting Go Task Taskfi
 metadata:
   author: t-silvers
   tags: go-task
+  version: "0.3.0"
 ---
 
 # Taskfile authoring
 
-## Purpose
+## Purpose and Restraint
 
-Go Task is a task runner for composing multi-step project workflows—not necessarily a repository's sole command entrypoint. Respect existing interfaces (`Makefile`, `package.json`, `cargo`, `mise` tasks, CI steps) on routine edits; only introduce or consolidate workflows into `Taskfile.yml` when asked or when the repo already uses Task for that workflow.
+Go Task orchestrates multi-step project workflows—not necessarily a repository's sole command entrypoint. On routine edits, inspect the root `Taskfile.yml`, `includes`, and callers (`README.md`, hooks, CI) first and respect existing interfaces (`Makefile`, `package.json`, `cargo`, `mise` tasks, CI steps); only introduce or consolidate workflows into `Taskfile.yml` when asked or when the repo already uses Task for that workflow.
 
-Start with Task's declarative features (`for`, `if`, `preconditions`, `sources`, `generates`, `status`, `requires.vars`) and Slim-Sprig templates. Keep commands short and direct; move substantial multiline logic into a dedicated script instead of cramming bash programs into YAML.
+Start with Task's declarative features (`for`, `if`, `preconditions`, `sources`, `generates`, `status`, `requires.vars`) and Slim-Sprig templates. Keep commands short and direct; extract multi-step shell logic into a script file once it outgrows a few lines.
 
-## Instructions
+## Biome Linting and Tool Setup
 
-1. **Read before editing.** Inspect the root `Taskfile.yml`, any `includes`, and callers (`README.md`, hooks, CI). Preserve public task names, working directories, and behavior unless asked to change the interface. Consult [the schema field guide](references/schema.md) when choosing ordering, freshness, or conditions.
-2. **Apply the [official Task Style Guide](https://taskfile.dev/docs/styleguide):**
-   - Indent 2 spaces per level; separate root sections and tasks with blank lines.
-   - Order root sections: `version`, `includes`, optional settings, `vars`, `env`/`dotenv`, `tasks`.
-   - Give every public task a short verb name and `desc:` (so `task --list` stays clean); mark helpers `internal: true`.
-   - Use `kebab-case` task names and `namespace:task` for related groups.
-   - Use `UPPERCASE` names for custom variables, compact simple templates (`{{.TARGET}}`), and Go template syntax for environment variables (`{{.HOME}}` rather than `$HOME`).
-   - Quote YAML strings consistently (single quotes for literals like `version: '3'` and template strings).
-   - Call native tools directly; extract multi-step shell logic into a script file once it outgrows a few lines.
-3. **Lint and verify with the project's existing setup.**
-   - **Routine edit:** Run the project's existing lint and check commands (`mise exec -- ...` if tools are off `PATH`). If the project already uses `biome` or `yamllint`, keep using it.
-   - **New Taskfile or adopting Task:** Prefer **Biome** for YAML formatting and duplicate-key linting (2-space indent, single quotes, `nursery.noDuplicateMapKeys: "error"`). Declare `task` and `biome` in `mise.toml` (matching the project's version policy), include `Taskfile.yml` and any included Taskfiles in `biome.json`, and wire `biome ci` into the project check and CI before running Task.
-   - **Independent CI enforcement:** Read [independent lint enforcement](references/lint-enforcement.md) if the user asks for a gate that candidate PR changes cannot weaken or suppress.
-   - Run the affected tasks directly (not just lint) to confirm execution order and behavior.
+1. **Projects using Task should have Biome linting.**
+   - **New `Taskfile.yml`, adopting Task, or hardening checks:** Configure **Biome** by default (`indentStyle: "space"`, `indentWidth: 2`, `yaml.formatter.quoteStyle: "single"`, `linter.rules.nursery.noDuplicateMapKeys: "error"`), include `Taskfile.yml` and included Taskfiles in `biome.json`, and **always wire `biome ci` into both the project check task and CI before Task runs**.
+   - **Existing Task project with no YAML linter:** Proactively recommend adding Biome rather than leaving Taskfiles unlinted.
+   - **Routine edit in a repo already using another YAML linter (e.g., `yamllint`):** Keep that linter passing instead of migrating mid-fix; offer to switch to Biome if the user wants to standardize.
+   - **Keep `files.includes` explicit in `biome.json`** so Biome does not reformat frontmatter-bearing Markdown files (such as `SKILL.md`) or trip over nested fixture `biome.json` roots (ignore those with `!!<dir>`).
+2. **Declare `task` and `biome` via a soft handoff to `mise-usage`.**
+   - Ensure `task` and `biome` are declared in the repository's tool manager.
+   - If the repository uses `mise` (`mise.toml`), **delegate `mise.toml` edits to the `mise-usage` skill when available** (do not hardcode `task = "latest"` / `biome = "latest"` blindly without respecting global-config alignment); fall back to matching the repository's existing `[tools]` version policy (or its non-`mise` tool manager) only when `mise-usage` is absent.
+3. **Register Taskfiles with GitHub Linguist in Git repos.**
+   - GitHub Linguist has no `Task` language and excludes `YAML` (`type: data`) from repository language stats by default. In Git-managed repositories adopting or using Go Task, add (or update) `.gitattributes` scoped strictly to Taskfiles—never blanket `*.yml` (which would count lockfiles and CI workflows):
+     ```gitattributes
+     Taskfile.yml linguist-detectable=true
+     Taskfile.*.yml linguist-detectable=true
+     taskfiles/**/*.yml linguist-detectable=true
+     ```
+     *(Use the repository's existing included Taskfile directory if it already differs from `taskfiles/`.)*
+4. **Run affected tasks directly** (`mise exec -- task ...` when tools are off `PATH`) in addition to linting so execution order and runtime behavior are verified.
 
-## Examples
+## Style Guide and Formatting Rules
 
-### Minimal Biome config for Taskfiles
+Apply the official [Task Style Guide](references/styleguide.md) plus three explicit conventions Biome does not enforce:
+
+1. **Unambiguous canonical order for all 14 root fields:** `version`, `includes`, `output`, `method`, `run`, `interval`, `silent`, `set`, `shopt`, `use_gitignore`, `vars`, `env`, `dotenv`, `tasks` (2-space indent, blank lines separating root sections and tasks, single quotes for literals/templates, `kebab-case` and `namespace:task`, `UPPERCASE` vars, compact `{{.VAR}}`, `{{.HOME}}` over `$HOME`).
+2. **Unambiguous canonical order for all 31 Go Task v3 task fields:**
+   `desc`, `summary`, `aliases`, `label`, `prefix`, `internal`, `silent`, `interactive`, `prompt`, `dir`, `platforms`, `watch`, `method`, `run`, `failfast`, `ignore_error`, `set`, `shopt`, `vars`, `env`, `dotenv`, `requires`, `preconditions`, `if`, `sources`, `generates`, `use_gitignore`, `status`, `deps`, `cmd`, `cmds`. *(Set `interactive: true` on tasks that launch TUIs, interactive prompts, or local UI viewers.)*
+3. **Do not wrap single-line, non-piped commands solely for line length.** Keep single-line commands intact on one line instead of inserting `\` continuations or `>-` folds.
+4. **Prefer `|` over `>-` wherever interchangeable.** Use literal block scalars (`|`, or `|-` when a trailing newline breaks a value, e.g., escaping `: ` in YAML) rather than folded scalars (`>-`).
+
+## Semantics Traps and Atomic Subtasks
+
+- **CLI variable overrides:** Constant task-level `vars:` override CLI arguments (`task deploy ENV=prod`). Use `{{.ENV | default "dev"}}` (or root-level `vars:`) for overridable defaults.
+- **Order vs parallelism:** `deps:` runs tasks concurrently. Use sequential `- task: ...` entries under `cmds:` whenever order matters (such as `build` before `test`).
+- **Separate shells:** Every entry in `cmds:` runs in its own subshell; `cd`, `export`, and shell variables do not carry over to the next item.
+- **Typed values:** Pass lists, maps, and booleans with `ref:` rather than string templates.
+- **`status:` vs `preconditions:`:** `status:` skips the task cleanly when exit 0 (up-to-date check); `preconditions:` fails the task when non-zero.
+- **Shell quoting:** Escape interpolated shell values with `{{.VAR | shellQuote}}`.
+- **Atomic subtasks & `dir:` safety:** Break complex workflows into `internal: true` subtasks scoped with `dir:`, `status:`, and `for:`. **Never pass unvalidated user-supplied paths to `dir:`**—Go Task silently runs `mkdir -p` for missing `dir:` paths; use `cd -- {{.DIR | shellQuote}}` with `preconditions:` for user paths.
+
+## Optional Local Dev Chores
+
+Keep personal convenience tasks (`ci:watch`, release helpers) out of committed project tasks by wiring a gitignored `Taskfile.local.yml`:
+
+```yaml
+includes:
+  local:
+    taskfile: ./Taskfile.local.yml
+    optional: true
+    flatten: true
+```
+
+Always start by copying and parameterizing the bundled starter assets [assets/Taskfile.local.yml](assets/Taskfile.local.yml) and [assets/watch-ci.sh](assets/watch-ci.sh) instead of authoring `ci:watch` or `release` helpers from scratch.
+
+## Reference Routing
+
+Consult **only** the reference file relevant to your question—do not read unrelated files:
+
+| When working on... | Read only |
+|---|---|
+| Core Go Task v3 semantics traps (`vars`, `deps`, subshells, `ref:`, `defer:`) | [references/agents.md](references/agents.md) |
+| Official naming, quoting, and Taskfile layout style | [references/styleguide.md](references/styleguide.md) |
+| `vars`, `env`, `dotenv`, `ref:`, `CLI_ARGS`, variable precedence | [references/variables.md](references/variables.md) |
+| `deps:` concurrency vs sequential `cmds:` task calls, `run:` | [references/dependencies.md](references/dependencies.md) |
+| `for:` loops over lists, vars, matrix, and `sources` | [references/loops.md](references/loops.md) |
+| `preconditions:`, `if:`, `requires:` guards | [references/conditional-execution.md](references/conditional-execution.md) |
+| `sources:`, `generates:`, `method:`, `status:` fingerprinting | [references/up-to-date.md](references/up-to-date.md) |
+| `includes`, `optional`, `flatten`, `dir`, `vars` overrides | [references/includes.md](references/includes.md) |
+| Independent CI lint enforcement outside PR control | [references/lint-enforcement.md](references/lint-enforcement.md) |
+
+For full field schemas or Slim-Sprig function lists, see the online [Schema Reference](https://taskfile.dev/docs/reference/schema) and [Templating Reference](https://taskfile.dev/docs/reference/templating).
+
+## Example: Minimal Biome Config for Taskfiles
 
 ```json
 {
   "files": {
-    "includes": ["Taskfile.yml", "tasks/**/*.yml", "biome.json"]
+    "includes": ["Taskfile.yml", "taskfiles/**/*.yml", "biome.json"]
   },
   "formatter": {
     "indentStyle": "space",
@@ -59,36 +113,9 @@ Start with Task's declarative features (`for`, `if`, `preconditions`, `sources`,
 }
 ```
 
-Check without writing, then fix formatting:
+Check without writing, then format:
 
 ```sh
 biome ci Taskfile.yml
 biome format --write Taskfile.yml
 ```
-
-### Declarative task composition
-
-```yaml
-version: '3'
-
-tasks:
-  check-inputs:
-    desc: Verify required project files exist
-    vars:
-      INPUTS:
-        - { path: README.md, required: true }
-        - { path: NOTES.md, required: false }
-    cmds:
-      - for: { var: INPUTS }
-        if: '{{.ITEM.required}}'
-        cmd: test -f {{.ITEM.path | shellQuote}}
-```
-
-## Troubleshooting
-
-- If `task` fails to parse YAML, run `biome ci Taskfile.yml` (or the project's linter) directly to pinpoint syntax, indentation, or duplicate-key errors.
-- If no linter is installed and installing one is not permitted, apply the style checklist above manually and report that mechanical linting did not run.
-
-## Limitations
-
-Biome checks YAML syntax, indentation, quoting, and duplicate keys; it does not enforce Task-specific naming, root section order, or command semantics. Always combine linting with the style checklist and run the modified tasks.

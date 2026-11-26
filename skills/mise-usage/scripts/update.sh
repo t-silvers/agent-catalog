@@ -1,12 +1,35 @@
 #!/usr/bin/env bash
-# Refresh the offline mise documentation snapshot from jdx/mise.
+# Refresh topic-split offline mise documentation snapshots from jdx/mise.
 
 set -euo pipefail
 
-candidate=$(mktemp)
-trap 'rm -f -- "$candidate"' EXIT
+BASE_URL='https://raw.githubusercontent.com/jdx/mise/main/docs'
+DOCS=(
+  'backends.md:dev-tools/backends/index.md'
+  'pypi.md:dev-tools/backends/pypi.md'
+  'python-uv.md:lang/python.md'
+  'secrets.md:environments/secrets/index.md'
+  'fnox.md:environments/secrets/fnox.md'
+  'configuration.md:configuration.md'
+  'ci.md:continuous-integration.md'
+  'agents.md:agents.md'
+  'presets.md:mise-cookbook/presets.md'
+  'task-discovery.md:tasks/task-discovery.md'
+)
 
-curl -fsSL 'https://raw.githubusercontent.com/jdx/mise/main/llms.txt' -o "$candidate"
-test -s "$candidate"
+tmpdir=$(mktemp -d)
+trap 'rm -rf -- "$tmpdir"' EXIT
 
-install -m 644 "$candidate" references/docs.md
+for entry in "${DOCS[@]}"; do
+  dest=${entry%%:*}
+  src=${entry#*:}
+  curl -fsSL "$BASE_URL/$src" -o "$tmpdir/$dest.raw"
+  test -s "$tmpdir/$dest.raw"
+  sed 's|](/|](https://mise.jdx.dev/|g' "$tmpdir/$dest.raw" > "$tmpdir/$dest"
+done
+
+mkdir -p references
+for entry in "${DOCS[@]}"; do
+  dest=${entry%%:*}
+  install -m 644 "$tmpdir/$dest" "references/$dest"
+done

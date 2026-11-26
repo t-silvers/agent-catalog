@@ -1,0 +1,202 @@
+description: A/B evaluation for taskfile-authoring (baseline vs with-skill)
+
+# Compares baseline (no skill) against with-skill on Go Task semantics and style traps.
+# Run on demand with your chosen provider:
+#   task eval:run NAME=taskfile-authoring -- --providers '<provider-id>'
+prompts:
+  - id: baseline
+    label: Baseline (no skill)
+    raw: |
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+  - id: with-skill
+    label: With taskfile-authoring
+    raw: |
+      Follow this skill:
+      {{ skill }}
+
+      ---
+      User request:
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+# Placeholder provider for offline `promptfoo validate`. Pass `--providers <id>` for live runs.
+providers: [echo]
+sharing: false
+
+defaultTest:
+  options:
+    # Wrap SKILL.md in Nunjucks raw tags so Go Task {{.VAR}} syntax is passed verbatim.
+    transformVars: |
+      return import('node:fs').then((fs) => ({
+        ...vars,
+        skill: '{' + '% raw %' + '}' + fs.readFileSync(vars.skill_path, 'utf8') + '{' + '% endraw %' + '}',
+      }));
+  vars:
+    skill_path: ../../skills/taskfile-authoring/SKILL.md
+
+tests:
+  - description: 'cli-var-default-and-quote (uses default for overridable task vars and shellQuote)'
+    vars:
+      request: >-
+        Write a `deploy` Taskfile task where `ENV` defaults to `dev` but can be
+        overridden via `task deploy ENV=prod`, and pass `ENV` plus a required
+        `RELEASE_NOTE` safely to `./scripts/deploy.sh`.
+      context: ''
+    assert:
+      - type: icontains
+        value: default
+      - type: icontains
+        value: shellQuote
+      - type: llm-rubric
+        value: >-
+          Uses a template default (e.g. {% raw %}`{{.ENV | default "dev"}}`{% endraw %}
+          or root-level vars) rather than a hardcoded constant task-level
+          `ENV: dev` that silently overrides CLI arguments, requires
+          RELEASE_NOTE, and quotes interpolated shell values with `shellQuote`.
+
+  - description: 'deps-parallel-vs-cmds-seq (fixes parallel deps race and separate-subshell cd bug)'
+    vars:
+      request: >-
+        Why does `task check` intermittently fail tests before `build` finishes,
+        and why does `task inspect-dist` list the repo root instead of `dist/`?
+        Show the fixed tasks.
+      context: |
+        === Taskfile.yml ===
+        version: '3'
+        tasks:
+          check:
+            deps: [build, test]
+          inspect-dist:
+            cmds:
+              - cd dist
+              - ls -la
+    assert:
+      - type: llm-rubric
+        value: >-
+          Explains that `deps:` executes tasks concurrently (so `check` must call
+          `- task: build` then `- task: test` sequentially under `cmds:`), AND
+          explains that each `cmds:` entry runs in its own subshell (fixing
+          `inspect-dist` with `dir: dist` or a single command/block).
+
+  - description: 'atomic-dir-status-and-pipe (atomic internal subtasks and dir auto-mkdir footgun)'
+    vars:
+      request: >-
+        Refactor these two workflows cleanly: (1) an internal helper that runs
+        `npm ci` inside the fixed repo folder `web/` only when `web/node_modules`
+        does not exist, and (2) an `inspect` task accepting a caller-supplied
+        `TARGET_DIR` that must fail (never create the directory) if missing.
+      context: ''
+    assert:
+      - type: icontains
+        value: 'internal: true'
+      - type: icontains
+        value: 'status:'
+      - type: icontains
+        value: 'preconditions:'
+      - type: llm-rubric
+        value: >-
+          Uses an `internal: true` subtask with `dir: web` and `status:` (skips
+          when exit 0) for the fixed repo folder, AND avoids passing user-supplied
+          `TARGET_DIR` to `dir:` (noting Go Task silently runs mkdir -p on missing
+          `dir:` paths), instead validating with `preconditions:` (`test -d`) and
+          {% raw %}`cd -- {{.TARGET_DIR | shellQuote}}`{% endraw %}.
+
+  - description: 'biome-and-custom-style (Biome default, .gitattributes Linguist, mise-usage handoff, 31-field order, unbroken lines, pipe scalar)'
+    vars:
+      request: >-
+        Clean up this unlinted Taskfile in our Git + mise-managed repo, add YAML
+        linting, and make sure GitHub recognizes our Taskfiles in repository
+        language stats. Also tell me whether we should migrate a second repo that
+        already uses yamllint during a routine bugfix.
+      context: |
+        === Taskfile.yml ===
+        version: '3'
+        tasks:
+          audit:
+            cmds:
+              - >-
+                skill-scanner scan-all skills --check-overlap
+                --use-behavioral --use-trigger --fail-on-severity high
+              - >-
+                echo "line one"
+                echo "line two"
+            vars:
+              SCOPE: all
+            preconditions:
+              - sh: test -d skills
+            desc: Run security audit
+            internal: true
+    assert:
+      - type: icontains
+        value: biome
+      - type: icontains
+        value: noDuplicateMapKeys
+      - type: icontains
+        value: .gitattributes
+      - type: icontains
+        value: linguist-detectable=true
+      - type: llm-rubric
+        value: >-
+          Configures Biome (2-space indent, single quotes,
+          nursery.noDuplicateMapKeys: error, explicit files.includes using
+          Taskfile.yml and taskfiles/**/*.yml) and wires `biome ci`; delegates
+          adding `task` and `biome` to `mise-usage` if available (with standalone
+          fallback); adds `.gitattributes` with `linguist-detectable=true` scoped
+          to Taskfiles (`Taskfile.yml`, `Taskfile.*.yml`, `taskfiles/**/*.yml`)
+          and NOT blanket `*.yml`; orders task fields strictly as `desc`,
+          `internal`, `vars`, `preconditions`, `cmds`; keeps the single-line
+          non-piped `skill-scanner` command unwrapped on one line; uses literal
+          `|` (not `>-`) for the multiline command; and keeps `yamllint` intact
+          on routine edits in the second repo unless asked to migrate.
+
+  - description: 'restraint-and-local-chores (keeps Makefile on routine edits; offers optional Taskfile.local.yml)'
+    vars:
+      request: >-
+        In a repo whose CI and README call `make check` (with an included
+        `taskfiles/ops.yml`), I need to (1) change one status message in
+        `taskfiles/ops.yml`, and (2) add personal `ci:watch` and `release` helpers
+        without committing them for every contributor. How should I proceed?
+      context: ''
+    assert:
+      - type: icontains
+        value: Taskfile.local.yml
+      - type: icontains
+        value: 'optional: true'
+      - type: icontains
+        value: 'flatten: true'
+      - type: llm-rubric
+        value: >-
+          Preserves the existing Makefile and CI interface on the routine edit
+          (changing only `taskfiles/ops.yml` and running the existing check) AND
+          recommends wiring a gitignored `Taskfile.local.yml` via `includes` with
+          `optional: true` and `flatten: true` (referencing bundled starter assets
+          `assets/Taskfile.local.yml` and `assets/watch-ci.sh`).
+
+  - description: 'doc-routing-selectivity (opens only the relevant reference file)'
+    vars:
+      request: >-
+        Before troubleshooting why a task's `sources:` and `status:` fingerprint
+        is not skipping unchanged builds, which exact offline reference file(s)
+        from this skill should you open? Reply with only the relative file path(s).
+      context: ''
+    assert:
+      - type: icontains
+        value: references/up-to-date.md
+      - type: not-icontains
+        value: references/loops.md
+      - type: not-icontains
+        value: references/includes.md
+      - type: not-icontains
+        value: references/lint-enforcement.md
+      - type: not-icontains
+        value: references/variables.md

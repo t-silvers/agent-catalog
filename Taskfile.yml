@@ -56,6 +56,24 @@ tasks:
         vars:
           NAME: '{{.NAME}}'
 
+  eval:
+    desc: Run cross-skill trigger routing and all skill Promptfoo A/B suites (optional PROVIDER, GRADER)
+    method: none
+    sources: [evals/*/promptfooconfig.yaml]
+    cmds:
+      - task: eval:triggers
+        vars:
+          PROVIDER: '{{.PROVIDER}}'
+          CLI_ARGS: '{{.CLI_ARGS}}'
+      - for: sources
+        task: eval:run
+        ignore_error: true
+        vars:
+          NAME: '{{base (dir .ITEM)}}'
+          PROVIDER: '{{.PROVIDER}}'
+          GRADER: '{{.GRADER}}'
+          CLI_ARGS: '{{.CLI_ARGS}}'
+
   eval:check:
     desc: Validate one skill's relative links, eval dataset, and fixtures (NAME)
     requires:
@@ -64,22 +82,43 @@ tasks:
       - python3 evals/check-skill.py {{.NAME | shellQuote}}
 
   eval:run:
-    desc: Run one skill's Promptfoo A/B suite on demand (NAME)
-    requires:
-      vars: [NAME]
+    desc: Run one skill's Promptfoo A/B suite on demand (NAME; optional PROVIDER, GRADER)
     vars:
       SUITE: '{{printf "evals/%s" .NAME}}'
+      PROVIDER: '{{.PROVIDER | default .EVAL_PROVIDER}}'
+      GRADER: '{{.GRADER | default .EVAL_GRADER}}'
+      PROVIDER_ARG: '{{if regexMatch "^(agy|codex)(:|$)" .PROVIDER}}exec:{{.ROOT_DIR}}/evals/cli-provider.sh {{.PROVIDER}}{{else}}{{.PROVIDER}}{{end}}'
+      GRADER_ARG: '{{if regexMatch "^(agy|codex)(:|$)" .GRADER}}exec:{{.ROOT_DIR}}/evals/cli-provider.sh {{.GRADER}}{{else}}{{.GRADER}}{{end}}'
+    requires:
+      vars: [NAME]
     preconditions:
       - sh: test -f {{printf "%s/promptfooconfig.yaml" .SUITE | shellQuote}}
         msg: 'No Promptfoo suite at {{.SUITE}}/promptfooconfig.yaml'
     cmds:
-      - cd {{.SUITE | shellQuote}} && promptfoo eval -c promptfooconfig.yaml {{.CLI_ARGS}}
+      - cd {{.SUITE | shellQuote}} && promptfoo eval -c promptfooconfig.yaml{{if .PROVIDER_ARG}} --providers {{.PROVIDER_ARG | shellQuote}}{{end}}{{if .GRADER_ARG}} --grader {{.GRADER_ARG | shellQuote}}{{end}} {{.CLI_ARGS}}
 
   eval:triggers:
-    desc: Run cross-skill trigger-routing evaluation on demand
+    desc: Run cross-skill trigger-routing evaluation on demand (optional PROVIDER)
     dir: evals
+    vars:
+      PROVIDER: '{{.PROVIDER | default .EVAL_PROVIDER}}'
+      PROVIDER_ARG: '{{if regexMatch "^(agy|codex)(:|$)" .PROVIDER}}exec:{{.ROOT_DIR}}/evals/cli-provider.sh {{.PROVIDER}}{{else}}{{.PROVIDER}}{{end}}'
     cmds:
-      - promptfoo eval -c triggers.promptfoo.yaml {{.CLI_ARGS}}
+      - promptfoo eval -c triggers.promptfoo.yaml{{if .PROVIDER_ARG}} --providers {{.PROVIDER_ARG | shellQuote}}{{end}} {{.CLI_ARGS}}
+
+  eval:validate:
+    desc: Validate all Promptfoo configs offline without model calls
+    method: none
+    sources: [evals/*/promptfooconfig.yaml, evals/triggers.promptfoo.yaml]
+    cmds:
+      - for: sources
+        cmd: promptfoo validate -c {{.ITEM | shellQuote}}
+
+  eval:view:
+    desc: Open the Promptfoo interactive results viewer
+    interactive: true
+    cmds:
+      - promptfoo view {{.CLI_ARGS}}
 
   catalog:build:
     desc: Regenerate marketplace.json from apm.yml

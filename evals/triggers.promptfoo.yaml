@@ -100,3 +100,10 @@ tests:
     assert:
       - type: equals
         value: none
+
+  - description: does not trigger on uv Python package dependency command
+    vars:
+      request: Add httpx as a runtime dependency with `uv add httpx` and update uv.lock.
+    assert:
+      - type: equals
+        value: none
