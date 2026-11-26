@@ -11,6 +11,7 @@ devDependencies:
   apm:
     - microsoft/apm/packages/apm-guide#v0.37.0
     - ./skills/mise-usage
+    - ./skills/modal
     - ./skills/my-skill-creator
     - ./skills/openai-harness-engineer
     - ./skills/taskfile-authoring
@@ -26,6 +27,9 @@ marketplace:
     - name: mise-usage
       description: Configure tools, versions, and environment variables with mise-en-place.
       source: ./skills/mise-usage
+    - name: modal
+      description: Build, run, and debug cloud compute, GPUs, and sandboxes on Modal.
+      source: ./skills/modal
     - name: my-skill-creator
       description: Create, update, review, and evaluate skills in the agent-skills catalog.
       source: ./skills/my-skill-creator

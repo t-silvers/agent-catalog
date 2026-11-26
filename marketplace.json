@@ -11,6 +11,11 @@
       "source": "./skills/mise-usage"
     },
     {
+      "name": "modal",
+      "description": "Build, run, and debug cloud compute, GPUs, and sandboxes on Modal.",
+      "source": "./skills/modal"
+    },
+    {
       "name": "my-skill-creator",
       "description": "Create, update, review, and evaluate skills in the agent-skills catalog.",
       "source": "./skills/my-skill-creator"

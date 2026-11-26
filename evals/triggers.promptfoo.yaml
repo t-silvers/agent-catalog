@@ -13,6 +13,7 @@ prompts:
 
       Available skills:
       - mise-usage: Use when configuring, installing, pinning, updating, or debugging tools and environment variables with mise-en-place (mise). Do not use for unrelated package managers or language-specific lockfiles outside mise.
+      - modal: This skill provides guidance for working with the Modal cloud platform. Read this skill before answering any questions about Modal, reading any Modal docs, inspecting the `modal` SDK, or interacting with any code that imports the `modal` SDK in Python, Go, or JavaScript, even for simple tasks you already know how to do. This skill should also trigger when the user needs to run Python code with vertical or horizontal scalability (e.g. batch jobs), needs access to GPUs (e.g. AI workloads including training and inference) or needs to run untrusted processes in a sandbox, since Modal serves these use cases well.
       - my-skill-creator: Use when creating, updating, reviewing, or evaluating Agent Skills in the agent-skills catalog, or adding reviewed upstream skills to its APM marketplace. Do not use for unrelated project code outside skill authoring.
       - openai-harness-engineer: Use when designing, auditing, shrinking, or hardening a repository's agent harness (AGENTS.md map, progressive docs/, boundary linters, worktree verification, drift checks). Do not use for authoring OpenSpec changes or building/operating Symphony orchestrator daemons.
       - taskfile-authoring: Use when writing, reviewing, refactoring, or linting Go Task Taskfiles (Taskfile.yml). Do not use for Make, Just, mise tasks, or migrating other task runners unless explicitly asked.
@@ -80,6 +81,20 @@ tests:
       - type: equals
         value: my-skill-creator
 
+  - description: routes Modal sandbox execution to modal
+    vars:
+      request: Launch an async Python Modal Sandbox to run untrusted benchmark code on cloud GPUs.
+    assert:
+      - type: equals
+        value: modal
+
+  - description: routes Modal SDK and token workflow to modal
+    vars:
+      request: Configure MODAL_TOKEN_ID and MODAL_TOKEN_SECRET for our Modal apps and inspect running jobs with the modal CLI.
+    assert:
+      - type: equals
+        value: modal
+
   - description: does not trigger on unrelated SQL task
     vars:
       request: Write a PostgreSQL window function query to rank orders per customer by date.
@@ -104,6 +119,13 @@ tests:
   - description: does not trigger on uv Python package dependency command
     vars:
       request: Add httpx as a runtime dependency with `uv add httpx` and update uv.lock.
+    assert:
+      - type: equals
+        value: none
+
+  - description: does not trigger on local Colima and Docker workflow
+    vars:
+      request: Start a local Colima Docker runtime and run a multi-service docker compose stack on localhost.
     assert:
       - type: equals
         value: none

@@ -41,6 +41,23 @@ dependencies:
   local_path: ./skills/mise-usage
   content_hash: sha256:ce40165b32977479c9328630efa779a327b53623ad3067f114d0d2f15e07378c
   is_dev: true
+- repo_url: _local/modal
+  name: modal
+  version: unknown
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/modal
+  - .agents/skills/modal/SKILL.md
+  - .agents/skills/modal/references/auth-and-apm.md
+  - .agents/skills/modal/scripts/update.sh
+  deployed_file_hashes:
+    .agents/skills/modal/SKILL.md: sha256:106a37221f47a153edec3b93adf55baba831150a9b436c3da3e0b0fb262d7b34
+    .agents/skills/modal/references/auth-and-apm.md: sha256:3ec5679a472596c54933b71891aa60c854bce3834909616ca604d866dc1c5f2f
+    .agents/skills/modal/scripts/update.sh: sha256:bda277e4fb8f4091b78025e17c9e6ce5c5e5249fc498ecdbe358de2bdfac8c57
+  source: local
+  local_path: ./skills/modal
+  content_hash: sha256:1661dec6dacff0ef22335c455563e2b0cb0a022e82318a93b2be33705b7075b3
+  is_dev: true
 - repo_url: _local/my-skill-creator
   name: my-skill-creator
   version: unknown
@@ -398,6 +415,42 @@ deployments:
   - ./skills/mise-usage
   active_owner: ./skills/mise-usage
   content_hash: sha256:88f003c8808ba799801900880b836fea49f60967796d6a4e2d647ac656211207
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/modal
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/modal
+  active_owner: ./skills/modal
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/modal/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/modal
+  active_owner: ./skills/modal
+  content_hash: sha256:106a37221f47a153edec3b93adf55baba831150a9b436c3da3e0b0fb262d7b34
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/modal/references/auth-and-apm.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/modal
+  active_owner: ./skills/modal
+  content_hash: sha256:3ec5679a472596c54933b71891aa60c854bce3834909616ca604d866dc1c5f2f
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/modal/scripts/update.sh
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/modal
+  active_owner: ./skills/modal
+  content_hash: sha256:bda277e4fb8f4091b78025e17c9e6ce5c5e5249fc498ecdbe358de2bdfac8c57
 - kind: project-relative
   target: antigravity
   value: .agents/skills/my-skill-creator

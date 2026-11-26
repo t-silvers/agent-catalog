@@ -1,25 +1,19 @@
 schema: spec-driven
-
 context: |
   Personal APM catalog (`agent-skills`) for authored and reviewed Agent Skills.
   Runtime bundles live in `skills/<name>/`; eval cases, fixtures, and Promptfoo
   suites live in `evals/<name>/`. `apm.yml` is the catalog source of truth and
   `apm pack` generates `marketplace.json`. `Taskfile.yml` defines repo workflows.
-
 rules:
   design:
     - >-
-      Choose the smallest check that settles the change. Include a failing
-      example only when it distinguishes a concrete regression. Follow the
-      per-task VM approval rule in AGENTS.md.
+      Choose the smallest check that settles the change. Include a failing example only when it distinguishes a concrete regression. Follow the per-task VM approval rule in AGENTS.md.
     - >-
-      Prefer existing tools over new dependencies or helper scripts. Justify
-      any new file or dependency with a concrete limitation.
-
+      Prefer existing tools over new dependencies or helper scripts. Justify any new file or dependency with a concrete limitation.
 operations:
   apply:
     guidance:
       - >-
-        Verify the affected behavior directly and stop once the result settles
-        the change. Request independent review only for a concrete uncertainty.
-        Follow the per-task VM approval rule in AGENTS.md.
+        Verify the affected behavior directly and stop once the result settles the change. Request independent review only for a concrete uncertainty. Follow the per-task VM approval rule in AGENTS.md.
+references:
+  - agent-stack-specs
