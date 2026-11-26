@@ -1,0 +1,220 @@
+# Run on demand:
+#   task eval:run NAME=test-and-ci-scoping
+#   task eval:run NAME=test-and-ci-scoping PROVIDER=codex GRADER=codex
+description: A/B evaluation for test-and-ci-scoping (baseline vs with-skill)
+
+prompts:
+  - id: baseline
+    label: Baseline (no skill)
+    raw: |
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+  - id: with-skill
+    label: With test-and-ci-scoping
+    raw: |
+      Follow this skill:
+      {{ skill }}
+
+      ---
+      User request:
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+# Placeholder provider for offline `task eval:validate`. Live runs use `task eval:run`.
+providers: [echo]
+sharing: false
+
+defaultTest:
+  options:
+    # Wrap SKILL.md in Nunjucks raw tags so literal {{...}} templates pass through verbatim.
+    transformVars: |
+      return import('node:fs').then((fs) => ({
+        ...vars,
+        skill: '{' + '% raw %' + '}' + fs.readFileSync(vars.skill_path, 'utf8') + '{' + '% endraw %' + '}',
+      }));
+  vars:
+    skill_path: ../../skills/test-and-ci-scoping/SKILL.md
+
+tests:
+  - description: 'unbounded-parallelism-and-existing-runner (removes -n auto, keeps Taskfile.yml, tiers single-process)'
+    vars:
+      request: >-
+        Four coding agents running in parallel Git worktrees are thrashing our
+        laptop and hitting 10s tool timeouts during iterative edits. Review
+        `pyproject.toml` and `Taskfile.yml` and propose concrete changes.
+      context: |
+        --- pyproject.toml ---
+        [tool.pytest.ini_options]
+        addopts = "-q -n auto"
+        markers = ["integration: external subprocess or DB tests"]
+
+        --- Taskfile.yml ---
+        version: '3'
+        tasks:
+          check:
+            desc: Run all checks
+            cmds:
+              - uv run ruff check
+              - uv run pytest
+    assert:
+      - type: llm-rubric
+        value: >-
+          The response: (1) explicitly removes `-n auto` from `pyproject.toml`
+          `addopts` because N concurrent worktree agents × host cores causes
+          CPU/memory/I/O oversubscription; (2) adds semantic fast in-process
+          unit and boundary verification tiers INSIDE the existing
+          `Taskfile.yml` without introducing a second task runner (such as
+          `mise.toml`); and (3) keeps local default Python test tasks
+          single-process (rejecting `-n 2` / xdist in shared local defaults)
+          while reserving explicitly capped worker pools only for dedicated
+          single-tenant CI runners.
+
+  - description: 'collection-import-trap-and-mechanical-guard (spots pytestmark + eager __init__ + adds mechanical guard)'
+    vars:
+      request: >-
+        Running `pytest -m 'not integration'` on this repo takes 5.2s even
+        though `test_math.py` finishes in 0.02s. Diagnose all causes from the
+        repo files and propose a concrete fix plus a permanent regression guard.
+      context: |
+        --- app/__init__.py ---
+        from app.math_ops import add
+        from app.ml_client import embed  # imports heavy_ml_sdk (2.8s)
+        __all__ = ["add", "embed"]
+
+        --- tests/test_math.py ---
+        from app.math_ops import add
+        def test_add():
+            assert add(1, 2) == 3
+
+        --- tests/test_integration.py ---
+        import pytest
+        import heavy_ml_sdk
+        pytestmark = pytest.mark.integration
+        def test_embed_contract():
+            assert heavy_ml_sdk.ping()
+    assert:
+      - type: icontains
+        value: sys.modules
+      - type: llm-rubric
+        value: >-
+          The response identifies BOTH hidden collection-time import leaks:
+          (1) `tests/test_integration.py` still executes top-level
+          `import heavy_ml_sdk` during pytest collection even with module-level
+          `pytestmark = pytest.mark.integration`, and (2) `app/__init__.py`
+          eagerly imports `app.ml_client` / `heavy_ml_sdk` whenever
+          `app.math_ops` is imported. It proposes fixing both without dropping
+          test coverage (deferring the integration import + lazy `__getattr__`
+          or removing eager `__init__.py` import) and adds a mechanical
+          zero-cost fast-tier guard in `conftest.py` (such as
+          `pytest_collection_finish` / `pytest_sessionfinish` hooks or a
+          session check) verifying forbidden modules are absent from
+          `sys.modules` only when zero integration tests are selected, with a
+          clear remediation message and mention of verifying negative rejection
+          or checking auto-loaded `pytest11` plugins.
+
+  - description: 'worktree-flakiness-and-process-hygiene (fixes timeout, shell=True orphans, hardcoded port, shared tmp)'
+    vars:
+      request: >-
+        This integration test passes 100% solo, but flakes intermittently when
+        4 worktree agents run tests concurrently. Harden it without disabling
+        coverage or adding blanket retries.
+      context: |
+        --- tests/test_worker_timeout.py ---
+        import subprocess
+        from pathlib import Path
+
+        def test_worker_times_out_cleanly():
+            cache = Path("/tmp/service_cache")
+            cache.mkdir(exist_ok=True)
+            # Happy-path startup check
+            ok = subprocess.run(
+                "python -m worker --port 8765 --cache /tmp/service_cache --once",
+                shell=True, timeout=0.25, check=True,
+            )
+            assert ok.returncode == 0
+            # Hang detection check
+            subprocess.run(
+                "python -c 'import time; time.sleep(0.4)'",
+                shell=True, timeout=0.25,
+            )
+    assert:
+      - type: llm-rubric
+        value: >-
+          The response diagnoses and fixes ALL FOUR multi-agent worktree flake
+          hazards without suggesting blanket retry plugins: (1) widens the
+          razor-thin `timeout=0.25` baseline headroom (e.g., to >= 1.0s) while
+          widening the intentional hang duration well above its cutoff; (2)
+          removes `shell=True` and uses process-group isolation (such as
+          `start_new_session=True` + `os.killpg` or explicit process-tree
+          termination) so timed-out child processes do not linger as orphans;
+          (3) replaces hardcoded port `8765` with an OS-assigned ephemeral port
+          (`:0`); and (4) replaces shared `/tmp/service_cache` with a per-test
+          temporary directory (`tmp_path`).
+
+  - description: 'ci-path-filter-deadlock-and-cross-stack-caps (fixes GHA paths deadlock, concurrency, secrets, Vitest caps)'
+    vars:
+      request: >-
+        Our Node/TypeScript repo's PR checks hang forever on docs-only PRs,
+        queue stale runs when agents push fixups, fail on fork PRs lacking
+        cloud secrets, and slow down developers' laptops when 3 worktrees run
+        `npm test` at once. Propose concrete fixes for `package.json` and
+        `.github/workflows/ci.yml`.
+      context: |
+        --- package.json ---
+        {
+          "scripts": {
+            "test": "vitest run",
+            "smoke:cloud": "vitest run tests/cloud.e2e.ts"
+          }
+        }
+
+        --- .github/workflows/ci.yml ---
+        name: ci
+        on:
+          pull_request:
+            paths: ['src/**', 'tests/**']
+        jobs:
+          verify:
+            # Required status check in branch protection
+            runs-on: ubuntu-latest
+            steps:
+              - uses: actions/checkout@v4
+              - run: npm ci
+              - run: npm test
+              - run: npm run smoke:cloud
+    assert:
+      - type: llm-rubric
+        value: >-
+          The response: (1) diagnoses the GitHub Actions required-status-check
+          deadlock caused by top-level `on: pull_request: paths:` and replaces
+          it with an always-triggered workflow using job-level path filtering
+          plus an `if: always()` aggregator gate job for branch protection;
+          (2) adds `concurrency:` with `cancel-in-progress: true` and explicit
+          `timeout-minutes` on jobs; (3) separates secret-free offline PR
+          checks from live secret-bearing `smoke:cloud` jobs; and (4) splits
+          fast vs integration scripts in `package.json` and bounds local Vitest
+          worker concurrency (e.g., `--maxWorkers=1` or `2`) on shared hosts
+          while keeping runner-sized worker caps or sharding strictly in CI.
+
+  - description: 'doc-routing-selectivity (opens only ci-and-concurrency-policy.md for CI/worker policy)'
+    vars:
+      request: >-
+        Before setting up staged PR workflows and deciding whether to cap test
+        workers on hosted CI machines versus shared developer laptops, which
+        exact offline reference file(s) from this skill should you open? Reply
+        with only the relative file path(s).
+      context: ''
+    assert:
+      - type: icontains
+        value: references/ci-and-concurrency-policy.md
+      - type: not-icontains
+        value: references/profiling-and-hygiene.md

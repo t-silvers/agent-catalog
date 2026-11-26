@@ -145,6 +145,23 @@ dependencies:
   local_path: ./skills/taskfile-authoring
   content_hash: sha256:e8105c0c90ac4cc67dc227fe1b2b4eb5435bddff0f3a8ab3afc6a4f811f250c2
   is_dev: true
+- repo_url: _local/test-and-ci-scoping
+  name: test-and-ci-scoping
+  version: unknown
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/test-and-ci-scoping
+  - .agents/skills/test-and-ci-scoping/SKILL.md
+  - .agents/skills/test-and-ci-scoping/references/ci-and-concurrency-policy.md
+  - .agents/skills/test-and-ci-scoping/references/profiling-and-hygiene.md
+  deployed_file_hashes:
+    .agents/skills/test-and-ci-scoping/SKILL.md: sha256:9cab752eaf8207051d9e55bc92301dfc6e50b09cf802c1c26bd1d385b2b735c2
+    .agents/skills/test-and-ci-scoping/references/ci-and-concurrency-policy.md: sha256:c3dc1429c8e563a2cba2509f5a3bee40fdf06132031c1ac8f08d9063b7865832
+    .agents/skills/test-and-ci-scoping/references/profiling-and-hygiene.md: sha256:9a43392dc56893d56604f06844655d4af2ebbdb00941f0a0b3e4859e262028fa
+  source: local
+  local_path: ./skills/test-and-ci-scoping
+  content_hash: sha256:857e4b063381c37c4931902869c4db5f194de6c39bb96f9275022f7018f60465
+  is_dev: true
 - repo_url: microsoft/apm
   name: apm-guide
   host: github.com
@@ -721,6 +738,42 @@ deployments:
   - ./skills/taskfile-authoring
   active_owner: ./skills/taskfile-authoring
   content_hash: sha256:7a2879598e34d23a619f39d51215c530ccd1ea6b510ff7c03487fe8c73440581
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/test-and-ci-scoping
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/test-and-ci-scoping
+  active_owner: ./skills/test-and-ci-scoping
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/test-and-ci-scoping/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/test-and-ci-scoping
+  active_owner: ./skills/test-and-ci-scoping
+  content_hash: sha256:9cab752eaf8207051d9e55bc92301dfc6e50b09cf802c1c26bd1d385b2b735c2
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/test-and-ci-scoping/references/ci-and-concurrency-policy.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/test-and-ci-scoping
+  active_owner: ./skills/test-and-ci-scoping
+  content_hash: sha256:c3dc1429c8e563a2cba2509f5a3bee40fdf06132031c1ac8f08d9063b7865832
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/test-and-ci-scoping/references/profiling-and-hygiene.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/test-and-ci-scoping
+  active_owner: ./skills/test-and-ci-scoping
+  content_hash: sha256:9a43392dc56893d56604f06844655d4af2ebbdb00941f0a0b3e4859e262028fa
 - kind: project-relative
   target: codex
   value: .codex/agents/apm-expert.toml

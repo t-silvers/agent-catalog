@@ -31,6 +31,11 @@
       "source": "./skills/taskfile-authoring"
     },
     {
+      "name": "test-and-ci-scoping",
+      "description": "Audit and harden test suites, check tiers, and CI gates for multi-agent workflows.",
+      "source": "./skills/test-and-ci-scoping"
+    },
+    {
       "name": "genomics",
       "description": "Curated AlphaGenome and human genetics database skills from google-deepmind/science-skills.",
       "version": "0.1.0",

@@ -40,6 +40,17 @@ Mixing both installers can cause `openspec update` to remove workflow files stil
 
 In this repository, `openspec/config.yaml` optionally references `agent-stack-specs` for cross-repo contracts, while all single-repo skill and bundle specs live in `openspec/`. Standalone clones and CI stay store-optional and validate without any external store registered.
 
+## Optional Promptfoo model configuration (`agent-models/v1`)
+
+Live Promptfoo runs (`task eval`, `task eval:run`, `task eval:triggers`) keep personal subscription choices out of `mise.toml` and resolve model targets via `evals/resolve-models.py` using lowest-to-highest precedence:
+
+1. User base: `${XDG_CONFIG_HOME:-~/.config}/agent-models/config.toml` (skipped when `AGENT_MODELS_NO_USER_CONFIG=1` or `--config-only` is set).
+2. Repo-shared / repo-local overrides: `.agent-models.toml` and gitignored `.agent-models.local.toml`.
+3. Explicit external overlay: `$AGENT_MODELS_CONFIG` (or `MODELS_CONFIG=<path>`).
+4. Invocation overrides: `PROFILE=<name>` (default `skill-eval`), `PROVIDER=<spec>` / `EVAL_PROVIDER`, `GRADER=<spec>` / `EVAL_GRADER`, or direct `-- --providers <id>` passthrough.
+
+Subscription CLI specs (`agy[:<model>][@<effort>]`, `codex[:<model>][@<effort>]`) run hermetically via `evals/cli-provider.sh`, unsetting API keys (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, `OPENAI_API_KEY`, `CODEX_API_KEY`, plus channel `scrub_env`) to avoid accidental per-token billing. `task check`, `task eval:validate`, and GitHub Actions CI never read external model configs or make model calls.
+
 ## Cutting a tagged release
 
 1. Ensure the working tree is clean, `marketplace.json` is current (`task catalog:build`), and `task check` passes.

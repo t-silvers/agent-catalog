@@ -14,7 +14,3 @@ uv = "latest"
 "npm:skills" = "latest"
 "pypi:cisco-ai-skill-scanner" = "latest"
 "pypi:git+https://github.com/agentskills/agentskills#subdirectory=skills-ref" = "main"
-
-[env]
-EVAL_PROVIDER = "agy:gemini-3.8-flash-medium"
-EVAL_GRADER = "agy:gemini-3.8-flash-medium"

@@ -32,7 +32,7 @@ tasks:
       - skill-scanner scan-all skills --check-overlap --use-behavioral --use-trigger --fail-on-severity high
 
   check:
-    desc: Run formatting, catalog, skill, security, OpenSpec, and APM checks
+    desc: Run formatting, catalog, skill, security, eval-resolver, OpenSpec, and APM checks
     method: none
     sources: [skills/*/SKILL.md]
     cmds:
@@ -42,6 +42,7 @@ tasks:
         task: skill:check
         vars:
           NAME: '{{base (dir .ITEM)}}'
+      - python3 -m unittest discover -s evals -p 'test_*.py'
       - task: scan
       - openspec validate --all --strict
       - apm audit --ci
@@ -57,21 +58,25 @@ tasks:
           NAME: '{{.NAME}}'
 
   eval:
-    desc: Run cross-skill trigger routing and all skill Promptfoo A/B suites (optional PROVIDER, GRADER)
+    desc: Run cross-skill trigger routing and all skill Promptfoo A/B suites (optional PROFILE, PROVIDER, GRADER, MODELS_CONFIG)
     method: none
     sources: [evals/*/promptfooconfig.yaml]
     cmds:
       - task: eval:triggers
         vars:
+          PROFILE: '{{.PROFILE}}'
           PROVIDER: '{{.PROVIDER}}'
+          MODELS_CONFIG: '{{.MODELS_CONFIG}}'
           CLI_ARGS: '{{.CLI_ARGS}}'
       - for: sources
         task: eval:run
         ignore_error: true
         vars:
           NAME: '{{base (dir .ITEM)}}'
+          PROFILE: '{{.PROFILE}}'
           PROVIDER: '{{.PROVIDER}}'
           GRADER: '{{.GRADER}}'
+          MODELS_CONFIG: '{{.MODELS_CONFIG}}'
           CLI_ARGS: '{{.CLI_ARGS}}'
 
   eval:check:
@@ -82,29 +87,37 @@ tasks:
       - python3 evals/check-skill.py {{.NAME | shellQuote}}
 
   eval:run:
-    desc: Run one skill's Promptfoo A/B suite on demand (NAME; optional PROVIDER, GRADER)
+    desc: Run one skill's Promptfoo A/B suite on demand (NAME; optional PROFILE, PROVIDER, GRADER, MODELS_CONFIG)
     vars:
       SUITE: '{{printf "evals/%s" .NAME}}'
-      PROVIDER: '{{.PROVIDER | default .EVAL_PROVIDER}}'
-      GRADER: '{{.GRADER | default .EVAL_GRADER}}'
-      PROVIDER_ARG: '{{if regexMatch "^(agy|codex)(:|$)" .PROVIDER}}exec:{{.ROOT_DIR}}/evals/cli-provider.sh {{.PROVIDER}}{{else}}{{.PROVIDER}}{{end}}'
-      GRADER_ARG: '{{if regexMatch "^(agy|codex)(:|$)" .GRADER}}exec:{{.ROOT_DIR}}/evals/cli-provider.sh {{.GRADER}}{{else}}{{.GRADER}}{{end}}'
+      PROFILE: '{{.PROFILE | default ""}}'
+      PROVIDER: '{{.PROVIDER | default ""}}'
+      GRADER: '{{.GRADER | default ""}}'
+      MODELS_CONFIG: '{{.MODELS_CONFIG | default ""}}'
     requires:
       vars: [NAME]
     preconditions:
       - sh: test -f {{printf "%s/promptfooconfig.yaml" .SUITE | shellQuote}}
         msg: 'No Promptfoo suite at {{.SUITE}}/promptfooconfig.yaml'
     cmds:
-      - cd {{.SUITE | shellQuote}} && promptfoo eval -c promptfooconfig.yaml{{if .PROVIDER_ARG}} --providers {{.PROVIDER_ARG | shellQuote}}{{end}}{{if .GRADER_ARG}} --grader {{.GRADER_ARG | shellQuote}}{{end}} {{.CLI_ARGS}}
+      - >-
+        cd {{.SUITE | shellQuote}} &&
+        python3 {{printf "%s/evals/resolve-models.py" .ROOT_DIR | shellQuote}}
+        --role eval
+        --promptfoo-config promptfooconfig.yaml{{if .PROFILE}} --profile {{.PROFILE | shellQuote}}{{end}}{{if .PROVIDER}} --provider {{.PROVIDER | shellQuote}}{{end}}{{if .GRADER}} --grader {{.GRADER | shellQuote}}{{end}}{{if .MODELS_CONFIG}} --config {{.MODELS_CONFIG | shellQuote}}{{end}}{{if .CLI_ARGS}} -- {{.CLI_ARGS}}{{end}}
 
   eval:triggers:
-    desc: Run cross-skill trigger-routing evaluation on demand (optional PROVIDER)
+    desc: Run cross-skill trigger-routing evaluation on demand (optional PROFILE, PROVIDER, MODELS_CONFIG)
     dir: evals
     vars:
-      PROVIDER: '{{.PROVIDER | default .EVAL_PROVIDER}}'
-      PROVIDER_ARG: '{{if regexMatch "^(agy|codex)(:|$)" .PROVIDER}}exec:{{.ROOT_DIR}}/evals/cli-provider.sh {{.PROVIDER}}{{else}}{{.PROVIDER}}{{end}}'
+      PROFILE: '{{.PROFILE | default ""}}'
+      PROVIDER: '{{.PROVIDER | default ""}}'
+      MODELS_CONFIG: '{{.MODELS_CONFIG | default ""}}'
     cmds:
-      - promptfoo eval -c triggers.promptfoo.yaml{{if .PROVIDER_ARG}} --providers {{.PROVIDER_ARG | shellQuote}}{{end}} {{.CLI_ARGS}}
+      - >-
+        python3 {{printf "%s/evals/resolve-models.py" .ROOT_DIR | shellQuote}}
+        --role triggers
+        --promptfoo-config triggers.promptfoo.yaml{{if .PROFILE}} --profile {{.PROFILE | shellQuote}}{{end}}{{if .PROVIDER}} --provider {{.PROVIDER | shellQuote}}{{end}}{{if .MODELS_CONFIG}} --config {{.MODELS_CONFIG | shellQuote}}{{end}}{{if .CLI_ARGS}} -- {{.CLI_ARGS}}{{end}}
 
   eval:validate:
     desc: Validate all Promptfoo configs offline without model calls

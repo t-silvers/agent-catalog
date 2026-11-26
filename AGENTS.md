@@ -9,6 +9,7 @@ Personal APM catalog for authored and reviewed Agent Skills.
 - `evals/<name>/` — Behavioral cases (`evals.json`), fixtures (`files/`), and optional Promptfoo A/B suites (`promptfooconfig.yaml`).
 - `evals/triggers.promptfoo.yaml` — Cross-skill trigger-routing suite across authored skills.
 - `evals/check-skill.py` — Link and eval-dataset validator called by `task skill:check`.
+- `evals/resolve-models.py` & `evals/cli-provider.sh` — Zero-lock-in optional `agent-models/v1` Promptfoo resolver and hermetic CLI adapter (`<cli>[:<model>][@<effort>]`).
 - `apm.yml` & `marketplace.json` — Catalog manifest (`apm.yml`) and generated marketplace index (`task catalog:build`).
 - `Taskfile.yml` & `mise.toml` — Workflow entrypoints and declared CLI toolchain.
 - `docs/workflow-reference.md` — Local registration, OpenSpec ownership, scopes, and release steps.
@@ -24,7 +25,7 @@ Run through `mise exec --` if tools are not on `PATH`:
 - `task catalog:build` — Regenerate `marketplace.json` from `apm.yml`.
 - `task dev:install NAME=<name>` — Enroll or refresh an authored skill in `.agents/skills/` and `apm.lock.yaml`.
 - `task update` — Refresh offline references (`skills/*/scripts/update.sh`).
-- `task eval:run NAME=<name> -- --providers '<id>'` / `task eval:triggers -- --providers '<id>'` — On-demand Promptfoo runs (only when explicitly requested).
+- `task eval:run NAME=<name> [PROFILE=skill-eval | PROVIDER=<spec> GRADER=<spec>]` / `task eval:triggers [PROFILE=skill-eval | PROVIDER=<spec>]` — On-demand Promptfoo runs using optional `agent-models/v1` profiles (`~/.config/agent-models/config.toml` or `$AGENT_MODELS_CONFIG`) or explicit overrides (only when explicitly requested).
 
 ## Standing Rules
 

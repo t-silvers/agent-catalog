@@ -17,6 +17,7 @@ prompts:
       - my-skill-creator: Use when creating, updating, reviewing, or evaluating Agent Skills in the agent-skills catalog, or adding reviewed upstream skills to its APM marketplace. Do not use for unrelated project code outside skill authoring.
       - openai-harness-engineer: Use when designing, auditing, shrinking, or hardening a repository's agent harness (AGENTS.md map, progressive docs/, boundary linters, worktree verification, drift checks). Do not use for authoring OpenSpec changes or building/operating Symphony orchestrator daemons.
       - taskfile-authoring: Use when writing, reviewing, refactoring, or linting Go Task Taskfiles (Taskfile.yml). Do not use for Make, Just, mise tasks, or migrating other task runners unless explicitly asked.
+      - test-and-ci-scoping: Use when auditing, profiling, scoping, or hardening test suites, verification tiers, or CI gates (fast-vs-integration splits, startup/import overhead, multi-agent concurrency caps, flaky worktree isolation, safe CI path filtering). Do not use for writing individual test assertions/fixtures/mocks, editing AGENTS.md maps, or authoring OpenSpec changes.
 
       User request: {{ request }}
 
@@ -94,6 +95,27 @@ tests:
     assert:
       - type: equals
         value: modal
+
+  - description: routes slow unit startup and concurrency audit to test-and-ci-scoping
+    vars:
+      request: Running our Vitest unit suite across multiple Git worktrees thrashes laptop CPUs and fails intermittently on hardcoded ports—how should we split and cap our test tiers?
+    assert:
+      - type: equals
+        value: test-and-ci-scoping
+
+  - description: routes GitHub Actions required-check deadlock and test tiering to test-and-ci-scoping
+    vars:
+      request: Docs-only PRs hang on our required GitHub Actions check because of path filters, and our Python unit tier still spends seconds importing unused ML packages during collection.
+    assert:
+      - type: equals
+        value: test-and-ci-scoping
+
+  - description: does not trigger on individual pytest fixture and mocking refactor
+    vars:
+      request: Refactor test_signup.py to use pytest.mark.parametrize and autospec mocks for the email client.
+    assert:
+      - type: equals
+        value: none
 
   - description: does not trigger on unrelated SQL task
     vars:

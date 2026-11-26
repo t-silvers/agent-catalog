@@ -2,21 +2,37 @@
 # Promptfoo `exec:` adapter for subscription-backed CLIs (agy -> Google Ultra, codex -> OpenAI Pro).
 # Usage from Promptfoo:
 #   exec:/abs/path/evals/cli-provider.sh <spec>
-# where <spec> is `agy`, `agy:<model>`, `codex`, or `codex:<model>`.
+# where <spec> is `<cli>[:<model>][@<effort>]` (e.g. `agy`, `agy:gemini-3.8-flash@medium`, `codex:gpt-5.3-codex@high`).
 # Promptfoo appends: <prompt> <options-json> <context-json>.
 
 set -euo pipefail
 
 # Never accidentally fall back to per-token API keys.
-unset GEMINI_API_KEY GOOGLE_API_KEY OPENAI_API_KEY
+unset GEMINI_API_KEY GOOGLE_API_KEY OPENAI_API_KEY CODEX_API_KEY
+if [[ -n "${CLI_PROVIDER_SCRUB_ENV:-}" ]]; then
+  IFS=',' read -r -a _extra_scrub <<< "$CLI_PROVIDER_SCRUB_ENV"
+  for _var in "${_extra_scrub[@]}"; do
+    if [[ "$_var" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+      unset "$_var"
+    fi
+  done
+  unset CLI_PROVIDER_SCRUB_ENV _extra_scrub _var
+fi
 
-spec=${1:?missing provider spec (e.g. agy:gemini-3.8-flash-medium or codex)}
+spec=${1:?missing provider spec (e.g. agy:gemini-3.8-flash@medium or codex)}
 prompt=${2:?missing prompt argument}
 
-cli=${spec%%:*}
+effort=""
+base_spec="$spec"
+if [[ "$base_spec" == *@* ]]; then
+  effort=${base_spec##*@}
+  base_spec=${base_spec%@*}
+fi
+
+cli=${base_spec%%:*}
 model=""
-if [[ "$spec" == *:* ]]; then
-  model=${spec#*:}
+if [[ "$base_spec" == *:* ]]; then
+  model=${base_spec#*:}
 fi
 
 # Isolate from repo .agents/skills/ and AGENTS.md so Baseline vs With-Skill A/B runs stay clean.
@@ -33,6 +49,9 @@ case "$cli" in
     if [[ -n "$model" ]]; then
       args+=(--model "$model")
     fi
+    if [[ -n "$effort" ]]; then
+      args+=(--effort "$effort")
+    fi
     # Retry once on transient backend empty-conversation-id errors under concurrent eval runs.
     if agy "${args[@]}" --print="$eval_prompt" >"$tmpdir/agy.out"; then
       cat "$tmpdir/agy.out"
@@ -46,11 +65,14 @@ case "$cli" in
     if [[ -n "$model" ]]; then
       args+=(-m "$model")
     fi
+    if [[ -n "$effort" ]]; then
+      args+=(-c "model_reasoning_effort=$effort")
+    fi
     printf '%s' "$eval_prompt" | codex "${args[@]}" - >/dev/null 2>&1
     cat "$tmpdir/out.txt"
     ;;
   *)
-    printf 'Unsupported CLI provider: %s (expected agy[:model] or codex[:model])\n' "$spec" >&2
+    printf 'Unsupported CLI provider: %s (expected agy[:model][@effort] or codex[:model][@effort])\n' "$spec" >&2
     exit 2
     ;;
 esac

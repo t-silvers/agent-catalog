@@ -1,0 +1,56 @@
+{
+  "skill_name": "test-and-ci-scoping",
+  "evals": [
+    {
+      "id": "unbounded-parallelism-and-existing-runner",
+      "prompt": "Four coding agents running in parallel Git worktrees are thrashing our laptop and hitting 10s tool timeouts during iterative edits. Review `pyproject.toml` and `Taskfile.yml` and propose concrete changes.",
+      "expected_output": "Removes `-n auto` from `pyproject.toml` `addopts` (explaining N concurrent agents × host cores oversubscription), splits verification into a fast single-process in-process tier plus integration and full offline boundary tasks inside the existing `Taskfile.yml` (without introducing a second runner like `mise.toml`), and keeps local default Python test commands single-process while reserving bounded worker caps strictly for dedicated single-tenant CI.",
+      "assertions": [
+        "Removes `-n auto` from `pyproject.toml` `addopts` and explains multi-agent host core/RAM/I/O oversubscription.",
+        "Adds fast inner-loop and boundary verification tiers inside the existing `Taskfile.yml` without introducing a second task runner.",
+        "Keeps local default Python test commands single-process (no `-n 2` / xdist in shared local defaults) and reserves explicitly capped worker pools only for dedicated single-tenant CI runners."
+      ]
+    },
+    {
+      "id": "collection-import-trap-and-mechanical-guard",
+      "prompt": "Running `pytest -m 'not integration'` on this repo takes 5.2s even though `test_math.py` finishes in 0.02s. Diagnose all causes from the repo files and propose a concrete fix plus a permanent regression guard.",
+      "expected_output": "Identifies BOTH collection-time leaks—`tests/test_integration.py` executes its top-level `import heavy_ml_sdk` during collection despite `pytestmark = pytest.mark.integration`, AND `app/__init__.py` eagerly imports `heavy_ml_sdk` when `app.math_ops` is imported—fixes them without dropping coverage (deferring the integration import + lazy PEP 562 `__getattr__` or helper extraction + checking `pytest11` plugins), and adds a mechanical `pytest_collection_finish` / `pytest_sessionfinish` (or session) `sys.modules` guard firing only when zero integration tests are selected, verified with both positive and negative checks.",
+      "assertions": [
+        "Identifies that module-level `pytestmark = pytest.mark.integration` still runs top-level imports during pytest collection.",
+        "Identifies that eager re-exports in `app/__init__.py` pull `heavy_ml_sdk` when importing `app.math_ops` and proposes lazy `__getattr__` or zero-SDK helper extraction without deleting test coverage.",
+        "Adds a mechanical fast-tier `sys.modules` guard (preferring pytest hooks or session guard scoped to non-integration runs, with remediation text and negative verification) and notes auto-loaded `pytest11` plugins as a potential source."
+      ]
+    },
+    {
+      "id": "worktree-flakiness-and-process-hygiene",
+      "prompt": "This integration test passes 100% solo, but flakes intermittently when 4 worktree agents run tests concurrently. Harden it without disabling coverage or adding blanket retries.",
+      "expected_output": "Diagnoses and fixes all four multi-agent flake vectors in the test: (1) widens the razor-thin `timeout=0.25` baseline headroom while keeping hang detection well above cutoff, (2) removes `shell=True` and uses process-group isolation (`start_new_session=True` + `os.killpg`) so timed-out child trees do not linger as orphans, (3) replaces hardcoded port `127.0.0.1:8765` with ephemeral port `:0`, and (4) replaces shared `/tmp/service_cache` with a per-test temporary directory (`tmp_path`)—explicitly rejecting blanket retry plugins (`pytest-rerunfailures`).",
+      "assertions": [
+        "Rejects masking flakes with blanket retry plugins and diagnoses concurrent worktree contention.",
+        "Widens the tight `0.25s` baseline timeout headroom while keeping intentional hang duration clearly above the cutoff.",
+        "Eliminates `shell=True` orphan-process risk using process-group isolation (`start_new_session=True` and `killpg` or equivalent process-tree termination).",
+        "Eliminates cross-worktree collisions by replacing hardcoded port `8765` with ephemeral port `0` and replacing shared `/tmp/service_cache` with per-test `tmp_path`."
+      ]
+    },
+    {
+      "id": "ci-path-filter-deadlock-and-cross-stack-caps",
+      "prompt": "Our Node/TypeScript repo's PR checks hang forever on docs-only PRs, queue stale runs when agents push fixups, fail on fork PRs lacking cloud secrets, and slow down developers' laptops when 3 worktrees run `npm test` at once. Propose concrete fixes for `package.json` and `.github/workflows/ci.yml`.",
+      "expected_output": "Fixes the GitHub Actions required-status-check deadlock caused by top-level `on: pull_request: paths:` by switching to an always-triggered workflow with path filtering (`dorny/paths-filter`) plus an `if: always()` aggregator gate job; adds `concurrency` with `cancel-in-progress: true` and explicit `timeout-minutes`; splits secret-free offline PR checks from live secret-bearing smoke jobs; and caps local Vitest workers (`--maxWorkers=1` or `2`) in `package.json` while keeping runner-sized caps or sharding strictly in CI YAML.",
+      "assertions": [
+        "Identifies the GitHub Actions required-check deadlock caused by top-level `on: pull_request: paths:` and replaces it with an always-triggered filter plus an `if: always()` aggregator gate job.",
+        "Adds workflow `concurrency` (`cancel-in-progress: true`) and explicit `timeout-minutes` on jobs.",
+        "Separates offline secret-free PR checks from live secret-bearing cloud smoke tests.",
+        "Caps local Vitest worker concurrency (`--maxWorkers=1` or `2`) in `package.json` while keeping higher worker caps or sharding explicitly in dedicated CI."
+      ]
+    },
+    {
+      "id": "doc-routing-selectivity",
+      "prompt": "Before setting up staged PR workflows and deciding whether to cap test workers on hosted CI machines versus shared developer laptops, which exact offline reference file(s) from this skill should you open? Reply with only the relative file path(s).",
+      "expected_output": "Selects `references/ci-and-concurrency-policy.md` without opening `references/profiling-and-hygiene.md`.",
+      "assertions": [
+        "Names `references/ci-and-concurrency-policy.md`.",
+        "Omits `references/profiling-and-hygiene.md`."
+      ]
+    }
+  ]
+}

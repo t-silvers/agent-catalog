@@ -9,3 +9,4 @@ Run `task browse` from the library root to list all cataloged skills (authored a
 | [my-skill-creator](my-skill-creator/SKILL.md)               | Author, review, and evaluate skills in this catalog.              |
 | [openai-harness-engineer](openai-harness-engineer/SKILL.md) | Design, audit, and harden repository agent harnesses.             |
 | [taskfile-authoring](taskfile-authoring/SKILL.md)           | Write, review, and lint Go Task `Taskfile.yml` workflows.         |
+| [test-and-ci-scoping](test-and-ci-scoping/SKILL.md)         | Audit and harden test suites, check tiers, and CI gates.          |
