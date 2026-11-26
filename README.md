@@ -4,12 +4,13 @@ Personal [APM](https://github.com/microsoft/apm) catalog for authored [Agent Ski
 
 ## Catalog flow
 
-All reusable skills—whether custom or public—pass through this catalog before reaching consumer projects. Never drop unreviewed upstream GitHub skill URLs directly into a project's `apm.yml`; review and pin them here first so every downstream project consumes a vetted, locked marketplace entry. Single-repo domain skills live directly inside that project and graduate into this catalog only if reused.
+All reusable skills—whether custom or public—pass through this catalog before reaching consumer projects. Never drop unreviewed upstream GitHub skill URLs directly into a project's `apm.yml`; review and pin them here first so every downstream project consumes a vetted, locked marketplace entry. Curated domain groups live under `plugins/<bundle>/apm.yml` as public-only, hook-free, target-agnostic meta-bundles that reference cataloged skills by `{ name, marketplace: agent-skills }` without duplicating commit SHAs. Single-repo domain skills live directly inside that project and graduate into this catalog only if reused.
 
 ```mermaid
 flowchart LR
   custom["Custom skills (skills/ + evals/)"]
   public["Public skills (skills find + SHA & license review)"]
+  bundles["Curated meta-bundles (plugins/*/apm.yml)"]
   manifest["Catalog apm.yml"]
   index["marketplace.json (task catalog:build)"]
   proj["Project apm.yml (marketplace: agent-skills)"]
@@ -18,6 +19,7 @@ flowchart LR
 
   custom --> manifest
   public --> manifest
+  bundles --> manifest
   manifest --> index
   index -->|"apm install"| proj
   proj -->|"apm install --frozen"| deployed
@@ -27,7 +29,7 @@ flowchart LR
 
 ## Equip a project with skills
 
-In your target project's root, declare this GitHub repository as a marketplace in `apm.yml` and list the skills you want. APM reads the committed `marketplace.json` and locks exact Git revisions so `apm install --frozen` works on any machine or CI runner—even after you continue editing this library.
+In your target project's root, declare this GitHub repository as a marketplace under the alias `agent-skills` in `apm.yml` and list individual skills or curated `plugins/` meta-bundles (such as `scientific-literature` or `genomics`). APM reads the committed `marketplace.json`, resolves bundle members transitively, and locks exact Git revisions so `apm install --frozen` works on any machine or CI runner—even after you continue editing this library.
 
 ```yaml
 name: my-project
@@ -41,7 +43,15 @@ dependencies:
     - { name: taskfile-authoring, marketplace: agent-skills }
     - { name: mise-usage, marketplace: agent-skills }
     - { name: awesome-copilot-review-and-refactor, marketplace: agent-skills }
+    # Or install a curated domain meta-bundle in one line:
+    # - { name: scientific-literature, marketplace: agent-skills }
+    # - { name: genomics, marketplace: agent-skills }
 ```
+
+### Public base catalog vs. private packages & GUI plugins
+
+- **Two-layer project installs (public + private):** `agent-skills` is strictly a public base layer—never publish private repository URLs, tokens, or sibling local paths in `plugins/` or `marketplace.json`. When a project also consumes private org or harness packages (such as private harness skills or Codex-only hooks), declare those separately in the consuming project's `apm.yml` via authenticated direct Git subdirectory pins (or pre-publish sibling local paths such as `../my-ops/packages/...`) with zero embedded tokens.
+- **GUI harness plugins vs. `agent-skills` catalog:** Reserve global GUI plugins (e.g., Antigravity Plugins Manager) for personal hosted or OAuth MCP integrations (`parallel` always on; `notion` toggled on demand). Manage all reusable domain skills and `plugins/` meta-bundles per project through `agent-skills` so `.agents/skills/` stays shared across Antigravity and Codex without bloating unrelated sessions.
 
 Install from your project root, then commit `apm.yml`, `apm.lock.yaml`, and `.gitignore`:
 

@@ -3,6 +3,7 @@
     "includes": [
       "Taskfile.yml",
       "apm.yml",
+      "plugins/*/apm.yml",
       ".github/workflows/*.yml",
       ".pre-commit-config.yaml",
       "biome.json",

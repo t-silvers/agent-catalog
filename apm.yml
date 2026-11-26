@@ -39,6 +39,12 @@ marketplace:
     - name: taskfile-authoring
       description: Write, review, refactor, and lint Go Task Taskfile.yml workflows.
       source: ./skills/taskfile-authoring
+    - name: genomics
+      description: Curated AlphaGenome and human genetics database skills from google-deepmind/science-skills.
+      source: ./plugins/genomics
+    - name: scientific-literature
+      description: Curated scientific literature, clinical trials, FDA, and epigraphy skills from google-deepmind/science-skills.
+      source: ./plugins/scientific-literature
     - name: adding-dbt-unit-test
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/adding-dbt-unit-test
@@ -278,6 +284,121 @@ marketplace:
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/running-dbt-commands
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
+      license: Apache-2.0
+    - name: science-alphagenome-atlas-website-links
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/alphagenome_atlas_website_links
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-alphagenome-single-variant-analysis
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/alphagenome_single_variant_analysis
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-alphagenome-variant-impact-score
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/alphagenome_variant_impact_score
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-clinical-trials-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/clinical_trials_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-clinvar-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/clinvar_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-dbsnp-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/dbsnp_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-embl-ebi-ols
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/embl_ebi_ols
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-encode-ccres-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/encode_ccres_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-ensembl-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/ensembl_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-gnomad-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/gnomad_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-gtex-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/gtex_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-jaspar-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/jaspar_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-literature-search-arxiv
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/literature_search_arxiv
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-literature-search-biorxiv
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/literature_search_biorxiv
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-literature-search-europepmc
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/literature_search_europepmc
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-literature-search-openalex
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/literature_search_openalex
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-openfda-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/openfda_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-opentargets-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/opentargets_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-predictingthepast
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/predictingthepast
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-pubmed-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/pubmed_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-quickgo-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/quickgo_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-ucsc-conservation-and-tfbs
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/ucsc_conservation_and_tfbs
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-unibind-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/unibind_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
       license: Apache-2.0
     - name: troubleshooting-dbt-job-errors
       source: https://github.com/dbt-labs/dbt-agent-skills

@@ -149,7 +149,7 @@ tasks:
       - apm pack --offline --dry-run
       - for: { var: PACKAGES }
         if: '{{not (regexMatch "^(https?://|[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/|[^./][^/]*/[^/]+$)" (trim .ITEM.source))}}'
-        cmd: test -f {{printf "%s/SKILL.md" (trim .ITEM.source) | shellQuote}}
+        cmd: (test -f {{printf "%s/SKILL.md" (trim .ITEM.source) | shellQuote}} && test ! -e {{printf "%s/apm.yml" (trim .ITEM.source) | shellQuote}}) || (test -f {{printf "%s/apm.yml" (trim .ITEM.source) | shellQuote}} && test ! -e {{printf "%s/SKILL.md" (trim .ITEM.source) | shellQuote}} && test ! -d {{printf "%s/.apm" (trim .ITEM.source) | shellQuote}})
 
   catalog:browse:
     desc: List entries in this checkout's catalog

@@ -1,0 +1,21 @@
+name: scientific-literature
+version: 0.1.0
+description: Curated scientific literature, clinical trials, FDA, and epigraphy skills from google-deepmind/science-skills.
+dependencies:
+  apm:
+    - name: science-clinical-trials-database
+      marketplace: agent-skills
+    - name: science-literature-search-arxiv
+      marketplace: agent-skills
+    - name: science-literature-search-biorxiv
+      marketplace: agent-skills
+    - name: science-literature-search-europepmc
+      marketplace: agent-skills
+    - name: science-literature-search-openalex
+      marketplace: agent-skills
+    - name: science-openfda-database
+      marketplace: agent-skills
+    - name: science-predictingthepast
+      marketplace: agent-skills
+    - name: science-pubmed-database
+      marketplace: agent-skills

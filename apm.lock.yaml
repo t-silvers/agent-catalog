@@ -76,7 +76,7 @@ dependencies:
   - .agents/skills/my-skill-creator/references/using-scripts.md
   - .agents/skills/my-skill-creator/scripts/update.sh
   deployed_file_hashes:
-    .agents/skills/my-skill-creator/SKILL.md: sha256:9fb9e74a5d5f3c3d8d3da4a16e4d1111b33c80f86d0a04dd7525f149e821d0af
+    .agents/skills/my-skill-creator/SKILL.md: sha256:69ae0c08a8967a4757b7f86ac3e8632b7cde6b7ebe7604da3c4bea49871f33d3
     .agents/skills/my-skill-creator/assets/promptfooconfig.yaml: sha256:b70dffce79c479160ae22ce3e6a3920542c238e3b60aa8b279717539ad408fa1
     .agents/skills/my-skill-creator/assets/update.sh: sha256:c1efd2acdf70ca14c2b3adcb77fccfeb4c8b4c4568c706ff41b09bf07ed9d1dd
     .agents/skills/my-skill-creator/references/best-practices.md: sha256:f176904160b69baf4dc1de4972303512ce1dfc0da9770df49485d0a764b6195b
@@ -89,7 +89,7 @@ dependencies:
     .agents/skills/my-skill-creator/scripts/update.sh: sha256:4f078722aa5abe9a3150b4e424fa37805e8e171a5daf57bdb37824b187a58ac9
   source: local
   local_path: ./skills/my-skill-creator
-  content_hash: sha256:c7e7d33b0fe3ed48fc71a2ac2a3532ff820c647d874be445869a181a930cb748
+  content_hash: sha256:5d33b63a5d0590ac457b65f154e3bf53f09dba8fed550c8786553af2340bdd01
   is_dev: true
 - repo_url: _local/openai-harness-engineer
   name: openai-harness-engineer
@@ -468,7 +468,7 @@ deployments:
   owners:
   - ./skills/my-skill-creator
   active_owner: ./skills/my-skill-creator
-  content_hash: sha256:9fb9e74a5d5f3c3d8d3da4a16e4d1111b33c80f86d0a04dd7525f149e821d0af
+  content_hash: sha256:69ae0c08a8967a4757b7f86ac3e8632b7cde6b7ebe7604da3c4bea49871f33d3
 - kind: project-relative
   target: antigravity
   value: .agents/skills/my-skill-creator/assets/promptfooconfig.yaml

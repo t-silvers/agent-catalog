@@ -31,6 +31,18 @@
       "source": "./skills/taskfile-authoring"
     },
     {
+      "name": "genomics",
+      "description": "Curated AlphaGenome and human genetics database skills from google-deepmind/science-skills.",
+      "version": "0.1.0",
+      "source": "./plugins/genomics"
+    },
+    {
+      "name": "scientific-literature",
+      "description": "Curated scientific literature, clinical trials, FDA, and epigraphy skills from google-deepmind/science-skills.",
+      "version": "0.1.0",
+      "source": "./plugins/scientific-literature"
+    },
+    {
       "name": "adding-dbt-unit-test",
       "license": "Apache-2.0",
       "source": {
@@ -603,6 +615,282 @@
         "path": "skills/dbt/skills/running-dbt-commands",
         "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
         "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-alphagenome-atlas-website-links",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/alphagenome_atlas_website_links",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-alphagenome-single-variant-analysis",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/alphagenome_single_variant_analysis",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-alphagenome-variant-impact-score",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/alphagenome_variant_impact_score",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-clinical-trials-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/clinical_trials_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-clinvar-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/clinvar_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-dbsnp-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/dbsnp_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-embl-ebi-ols",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/embl_ebi_ols",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-encode-ccres-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/encode_ccres_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-ensembl-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/ensembl_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-gnomad-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/gnomad_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-gtex-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/gtex_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-jaspar-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/jaspar_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-literature-search-arxiv",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/literature_search_arxiv",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-literature-search-biorxiv",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/literature_search_biorxiv",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-literature-search-europepmc",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/literature_search_europepmc",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-literature-search-openalex",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/literature_search_openalex",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-openfda-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/openfda_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-opentargets-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/opentargets_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-predictingthepast",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/predictingthepast",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-pubmed-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/pubmed_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-quickgo-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/quickgo_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-ucsc-conservation-and-tfbs",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/ucsc_conservation_and_tfbs",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-unibind-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/unibind_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
         "tag_pattern": "v{version}"
       }
     },

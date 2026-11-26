@@ -5,6 +5,7 @@ Personal APM catalog for authored and reviewed Agent Skills.
 ## Repository Map
 
 - `skills/<name>/` — Runtime skill bundles (`SKILL.md`, `references/`, `scripts/`, `assets/`). Never place evals or test fixtures here.
+- `plugins/<name>/` — Pure, public-only, hook-free APM meta-bundles (`apm.yml` only; no `SKILL.md` or `.apm/`) grouping cataloged skills via `marketplace: agent-skills`.
 - `evals/<name>/` — Behavioral cases (`evals.json`), fixtures (`files/`), and optional Promptfoo A/B suites (`promptfooconfig.yaml`).
 - `evals/triggers.promptfoo.yaml` — Cross-skill trigger-routing suite across authored skills.
 - `evals/check-skill.py` — Link and eval-dataset validator called by `task skill:check`.
