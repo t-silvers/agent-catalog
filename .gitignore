@@ -10,5 +10,5 @@ apm_modules/
 # Local task, tool, and evaluation state
 .promptfoo/**
 .task/**
-Taskfile.local.yml
-mise.local.toml
+/Taskfile.local.yml
+/mise.local.toml

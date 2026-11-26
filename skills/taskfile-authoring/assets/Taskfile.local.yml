@@ -1,0 +1,53 @@
+# Optional gitignored local dev chores. Wire from root Taskfile.yml with:
+#
+# includes:
+#   local:
+#     taskfile: ./Taskfile.local.yml
+#     optional: true
+#     flatten: true
+version: '3'
+
+vars:
+  CI_WORKFLOW: ''
+  WATCH_CI_SCRIPT: .github/scripts/watch-ci.sh
+
+tasks:
+  ci:watch:
+    desc: Await GitHub Actions CI for HEAD and print failed logs on failure
+    env:
+      CI_WORKFLOW: '{{.CI_WORKFLOW}}'
+    preconditions:
+      - sh: test -x {{.WATCH_CI_SCRIPT | shellQuote}}
+        msg: 'Missing executable watcher script at {{.WATCH_CI_SCRIPT}}'
+    cmds:
+      - '{{.WATCH_CI_SCRIPT | shellQuote}} {{.CLI_ARGS}}'
+
+  release:
+    desc: Verify checks, push HEAD, await CI, tag, and publish a GitHub Release (TAG=v0.1.0)
+    prompt: Publish release {{.TAG}} from HEAD?
+    requires:
+      vars: [TAG]
+    preconditions:
+      - sh: test -z "$(git status --porcelain)"
+        msg: Working tree has uncommitted changes; commit before releasing.
+      - sh: '! git rev-parse -q --verify {{printf "refs/tags/%s" .TAG | shellQuote}} >/dev/null'
+        msg: 'Tag {{.TAG}} already exists.'
+    cmds:
+      - task: check
+      - task: release:publish
+        vars:
+          TAG: '{{.TAG}}'
+
+  release:publish:
+    desc: Push HEAD, await GitHub Actions, tag, and publish Release (TAG=v0.1.0; retry after fixing CI)
+    requires:
+      vars: [TAG]
+    preconditions:
+      - sh: test -z "$(git status --porcelain)"
+        msg: Working tree has uncommitted changes; commit before publishing.
+    cmds:
+      - git push
+      - task: ci:watch
+      - git tag -a {{.TAG | shellQuote}} -m {{printf "Release %s" .TAG | shellQuote}}
+      - git push origin {{printf "refs/tags/%s" .TAG | shellQuote}}
+      - gh release create {{.TAG | shellQuote}} --verify-tag --generate-notes {{.CLI_ARGS}}
