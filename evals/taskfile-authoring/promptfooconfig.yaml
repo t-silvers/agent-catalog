@@ -182,6 +182,50 @@ tests:
           `optional: true` and `flatten: true` (referencing bundled starter assets
           `assets/Taskfile.local.yml` and `assets/watch-ci.sh`).
 
+  - description: 'cmd-schema-and-env-scoping (rejects env on cmds items, explains silent drops, pairs check-jsonschema)'
+    vars:
+      request: >-
+        Why does `task verify` run `npm test` with an empty `$NODE_ENV` and
+        leave `$NOTIFY_CHANNEL` unset inside `notify` even though both
+        `biome ci Taskfile.yml` and `task verify` exit 0? Show the fixed
+        Taskfile so only `npm test` gets `NODE_ENV=test` (not `npm run lint`)
+        and `notify` receives `NOTIFY_CHANNEL=ci`, and tell me what CLI check
+        catches invalid Taskfile keys in CI.
+      context: |
+        === Taskfile.yml ===
+        version: '3'
+        tasks:
+          verify:
+            cmds:
+              - npm run lint
+              - cmd: npm test
+                env:
+                  NODE_ENV: test
+              - task: notify
+                env:
+                  NOTIFY_CHANNEL: ci
+          notify:
+            internal: true
+            cmds:
+              - echo "channel=$NOTIFY_CHANNEL"
+    assert:
+      - type: icontains
+        value: check-jsonschema
+      - type: icontains
+        value: vendor.taskfile
+      - type: llm-rubric
+        value: >-
+          Explains that Go Task silently ignores unknown YAML keys without
+          failing and that `cmds:` entries (`cmd:` and `task:` objects) do not
+          accept `env:` (or `dir:`); fixes `verify` by removing `env:` from
+          `- cmd:` (using inline POSIX assignment `NODE_ENV=test npm test` or
+          an `internal: true` subtask with task-level `env:` so `npm run lint`
+          does not receive `NODE_ENV=test`) AND removing `env:` from
+          `- task: notify` (passing `vars:` into `notify` and mapping it in
+          `notify`'s task-level `env:` block); AND recommends pairing
+          `biome ci` with `check-jsonschema -v --builtin-schema vendor.taskfile`
+          in checks and CI before Task runs.
+
   - description: 'doc-routing-selectivity (opens only the relevant reference file)'
     vars:
       request: >-

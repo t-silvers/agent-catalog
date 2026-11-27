@@ -4,7 +4,7 @@ description: Use when writing, reviewing, refactoring, or linting Go Task Taskfi
 metadata:
   author: t-silvers
   tags: go-task
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Taskfile authoring
@@ -15,17 +15,21 @@ Go Task orchestrates multi-step project workflows—not necessarily a repository
 
 Start with Task's declarative features (`for`, `if`, `preconditions`, `sources`, `generates`, `status`, `requires.vars`) and Slim-Sprig templates. Keep commands short and direct; extract multi-step shell logic into a script file once it outgrows a few lines.
 
-## Biome Linting and Tool Setup
+## Linting, Schema Validation, and Tool Setup
 
 1. **Projects using Task should have Biome linting.**
    - **New `Taskfile.yml`, adopting Task, or hardening checks:** Configure **Biome** by default (`indentStyle: "space"`, `indentWidth: 2`, `yaml.formatter.quoteStyle: "single"`, `linter.rules.nursery.noDuplicateMapKeys: "error"`), include `Taskfile.yml` and included Taskfiles in `biome.json`, and **always wire `biome ci` into both the project check task and CI before Task runs**.
    - **Existing Task project with no YAML linter:** Proactively recommend adding Biome rather than leaving Taskfiles unlinted.
    - **Routine edit in a repo already using another YAML linter (e.g., `yamllint`):** Keep that linter passing instead of migrating mid-fix; offer to switch to Biome if the user wants to standardize.
    - **Keep `files.includes` explicit in `biome.json`** so Biome does not reformat frontmatter-bearing Markdown files (such as `SKILL.md`) or trip over nested fixture `biome.json` roots (ignore those with `!!<dir>`).
-2. **Declare `task` and `biome` via a soft handoff to `mise-usage`.**
-   - Ensure `task` and `biome` are declared in the repository's tool manager.
-   - If the repository uses `mise` (`mise.toml`), **delegate `mise.toml` edits to the `mise-usage` skill when available** (do not hardcode `task = "latest"` / `biome = "latest"` blindly without respecting global-config alignment); fall back to matching the repository's existing `[tools]` version policy (or its non-`mise` tool manager) only when `mise-usage` is absent.
-3. **Register Taskfiles with GitHub Linguist in Git repos.**
+2. **Pair Biome with offline Taskfile JSON Schema validation (`check-jsonschema`).**
+   - Go Task silently drops unknown YAML keys (exiting `0` with no warnings), and `biome ci` does not validate Taskfile's JSON Schema.
+   - **New `Taskfile.yml`, adopting Task, or hardening checks:** Always pair `biome ci` with `check-jsonschema -v --builtin-schema vendor.taskfile` over `Taskfile.yml` and included Taskfiles in both the project check task and CI before Task runs (`-v` surfaces the exact unexpected key name instead of generic `anyOf` union noise).
+   - **Routine edit in a repo without `check-jsonschema`:** Validate edited Taskfiles opportunistically if `check-jsonschema` (or `uvx check-jsonschema`) is available on the host and proactively recommend adding it rather than migrating the toolchain mid-fix.
+3. **Declare `task`, `biome`, and `check-jsonschema` via a soft handoff to `mise-usage`.**
+   - Ensure `task`, `biome`, and `check-jsonschema` are declared in the repository's tool manager (or `pre-commit`'s `check-taskfile` hook for schema validation).
+   - If the repository uses `mise` (`mise.toml`), **delegate `mise.toml` edits to the `mise-usage` skill when available** (respecting global-config alignment and explicit `pypi:check-jsonschema` backend because `check-jsonschema` is absent from mise's registry—never hardcode `"latest"` blindly); fall back to matching the repository's existing `[tools]` version policy (or its non-`mise` tool manager / `pre-commit` hook) only when `mise-usage` is absent.
+4. **Register Taskfiles with GitHub Linguist in Git repos.**
    - GitHub Linguist has no `Task` language and excludes `YAML` (`type: data`) from repository language stats by default. In Git-managed repositories adopting or using Go Task, add (or update) `.gitattributes` scoped strictly to Taskfiles—never blanket `*.yml` (which would count lockfiles and CI workflows):
      ```gitattributes
      Taskfile.yml linguist-detectable=true
@@ -33,7 +37,7 @@ Start with Task's declarative features (`for`, `if`, `preconditions`, `sources`,
      taskfiles/**/*.yml linguist-detectable=true
      ```
      *(Use the repository's existing included Taskfile directory if it already differs from `taskfiles/`.)*
-4. **Run affected tasks directly** (`mise exec -- task ...` when tools are off `PATH`) in addition to linting so execution order and runtime behavior are verified.
+5. **Run affected tasks directly** (`mise exec -- task ...` when tools are off `PATH`) in addition to linting and schema validation so execution order and runtime behavior are verified.
 
 ## Style Guide and Formatting Rules
 
@@ -50,6 +54,11 @@ Apply the official [Task Style Guide](references/styleguide.md) plus three expli
 - **CLI variable overrides:** Constant task-level `vars:` override CLI arguments (`task deploy ENV=prod`). Use `{{.ENV | default "dev"}}` (or root-level `vars:`) for overridable defaults.
 - **Order vs parallelism:** `deps:` runs tasks concurrently. Use sequential `- task: ...` entries under `cmds:` whenever order matters (such as `build` before `test`).
 - **Separate shells:** Every entry in `cmds:` runs in its own subshell; `cd`, `export`, and shell variables do not carry over to the next item.
+- **Silent key drops & `cmds:` object boundaries:** Go Task silently ignores unknown YAML keys without failing `task --dry` or execution. `cmds:` entries **never accept `env:`, `dir:`, `dotenv:`, or `cmd:`-level `vars:`**—allowed object keys are strictly:
+  - `cmd:` item: `cmd`, `silent`, `set`, `shopt`, `ignore_error`, `platforms`, `if`, `timeout` (plus `for` in loops).
+  - `task:` item: `task`, `vars`, `silent`, `ignore_error`, `if`, `timeout` (plus `for`, `platforms` in loops).
+  - `defer:` item: `defer`, `timeout` (plus `silent` on shell `defer:` strings).
+  To scope `env` or `dir`: use an inline POSIX assignment on that command (`FOO={{.VAL | shellQuote}} mycmd`, portable across platforms in Task's built-in `mvdan/sh` shell), task-level `env:`/`dir:` for the whole task, or an `internal: true` atomic subtask with its own `env:`/`dir:` invoked via `- task:` (pass `vars:` on `- task:` and map them in the subtask's `env:` block—never put `env:` or `dir:` on `- task:`).
 - **Typed values:** Pass lists, maps, and booleans with `ref:` rather than string templates.
 - **`status:` vs `preconditions:`:** `status:` skips the task cleanly when exit 0 (up-to-date check); `preconditions:` fails the task when non-zero.
 - **Shell quoting:** Escape interpolated shell values with `{{.VAR | shellQuote}}`.
@@ -113,9 +122,10 @@ For full field schemas or Slim-Sprig function lists, see the online [Schema Refe
 }
 ```
 
-Check without writing, then format:
+Check formatting and schema without writing, then format:
 
 ```sh
 biome ci Taskfile.yml
+check-jsonschema -v --builtin-schema vendor.taskfile Taskfile.yml
 biome format --write Taskfile.yml
 ```

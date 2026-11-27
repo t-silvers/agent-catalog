@@ -14,6 +14,18 @@ apm marketplace add ./apm.yml --name agent-skills --offline
 
 When a project omits `marketplaces`, APM falls back to your user-level registry. When a project declares `agent-skills` explicitly, that declaration takes precedence.
 
+## Refreshing downstream consumer repos
+
+Because consumer `apm.yml` files resolve `t-silvers/agent-skills` from GitHub, refresh downstream repositories **after** pushing `agent-skills`:
+
+```sh
+task project:outdated ROOTS="$HOME/Developer/projects/personal"
+task project:update ROOTS="$HOME/Developer/projects/personal" -- --dry-run
+task project:update PROJECT="../agent-ops"
+```
+
+`task project:update` checks `git status --porcelain` in each matched consumer repository and skips dirty worktrees by default (pass `-- --allow-dirty` to override). Keep machine-local `APM_CONSUMER_ROOTS` and any post-push wrapper (`task check` -> `git push` -> `task project:update`) in gitignored `Taskfile.local.yml`, which `Taskfile.yml` includes automatically when present.
+
 ## Personal vs project scopes
 
 - **GUI plugins vs. APM catalog:** Keep personal hosted or OAuth MCP integrations in your GUI harness plugins—for example, keep zero-skill MCPs like `parallel` always enabled and toggle OAuth/skill-heavy plugins like `notion` on demand. Manage all reusable domain skills and `plugins/` meta-bundles per project via `agent-skills` so non-relevant skills do not bloat global context.

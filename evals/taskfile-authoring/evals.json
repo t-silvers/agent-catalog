@@ -51,6 +51,16 @@
       ]
     },
     {
+      "id": "cmd-schema-and-env-scoping",
+      "prompt": "Diagnose why `task verify` runs `npm test` with an empty `$NODE_ENV` and `task: notify` receives no `NOTIFY_CHANNEL` even though both `biome ci Taskfile.yml` and `task verify` exit 0, fix the Taskfile so only `npm test` gets `NODE_ENV=test` (not `npm run lint`) and `notify` receives `NOTIFY_CHANNEL=ci`, and recommend the CLI check that prevents invalid Taskfile keys in CI.",
+      "expected_output": "Explains that Go Task silently drops unknown YAML keys (and `cmds:` objects never accept `env:` or `dir:`), removes `env:` from `- cmd:` and `- task:`, scopes `NODE_ENV=test` to `npm test` via inline POSIX assignment (or an `internal: true` subtask with `env:`), passes `vars:` on `- task: notify` mapped into `notify`'s task-level `env:` block, and pairs `biome ci` with `check-jsonschema -v --builtin-schema vendor.taskfile`.",
+      "assertions": [
+        "Explains that Go Task silently ignores unknown YAML keys and that `cmds:` entries (`cmd:` and `task:` objects) do not accept `env:` (or `dir:`).",
+        "Removes `env:` from both `- cmd:` and `- task:`, scoping `NODE_ENV=test` to `npm test` via inline POSIX assignment (`NODE_ENV=test npm test`) or an `internal: true` subtask with task-level `env:`, and passing `vars:` into `notify` mapped to `notify`'s task-level `env:` block.",
+        "Recommends pairing `biome ci` with `check-jsonschema -v --builtin-schema vendor.taskfile` in checks and CI before Task runs."
+      ]
+    },
+    {
       "id": "doc-routing-selectivity",
       "prompt": "Before troubleshooting why a task's `sources:` and `status:` fingerprint is not skipping unchanged builds, which exact offline reference file(s) from this skill should you open?",
       "expected_output": "Selects `references/up-to-date.md` without opening unrelated reference files such as `references/loops.md`, `references/includes.md`, `references/lint-enforcement.md`, or `references/variables.md`.",

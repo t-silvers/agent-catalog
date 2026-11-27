@@ -132,14 +132,14 @@ dependencies:
   - .agents/skills/taskfile-authoring/references/variables.md
   - .agents/skills/taskfile-authoring/scripts/update.sh
   deployed_file_hashes:
-    .agents/skills/taskfile-authoring/SKILL.md: sha256:c2a936e2d2a3ffd8805a9d11a3ba9835f3fc799ad53e864ef61df87abfd07171
+    .agents/skills/taskfile-authoring/SKILL.md: sha256:24112a2c73fbd123575efbd129d5900db03f6026834c39195054fb404e64ab1d
     .agents/skills/taskfile-authoring/assets/Taskfile.local.yml: sha256:a6b7eb70a6400f9ad9b7b5c1b1822dc119e80e94b1d0e048e5c2f4fbb382bcf9
     .agents/skills/taskfile-authoring/assets/watch-ci.sh: sha256:74cf8c98b33290025813231fe16c5676babce3c030506ecea56e65e7527a6bb6
     .agents/skills/taskfile-authoring/references/agents.md: sha256:0c8683140515e5dfa0c46b63cbfd9939c249abbffbba85f9a4791da82ec9b56c
     .agents/skills/taskfile-authoring/references/conditional-execution.md: sha256:0200e4c6c5a8514e060641ec0407a43f2183369f8e184b5a8ad2d22e28519423
     .agents/skills/taskfile-authoring/references/dependencies.md: sha256:55652b0d48a4fc29369c627c676090ba7219a63f95d97bafea92a448f56d4822
     .agents/skills/taskfile-authoring/references/includes.md: sha256:9254497737df3cdb2f25246413e21c26a0cd81f539ab59a2bd0d63f28c9d5f58
-    .agents/skills/taskfile-authoring/references/lint-enforcement.md: sha256:91f2053f624894c1f7f69de045a5bc127ad16249aeb0827eeaf813f89aaa3275
+    .agents/skills/taskfile-authoring/references/lint-enforcement.md: sha256:3bfbbdc831fe69c73483aaae1a974e71b02232db107b518d85138b77ff75938b
     .agents/skills/taskfile-authoring/references/loops.md: sha256:4512a277e843fa80b7f8f0cd4b23bb179662e51a8db8d1e424bfdc52bab77e8f
     .agents/skills/taskfile-authoring/references/styleguide.md: sha256:8ecf6edd3b1ce6655bc487a1950581e7849b760d3ca9c8309df6408fe3c7062e
     .agents/skills/taskfile-authoring/references/up-to-date.md: sha256:3d10d9b3e376f0b8ffc935c6eb745a3e2968621b9e32c6ad6fc2ce979fb55be2
@@ -147,7 +147,7 @@ dependencies:
     .agents/skills/taskfile-authoring/scripts/update.sh: sha256:7a2879598e34d23a619f39d51215c530ccd1ea6b510ff7c03487fe8c73440581
   source: local
   local_path: ./skills/taskfile-authoring
-  content_hash: sha256:e8105c0c90ac4cc67dc227fe1b2b4eb5435bddff0f3a8ab3afc6a4f811f250c2
+  content_hash: sha256:cdfd208c7407aefdb11e31b7f48eea7583e7a30a61728526add8d6d6e181a6d7
   is_dev: true
 - repo_url: _local/test-and-ci-scoping
   name: test-and-ci-scoping
@@ -651,7 +651,7 @@ deployments:
   owners:
   - ./skills/taskfile-authoring
   active_owner: ./skills/taskfile-authoring
-  content_hash: sha256:c2a936e2d2a3ffd8805a9d11a3ba9835f3fc799ad53e864ef61df87abfd07171
+  content_hash: sha256:24112a2c73fbd123575efbd129d5900db03f6026834c39195054fb404e64ab1d
 - kind: project-relative
   target: antigravity
   value: .agents/skills/taskfile-authoring/assets/Taskfile.local.yml
@@ -714,7 +714,7 @@ deployments:
   owners:
   - ./skills/taskfile-authoring
   active_owner: ./skills/taskfile-authoring
-  content_hash: sha256:91f2053f624894c1f7f69de045a5bc127ad16249aeb0827eeaf813f89aaa3275
+  content_hash: sha256:3bfbbdc831fe69c73483aaae1a974e71b02232db107b518d85138b77ff75938b
 - kind: project-relative
   target: antigravity
   value: .agents/skills/taskfile-authoring/references/loops.md

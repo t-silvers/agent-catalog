@@ -38,6 +38,20 @@ The library SHALL expose `task project:install` (alias `install`) and `task proj
 - **WHEN** the maintainer runs `task install NAME=<skill> PROJECT=<dir>` and later `task uninstall NAME=<skill> PROJECT=<dir>`
 - **THEN** APM operates in `<dir>` and updates only that project's manifest, lockfile, and deployments.
 
+### Requirement: Check and refresh downstream consumer repositories
+
+The library SHALL expose `task project:outdated` and `task project:update` backed by `scripts/sync-consumers.py`, targeting `PROJECT=<dir>` or `ROOTS` / `APM_CONSUMER_ROOTS` without committing local paths. `project:outdated` SHALL run read-only `apm outdated` checks, and `project:update` SHALL skip dirty Git worktrees by default while running `apm update --yes` (or `apm install` when unlocked) on clean repos.
+
+#### Scenario: Refresh clean downstream repos after pushing the catalog
+
+- **WHEN** the maintainer runs `task project:update ROOTS=<dir>` (or configures `APM_CONSUMER_ROOTS` in gitignored `Taskfile.local.yml`) after pushing `agent-skills`
+- **THEN** `scripts/sync-consumers.py` discovers downstream repos whose `apm.yml` references this catalog (excluding the catalog checkout itself and nested vendor directories), skips any repo with uncommitted Git changes with a warning, and runs `apm update --yes` (or `apm install` for an unbootstrapped repo) in each clean consumer.
+
+#### Scenario: Check outdated skills across clean and dirty repos
+
+- **WHEN** the maintainer runs `task project:outdated ROOTS=<dir>`
+- **THEN** `scripts/sync-consumers.py` runs `apm outdated` read-only across all discovered locked consumer repos without modifying lockfiles or working trees, and reports any repo missing `apm.lock.yaml`.
+
 ### Requirement: Publish pure meta-bundles under plugins/
 
 Curated skill groups SHALL live under `plugins/<bundle>/apm.yml` as public-only, hook-free, target-agnostic APM meta-bundles (no `SKILL.md`, no `.apm/` hooks/primitives, and no private repo URLs or sibling paths), referencing cataloged public skills solely via `{ name: <skill>, marketplace: agent-skills }` without duplicating SHAs. `catalog:check` SHALL validate local skills or pure meta-bundles offline, and `biome.json` SHALL include `plugins/*/apm.yml`.

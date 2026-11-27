@@ -11,6 +11,7 @@ Personal APM catalog for authored and reviewed Agent Skills.
 - `evals/check-skill.py` — Link and eval-dataset validator called by `task skill:check`.
 - `evals/resolve-models.py` & `evals/cli-provider.sh` — Zero-lock-in optional `agent-models/v1` Promptfoo resolver and hermetic CLI adapter (`<cli>[:<model>][@<effort>]`).
 - `apm.yml` & `marketplace.json` — Catalog manifest (`apm.yml`) and generated marketplace index (`task catalog:build`).
+- `scripts/sync-consumers.py` & `scripts/test_sync_consumers.py` — Downstream consumer discovery and safe `apm outdated` / `apm update --yes` runner (plus offline unit tests).
 - `Taskfile.yml` & `mise.toml` — Workflow entrypoints and declared CLI toolchain.
 - `docs/workflow-reference.md` — Local registration, OpenSpec ownership, scopes, and release steps.
 - `openspec/` — Capability specs (`openspec/specs/`) and active change proposals (`openspec/changes/`).
@@ -24,6 +25,7 @@ Run through `mise exec --` if tools are not on `PATH`:
 - `task check` — Full model-free gate (Biome, catalog, all skills, `skill-scanner`, `openspec validate --all --strict`, `apm audit --ci`).
 - `task catalog:build` — Regenerate `marketplace.json` from `apm.yml`.
 - `task dev:install NAME=<name>` — Enroll or refresh an authored skill in `.agents/skills/` and `apm.lock.yaml`.
+- `task project:outdated` / `task project:update` — Check or refresh clean downstream consumer repos (`PROJECT=<dir>`, `ROOTS=<dirs>`, or `APM_CONSUMER_ROOTS` via gitignored `Taskfile.local.yml`).
 - `task update` — Refresh offline references (`skills/*/scripts/update.sh`).
 - `task eval:run NAME=<name> [PROFILE=skill-eval | PROVIDER=<spec> GRADER=<spec>]` / `task eval:triggers [PROFILE=skill-eval | PROVIDER=<spec>]` — On-demand Promptfoo runs using optional `agent-models/v1` profiles (`~/.config/agent-models/config.toml` or `$AGENT_MODELS_CONFIG`) or explicit overrides (only when explicitly requested).
 

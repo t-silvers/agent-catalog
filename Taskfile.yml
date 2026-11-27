@@ -1,5 +1,11 @@
 version: '3'
 
+includes:
+  local:
+    taskfile: ./Taskfile.local.yml
+    optional: true
+    flatten: true
+
 tasks:
   setup:
     desc: Install tools, restore locked dev skills, and configure Git hooks
@@ -14,6 +20,7 @@ tasks:
     desc: Verify required CLI tools and APM targets
     cmds:
       - biome --version
+      - check-jsonschema --version
       - skills-ref --version
       - skill-scanner --version
       - openspec --version
@@ -32,17 +39,19 @@ tasks:
       - skill-scanner scan-all skills --check-overlap --use-behavioral --use-trigger --fail-on-severity high
 
   check:
-    desc: Run formatting, catalog, skill, security, eval-resolver, OpenSpec, and APM checks
+    desc: Run formatting, Taskfile schema, catalog, skill, security, eval-resolver, OpenSpec, and APM checks
     method: none
     sources: [skills/*/SKILL.md]
     cmds:
       - biome ci .
+      - check-jsonschema -v --builtin-schema vendor.taskfile Taskfile.yml skills/taskfile-authoring/assets/Taskfile.local.yml
       - task: catalog:check
       - for: sources
         task: skill:check
         vars:
           NAME: '{{base (dir .ITEM)}}'
       - python3 -m unittest discover -s evals -p 'test_*.py'
+      - python3 -m unittest discover -s scripts -p 'test_*.py'
       - task: scan
       - openspec validate --all --strict
       - apm audit --ci
@@ -196,6 +205,22 @@ tasks:
       vars: [NAME, PROJECT]
     cmds:
       - cd -- {{.PROJECT | shellQuote}} && apm uninstall {{.CLI_ARGS}} -- {{printf "%s@agent-skills" .NAME | shellQuote}}
+
+  project:outdated:
+    desc: Check downstream APM consumer repos for outdated skills (PROJECT or ROOTS / APM_CONSUMER_ROOTS)
+    vars:
+      PROJECT: '{{.PROJECT | default ""}}'
+      ROOTS: '{{.ROOTS | default ""}}'
+    cmds:
+      - python3 scripts/sync-consumers.py outdated{{if .PROJECT}} --project {{.PROJECT | shellQuote}}{{end}}{{if .ROOTS}} --roots {{.ROOTS | shellQuote}}{{end}}{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}
+
+  project:update:
+    desc: Refresh clean downstream APM consumer repos after pushing the catalog (PROJECT or ROOTS / APM_CONSUMER_ROOTS)
+    vars:
+      PROJECT: '{{.PROJECT | default ""}}'
+      ROOTS: '{{.ROOTS | default ""}}'
+    cmds:
+      - python3 scripts/sync-consumers.py update{{if .PROJECT}} --project {{.PROJECT | shellQuote}}{{end}}{{if .ROOTS}} --roots {{.ROOTS | shellQuote}}{{end}}{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}
 
   new:
     desc: Scaffold a new skill and its eval dataset (NAME)
