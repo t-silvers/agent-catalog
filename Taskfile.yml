@@ -206,6 +206,23 @@ tasks:
     cmds:
       - cd -- {{.PROJECT | shellQuote}} && apm uninstall {{.CLI_ARGS}} -- {{printf "%s@agent-skills" .NAME | shellQuote}}
 
+  project:check:
+    desc: Check downstream APM consumer repos with read-only apm update --dry-run (PROJECT or ROOTS / APM_CONSUMER_ROOTS)
+    vars:
+      PROJECT: '{{.PROJECT | default ""}}'
+      ROOTS: '{{.ROOTS | default ""}}'
+    cmds:
+      - python3 scripts/sync-consumers.py check{{if .PROJECT}} --project {{.PROJECT | shellQuote}}{{end}}{{if .ROOTS}} --roots {{.ROOTS | shellQuote}}{{end}}{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}
+
+  project:inventory:
+    desc: List local and/or GitHub consumer apm.yml matches (ROOTS / APM_CONSUMER_ROOTS, GITHUB_OWNER, QUERY)
+    vars:
+      ROOTS: '{{.ROOTS | default ""}}'
+      GITHUB_OWNER: '{{.GITHUB_OWNER | default ""}}'
+      QUERY: '{{.QUERY | default ""}}'
+    cmds:
+      - python3 scripts/sync-consumers.py inventory{{if .ROOTS}} --roots {{.ROOTS | shellQuote}}{{end}}{{if .GITHUB_OWNER}} --github-owner {{.GITHUB_OWNER | shellQuote}}{{end}}{{if .QUERY}} --query {{.QUERY | shellQuote}}{{end}}{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}
+
   project:outdated:
     desc: Check downstream APM consumer repos for outdated skills (PROJECT or ROOTS / APM_CONSUMER_ROOTS)
     vars:

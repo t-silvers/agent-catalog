@@ -16,15 +16,42 @@ When a project omits `marketplaces`, APM falls back to your user-level registry.
 
 ## Refreshing downstream consumer repos
 
-Because consumer `apm.yml` files resolve `t-silvers/agent-skills` from GitHub, refresh downstream repositories **after** pushing `agent-skills`:
+Because consumer `apm.yml` files resolve `t-silvers/agent-skills` from GitHub, check and refresh downstream repositories **after** pushing a release to `agent-skills` (prefer refreshing on tagged releases rather than every unrelated `main` commit):
 
 ```sh
-task project:outdated ROOTS="$HOME/Developer/projects/personal"
-task project:update ROOTS="$HOME/Developer/projects/personal" -- --dry-run
-task project:update PROJECT="../agent-ops"
+# Read-only health check using `apm update --dry-run` (works on dirty repos and catches removed skills)
+task project:check ROOTS="$HOME/Developer/projects"
+
+# Discover local consumers and/or GitHub-wide apm.yml matches (including uncloned repos & templates)
+task project:inventory ROOTS="$HOME/Developer/projects" GITHUB_OWNER="<owner>"
+task project:inventory GITHUB_OWNER="<owner>" QUERY="<skill-to-remove>"
+
+# Legacy read-only outdated check (checks branch HEAD only; does not detect removed catalog entries)
+task project:outdated ROOTS="$HOME/Developer/projects"
+
+# Refresh clean local consumer repos (pass `-- <pkg>@agent-skills` to avoid updating unrelated deps)
+task project:update ROOTS="$HOME/Developer/projects" -- --dry-run
+task project:update PROJECT="../my-project"
 ```
 
-`task project:update` checks `git status --porcelain` in each matched consumer repository and skips dirty worktrees by default (pass `-- --allow-dirty` to override). Keep machine-local `APM_CONSUMER_ROOTS` and any post-push wrapper (`task check` -> `git push` -> `task project:update`) in gitignored `Taskfile.local.yml`, which `Taskfile.yml` includes automatically when present.
+- **Local discovery:** `scripts/sync-consumers.py` matches consumer `apm.yml` files referencing either `source: <owner>/<catalog>` or `marketplace: <catalog-alias>` (covering projects relying on user-level `~/.apm/marketplaces.json`), and skips dirty Git worktrees during `project:update` by default (pass `-- --allow-dirty` to override). Keep machine-local `APM_CONSUMER_ROOTS` and any post-push read-only check wrapper (`task check` -> `git push` -> `task project:check`) in gitignored `Taskfile.local.yml`, which `Taskfile.yml` includes automatically when present. Never run mutating `project:update` automatically inside `git push`.
+- **Pre-removal blast-radius check:** Before removing or renaming a catalog skill, run `task project:inventory GITHUB_OWNER="<owner>" QUERY="<skill>"` (plus local `APM_CONSUMER_ROOTS`) to surface every consumer repo and nested bootstrap template that still references it.
+- **Optional read-only CI check for standalone pure-public consumers:** Repos consuming only public `agent-skills` packages can opt into the reusable workflow `.github/workflows/check-apm-skills.yml` (`permissions: contents: read`, zero PATs, zero lockfile writes):
+
+```yaml
+name: Check APM Skills
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    uses: t-silvers/agent-skills/.github/workflows/check-apm-skills.yml@v0.2.0
+```
+
+Keep two-layer repositories that mix private packages, sibling local paths, or executable/hook approvals on local `task project:check` / `task project:update` rather than public CI workflows.
 
 ## Personal vs project scopes
 
@@ -37,7 +64,7 @@ task project:update PROJECT="../agent-ops"
 
 - **Consumer `agent-skills` alias requirement:** Meta-bundles under `plugins/<bundle>/apm.yml` (such as `scientific-literature` and `genomics`) contain no `SKILL.md` or `.apm/` hooks and reference cataloged public skills via `marketplace: agent-skills` without duplicating commit SHAs. Any project installing a meta-bundle must register this catalog under the alias `agent-skills` (in its `apm.yml` `marketplaces:` block or via `apm marketplace add ... --name agent-skills`).
 - **Two-layer public + private installs:** Keep `plugins/` and `marketplace.json` strictly public and hook-free so multi-target `targets: [antigravity, codex]` installs materialize cleanly under `.agents/skills/`. Consume private org or harness packages (such as private harness skills or separate `targets: [codex]` hook packages) directly in the consuming project's `apm.yml` via authenticated Git subdirectory pins or pre-publish sibling local paths (`../<private-repo>/packages/...`) with zero embedded tokens.
-- **Science skill runtime notes:** The curated `science-*` entries from `google-deepmind/science-skills` intentionally exclude upstream `uv`, `credentials`, and `workflow_skill_creator` to avoid colliding with `astral-uv`, `my-skill-creator`, and Keychain-backed secret management. Ensure `uv` is available on `PATH` (for example via `mise`). Most databases work keyless at lower rate limits; when an API key is needed (`ALPHAGENOME_API_KEY`, `NCBI_API_KEY`, `OPENALEX_API_KEY`, `OPENFDA_API_KEY`, `USER_EMAIL`), supply it via standard environment variables (such as `fnox`/`mise` grants or a gitignored project `.env`) rather than appending plaintext keys to `~/.env`.
+- **Upstream curation and runtime notes:** See [upstream-notes.md](upstream-notes.md) for intentional upstream exclusions, overlapping skill guidance, MCP boundaries, and runtime prerequisites (including `science-*` environment variables and Dagster/`dlt` notes).
 
 ## OpenSpec workflow ownership
 

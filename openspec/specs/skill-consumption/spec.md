@@ -40,17 +40,26 @@ The library SHALL expose `task project:install` (alias `install`) and `task proj
 
 ### Requirement: Check and refresh downstream consumer repositories
 
-The library SHALL expose `task project:outdated` and `task project:update` backed by `scripts/sync-consumers.py`, targeting `PROJECT=<dir>` or `ROOTS` / `APM_CONSUMER_ROOTS` without committing local paths. `project:outdated` SHALL run read-only `apm outdated` checks, and `project:update` SHALL skip dirty Git worktrees by default while running `apm update --yes` (or `apm install` when unlocked) on clean repos.
+The library SHALL expose `task project:check`, `task project:inventory`, `task project:outdated`, and `task project:update` backed by `scripts/sync-consumers.py` (discovering consumers via `source:` or `marketplace:` alias without committing local paths or private consumer lists). `project:check` SHALL run read-only `apm update --dry-run` even on dirty repos, `project:inventory` SHALL support local and optional `gh search code` discovery, and `project:update` SHALL skip dirty repos by default.
 
 #### Scenario: Refresh clean downstream repos after pushing the catalog
 
 - **WHEN** the maintainer runs `task project:update ROOTS=<dir>` (or configures `APM_CONSUMER_ROOTS` in gitignored `Taskfile.local.yml`) after pushing `agent-skills`
-- **THEN** `scripts/sync-consumers.py` discovers downstream repos whose `apm.yml` references this catalog (excluding the catalog checkout itself and nested vendor directories), skips any repo with uncommitted Git changes with a warning, and runs `apm update --yes` (or `apm install` for an unbootstrapped repo) in each clean consumer.
+- **THEN** `scripts/sync-consumers.py` discovers downstream repos whose `apm.yml` references this catalog by `source:` or `marketplace:` alias (excluding the catalog checkout itself and nested vendor directories), skips any repo with uncommitted Git changes with a warning, and runs `apm update --yes` (or `apm install` for an unbootstrapped repo) in each clean consumer.
 
-#### Scenario: Check outdated skills across clean and dirty repos
+#### Scenario: Check downstream consumers and inventory blast radius read-only
 
-- **WHEN** the maintainer runs `task project:outdated ROOTS=<dir>`
-- **THEN** `scripts/sync-consumers.py` runs `apm outdated` read-only across all discovered locked consumer repos without modifying lockfiles or working trees, and reports any repo missing `apm.lock.yaml`.
+- **WHEN** the maintainer runs `task project:check ROOTS=<dir>` or `task project:inventory ROOTS=<dir> GITHUB_OWNER=<owner> QUERY=<skill>`
+- **THEN** `project:check` runs read-only `apm update --dry-run` across both clean and dirty locked consumers (failing loudly on removed skills or broken lockfile provenance), and `project:inventory` lists local consumers and GitHub `apm.yml` matches without modifying any repository.
+
+### Requirement: Reusable read-only CI workflow for standalone consumers
+
+The library SHALL ship `.github/workflows/check-apm-skills.yml` as a strictly read-only (`permissions: contents: read`) reusable `workflow_call` workflow with zero hardcoded consumer names or write tokens, allowing pure-public downstream repositories to run `apm audit --ci` and `apm update --dry-run` on demand or on a schedule.
+
+#### Scenario: Standalone consumer opts in to read-only skill checks
+
+- **WHEN** a downstream repository invokes `t-silvers/agent-skills/.github/workflows/check-apm-skills.yml@<ref>` with `permissions: contents: read`
+- **THEN** the workflow installs the configured `apm` version, validates `apm.lock.yaml` via `apm audit --ci` when enabled, runs read-only `apm update --dry-run`, writes the plan to `$GITHUB_STEP_SUMMARY`, and exits non-zero if a removed skill or lockfile error is detected without modifying repository files.
 
 ### Requirement: Publish pure meta-bundles under plugins/
 
