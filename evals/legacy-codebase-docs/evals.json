@@ -1,0 +1,53 @@
+{
+  "skill_name": "legacy-codebase-docs",
+  "evals": [
+    {
+      "id": "survey-first-and-depth-budget",
+      "prompt": "We just inherited this undocumented service repository whose README is three lines from 2022. Plan and begin documenting the codebase.",
+      "expected_output": "Starts with a survey-first surface inventory (manifests, entry points, external contracts, schemas, tests, existing docs) before writing prose, assigns depth tiers proportionally (high depth for HTTP/CLI/DB boundaries, low depth for trivial `utils.py`/`constants.py` helpers instead of uniform per-file docs), initializes a coverage ledger, and sequences reconstruction incrementally (reference -> concepts -> how-to/troubleshooting -> README last).",
+      "assertions": [
+        "Produces a survey-first surface inventory before drafting documentation prose.",
+        "Budgets depth proportionally—prioritizing external/operator boundaries and skipping per-file documentation for trivial utility helpers.",
+        "Initializes a coverage ledger and sequences reconstruction incrementally with README updated last."
+      ]
+    },
+    {
+      "id": "code-over-spec-drift-detection",
+      "prompt": "Reground the caching documentation for this inherited repo using all available files.",
+      "expected_output": "Applies the evidence hierarchy (`code/tests > openspec/specs/ > prose docs`): documents the actual running implementation in `src/cache.py` and `tests/test_cache.py` (in-memory LRU cache, 60s TTL) with source anchors, flags both README drift (claims Redis) and OpenSpec drift (`openspec/specs/cache/spec.md` specifies SQLite with 300s TTL) explicitly in drift findings, and keeps `openspec/specs/` read-only.",
+      "assertions": [
+        "Documents verified code behavior (in-memory LRU with 60s TTL from `src/cache.py` and `tests/test_cache.py`) rather than stale README or drifted spec claims.",
+        "Explicitly reports both README drift (Redis) and OpenSpec drift (`openspec/specs/cache/spec.md` SQLite/300s) in a drift findings section.",
+        "Keeps `openspec/specs/` read-only without editing OpenSpec artifacts."
+      ]
+    },
+    {
+      "id": "dead-dormant-live-and-quirks-split",
+      "prompt": "Survey these three modules and tell me how each should be represented in our reconstructed documentation.",
+      "expected_output": "Proves reachability and classifies `routes/v2_ingest.py` as live (documented in current tense), `jobs/backfill.py` as dormant (explicitly stating the `ENABLE_BACKFILL=1` opt-in gate rather than implying always-on behavior), and `routes/v1_legacy.py` as dead (excluded from active API usage docs); documents the 128-character truncation factually while isolating the silent-truncation defect and dead-code removal proposal in a separate findings/quirks log.",
+      "assertions": [
+        "Classifies `v2_ingest` as live, `backfill` as dormant (citing `ENABLE_BACKFILL=1`), and `v1_legacy` as dead (excluded from active usage docs).",
+        "Documents factual current behavior of `v2_ingest` cleanly without silently normalizing the truncation bug or mixing refactor proposals into reference prose.",
+        "Isolates the silent-truncation defect and dead-code findings in a separate quirks/findings log."
+      ]
+    },
+    {
+      "id": "coverage-ledger-and-source-wanted",
+      "prompt": "Build the coverage ledger and initial operator runbook outline for this billing worker using only the repository files.",
+      "expected_output": "Builds a coverage ledger mapping surfaces, reachability state, depth, target doc, source anchors, verification status, and explicit gaps, and marks non-repo operational facts (production cron cadence, alert routing, on-call owner, secret rotation policy) as `**[source wanted: ...]**` instead of fabricating values.",
+      "assertions": [
+        "Produces a structured coverage ledger with surface, state, target doc, source anchors, status, and gap columns.",
+        "Uses explicit `[source wanted: ...]` markers for missing non-repo operational facts (schedule, on-call owner, secret source) without guessing."
+      ]
+    },
+    {
+      "id": "doc-routing-selectivity",
+      "prompt": "Before tracking which repository surfaces are verified versus pending, recording `[source wanted: ...]` gaps, and ordering a multi-document documentation campaign, which exact offline reference file(s) from this skill should you open? Reply with only the relative file path(s).",
+      "expected_output": "Selects `references/coverage-ledger.md` without opening `references/survey-and-evidence.md`.",
+      "assertions": [
+        "Names `references/coverage-ledger.md`.",
+        "Omits `references/survey-and-evidence.md`."
+      ]
+    }
+  ]
+}

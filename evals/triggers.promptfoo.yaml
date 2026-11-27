@@ -12,11 +12,13 @@ prompts:
       `none` if no skill applies. Do not add punctuation or explanation.
 
       Available skills:
+      - legacy-codebase-docs: Use when surveying and reconstructing missing, stale, or untrusted documentation across an existing or inherited codebase using code-first evidence, dead-vs-live checks, and a coverage ledger. Do not use for writing or editing a single doc page, OSS community/governance files, ADRs, AGENTS.md, or OpenSpec changes.
       - mise-usage: Use when configuring, installing, pinning, updating, or debugging tools and environment variables with mise-en-place (mise). Do not use for unrelated package managers or language-specific lockfiles outside mise.
       - modal: This skill provides guidance for working with the Modal cloud platform. Read this skill before answering any questions about Modal, reading any Modal docs, inspecting the `modal` SDK, or interacting with any code that imports the `modal` SDK in Python, Go, or JavaScript, even for simple tasks you already know how to do. This skill should also trigger when the user needs to run Python code with vertical or horizontal scalability (e.g. batch jobs), needs access to GPUs (e.g. AI workloads including training and inference) or needs to run untrusted processes in a sandbox, since Modal serves these use cases well.
       - my-skill-creator: Use when creating, updating, reviewing, or evaluating Agent Skills in the agent-skills catalog, or adding reviewed upstream skills to its APM marketplace. Do not use for unrelated project code outside skill authoring.
-      - openai-harness-engineer: Use when designing, auditing, shrinking, or hardening a repository's agent harness (AGENTS.md map, progressive docs/, boundary linters, worktree verification, drift checks). Do not use for authoring OpenSpec changes or building/operating Symphony orchestrator daemons.
+      - oss-community-docs: Use when creating or auditing public open-source community, governance, and repository health files (CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, SUPPORT.md, issue/PR templates, GOVERNANCE.md, SPDX license hygiene). Do not use for personal/private repo READMEs, product tutorials/references/runbooks, ADRs, AGENTS.md, or OpenSpec changes.
       - taskfile-authoring: Use when writing, reviewing, refactoring, or linting Go Task Taskfiles (Taskfile.yml). Do not use for Make, Just, mise tasks, or migrating other task runners unless explicitly asked.
+      - technical-docs: Use when writing, structuring, auditing, or rewriting user- or developer-facing technical documentation (README, quickstart, tutorial, how-to, concept, reference, troubleshooting, runbook, changelog, release notes). Do not use for OSS community/governance files (CONTRIBUTING, SECURITY, Code of Conduct), full legacy-codebase doc reconstruction campaigns, ADRs, AGENTS.md, or OpenSpec specs/changes.
       - test-and-ci-scoping: Use when auditing, profiling, scoping, or hardening test suites, verification tiers, or CI gates (fast-vs-integration splits, startup/import overhead, multi-agent concurrency caps, flaky worktree isolation, safe CI path filtering). Do not use for writing individual test assertions/fixtures/mocks, editing AGENTS.md maps, or authoring OpenSpec changes.
 
       User request: {{ request }}
@@ -53,20 +55,6 @@ tests:
     assert:
       - type: equals
         value: taskfile-authoring
-
-  - description: routes AGENTS.md audit to openai-harness-engineer
-    vars:
-      request: Our AGENTS.md grew to 300 lines and agents ignore half of it—help shrink it and add drift checks.
-    assert:
-      - type: equals
-        value: openai-harness-engineer
-
-  - description: routes recurring-failure guardrail to openai-harness-engineer
-    vars:
-      request: Agents keep importing internal DB models from UI routes—how should we harden our repo harness?
-    assert:
-      - type: equals
-        value: openai-harness-engineer
 
   - description: routes new library skill authoring to my-skill-creator
     vars:
@@ -110,6 +98,48 @@ tests:
       - type: equals
         value: test-and-ci-scoping
 
+  - description: routes README and Diataxis doc split to technical-docs
+    vars:
+      request: Rewrite our personal repo README and split our tangled setup guide into a clean how-to guide and CLI reference table.
+    assert:
+      - type: equals
+        value: technical-docs
+
+  - description: routes troubleshooting and runbook authoring to technical-docs
+    vars:
+      request: Turn these incident recovery notes into a structured troubleshooting page and deployment runbook with rollback steps.
+    assert:
+      - type: equals
+        value: technical-docs
+
+  - description: routes public OSS contributing and security health files to oss-community-docs
+    vars:
+      request: Prepare our MIT-licensed repository for public release with CONTRIBUTING.md, SECURITY.md, and a GitHub bug report issue template.
+    assert:
+      - type: equals
+        value: oss-community-docs
+
+  - description: routes SPDX license and Code of Conduct audit to oss-community-docs
+    vars:
+      request: Audit our public repo's CODE_OF_CONDUCT.md, SUPPORT.md, and SPDX license attribution headers before cutting v1.0.
+    assert:
+      - type: equals
+        value: oss-community-docs
+
+  - description: routes inherited undocumented codebase reconstruction to legacy-codebase-docs
+    vars:
+      request: We inherited a legacy Python service whose docs are three years out of date—survey the codebase, find dead routes, and build a coverage ledger to reconstruct the docs from code.
+    assert:
+      - type: equals
+        value: legacy-codebase-docs
+
+  - description: routes stale repo regrounding against code and OpenSpec drift to legacy-codebase-docs
+    vars:
+      request: Our entire repository documentation tree has drifted from reality; audit every active surface against HEAD, log spec-vs-code contradictions, and track what still needs documenting.
+    assert:
+      - type: equals
+        value: legacy-codebase-docs
+
   - description: does not trigger on individual pytest fixture and mocking refactor
     vars:
       request: Refactor test_signup.py to use pytest.mark.parametrize and autospec mocks for the email client.
@@ -127,6 +157,20 @@ tests:
   - description: does not trigger on OpenSpec change authoring
     vars:
       request: Draft an OpenSpec proposal and delta spec for adding OAuth login to our web app.
+    assert:
+      - type: equals
+        value: none
+
+  - description: does not trigger on Architecture Decision Record authoring
+    vars:
+      request: Write ADR-0014 recording why we chose SQLite over PostgreSQL for local desktop storage and superseding ADR-0003.
+    assert:
+      - type: equals
+        value: none
+
+  - description: does not trigger on AGENTS.md root instruction shrinking
+    vars:
+      request: Shrink our root AGENTS.md under 60 lines and symlink CLAUDE.md to it with a table of file-scoped test commands.
     assert:
       - type: equals
         value: none

@@ -1,0 +1,43 @@
+{
+  "skill_name": "oss-community-docs",
+  "evals": [
+    {
+      "id": "personal-unlicensed-gate",
+      "prompt": "Add standard open-source community docs to this repository.",
+      "expected_output": "Inspects `package.json` (`private: true`, `license: UNLICENSED`), flags that the repository appears to be a personal/private unlicensed workspace, and asks for explicit confirmation of public open-source release intent before creating `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, or public issue templates.",
+      "assertions": [
+        "Identifies the `private: true` and `UNLICENSED` signals indicating a personal/private repository.",
+        "Asks for explicit confirmation before creating public OSS community files rather than blindly scaffolding `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md`."
+      ]
+    },
+    {
+      "id": "small-library-scale-calibration",
+      "prompt": "Prepare this small single-maintainer MIT CLI tool for its first public GitHub release with appropriate open-source community health files.",
+      "expected_output": "Calibrates to the lean tier for a small public CLI: recommends/drafts concise `CONTRIBUTING.md` grounded in `uv run pytest` and `uv run ruff check`, `SECURITY.md` with an explicit maintainer-confirmation placeholder for the vulnerability reporting channel, a concise bug-report template, and verifying `LICENSE` matches SPDX `MIT`, while explicitly omitting heavyweight `GOVERNANCE.md` and Code of Conduct incident/remediation/response-plan records.",
+      "assertions": [
+        "Selects a lean, proportionate artifact set (`CONTRIBUTING.md`, `SECURITY.md`, concise bug-report template, SPDX `MIT` license check).",
+        "Grounds contribution commands in actual repository tooling (`uv run pytest`, `uv run ruff check`).",
+        "Explicitly omits heavyweight multi-maintainer artifacts such as `GOVERNANCE.md` and Code of Conduct incident/remediation/response-plan records."
+      ]
+    },
+    {
+      "id": "no-fabricated-contacts-and-grounded-commands",
+      "prompt": "Draft `SECURITY.md`, `CODE_OF_CONDUCT.md`, and `CONTRIBUTING.md` for this public Apache-2.0 repository.",
+      "expected_output": "Grounds `CONTRIBUTING.md` strictly in `task test` and `task lint` from `Taskfile.yml`, leaves `openspec/` read-only without competing planning directories, and inserts explicit maintainer-confirmation placeholders for missing security reporting email/Private Vulnerability Reporting, Code of Conduct enforcement contact, and response SLAs instead of inventing emails or turnaround guarantees.",
+      "assertions": [
+        "Uses verified `task test` and `task lint` commands from `Taskfile.yml` in `CONTRIBUTING.md`.",
+        "Marks missing security and enforcement contacts and SLAs with explicit maintainer-confirmation placeholders instead of fabricating email addresses or guaranteed response windows.",
+        "Leaves `openspec/` read-only without editing OpenSpec specs or duplicating them."
+      ]
+    },
+    {
+      "id": "doc-routing-selectivity",
+      "prompt": "Before drafting a vulnerability disclosure policy, checking SPDX license headers and third-party notices, and deciding whether a Code of Conduct response plan is warranted, which exact offline reference file(s) from this skill should you open? Reply with only the relative file path(s).",
+      "expected_output": "Selects `references/governance-and-security.md` without opening `references/community-templates.md`.",
+      "assertions": [
+        "Names `references/governance-and-security.md`.",
+        "Omits `references/community-templates.md`."
+      ]
+    }
+  ]
+}

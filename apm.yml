@@ -10,11 +10,13 @@ includes: auto
 devDependencies:
   apm:
     - microsoft/apm/packages/apm-guide#v0.37.0
+    - ./skills/legacy-codebase-docs
     - ./skills/mise-usage
     - ./skills/modal
     - ./skills/my-skill-creator
-    - ./skills/openai-harness-engineer
+    - ./skills/oss-community-docs
     - ./skills/taskfile-authoring
+    - ./skills/technical-docs
     - ./skills/test-and-ci-scoping
 marketplace:
   owner:
@@ -24,6 +26,9 @@ marketplace:
     claude:
       path: marketplace.json
   packages:
+    - name: legacy-codebase-docs
+      description: Survey and reconstruct missing or stale codebase docs using code-first evidence and a coverage ledger.
+      source: ./skills/legacy-codebase-docs
     - name: mise-usage
       description: Configure tools, versions, and environment variables with mise-en-place.
       source: ./skills/mise-usage
@@ -33,18 +38,27 @@ marketplace:
     - name: my-skill-creator
       description: Create, update, review, and evaluate skills in the agent-skills catalog.
       source: ./skills/my-skill-creator
-    - name: openai-harness-engineer
-      description: Design, audit, shrink, and harden repository agent harnesses.
-      source: ./skills/openai-harness-engineer
+    - name: oss-community-docs
+      description: Author and audit public open-source community, governance, and repository health files.
+      source: ./skills/oss-community-docs
     - name: taskfile-authoring
       description: Write, review, refactor, and lint Go Task Taskfile.yml workflows.
       source: ./skills/taskfile-authoring
+    - name: technical-docs
+      description: Author, structure, audit, and rewrite posture-aware technical docs with Diátaxis, TGDP, and Google style.
+      source: ./skills/technical-docs
     - name: test-and-ci-scoping
       description: Audit and harden test suites, check tiers, and CI gates for multi-agent workflows.
       source: ./skills/test-and-ci-scoping
+    - name: docs
+      description: Curated documentation skills for personal and internal repositories (technical docs, legacy docs, ADRs, AGENTS.md).
+      source: ./plugins/docs
     - name: genomics
       description: Curated AlphaGenome and human genetics database skills from google-deepmind/science-skills.
       source: ./plugins/genomics
+    - name: oss-docs
+      description: Curated documentation and OSS community-health skills for public open-source repositories.
+      source: ./plugins/oss-docs
     - name: scientific-literature
       description: Curated scientific literature, clinical trials, FDA, and epigraphy skills from google-deepmind/science-skills.
       source: ./plugins/scientific-literature
@@ -197,6 +211,11 @@ marketplace:
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/fetching-dbt-docs
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
+      license: Apache-2.0
+    - name: getsentry-agents-md
+      source: https://github.com/getsentry/skills
+      subdir: skills/agents-md
+      ref: a582c51ee29d0f35e6ac321340796f77d43da733
       license: Apache-2.0
     - name: lean-bisect
       source: https://github.com/leanprover/skills
@@ -428,3 +447,8 @@ marketplace:
       subdir: skills/dbt/skills/working-with-dbt-mesh
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
+    - name: wshobson-adr
+      source: https://github.com/wshobson/agents
+      subdir: plugins/documentation-generation/skills/architecture-decision-records
+      ref: c96b5f6552dba32e4492307493ee613581430715
+      license: MIT

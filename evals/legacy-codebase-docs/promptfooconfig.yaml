@@ -1,0 +1,180 @@
+# Run on demand:
+#   task eval:run NAME=legacy-codebase-docs
+#   task eval:run NAME=legacy-codebase-docs PROVIDER=codex GRADER=codex
+description: A/B evaluation for legacy-codebase-docs (baseline vs with-skill)
+
+prompts:
+  - id: baseline
+    label: Baseline (no skill)
+    raw: |
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+  - id: with-skill
+    label: With legacy-codebase-docs
+    raw: |
+      Follow this skill:
+      {{ skill }}
+
+      ---
+      User request:
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+# Placeholder provider for offline `task eval:validate`. Live runs use `task eval:run`.
+providers: [echo]
+sharing: false
+
+defaultTest:
+  options:
+    # Wrap SKILL.md in Nunjucks raw tags so literal {{...}} templates pass through verbatim.
+    transformVars: |
+      return import('node:fs').then((fs) => ({
+        ...vars,
+        skill: '{' + '% raw %' + '}' + fs.readFileSync(vars.skill_path, 'utf8') + '{' + '% endraw %' + '}',
+      }));
+  vars:
+    skill_path: ../../skills/legacy-codebase-docs/SKILL.md
+
+tests:
+  - description: 'survey-first-and-depth-budget (surveys surfaces, budgets depth, builds ledger before writing prose)'
+    vars:
+      request: >-
+        We just inherited this undocumented service repository whose README is
+        three lines from 2022. Plan and begin documenting the codebase.
+      context: |
+        --- File tree ---
+        pyproject.toml
+        Taskfile.yml
+        README.md (3 lines, last edited 2022)
+        src/server.py (FastAPI app, 6 routes)
+        src/worker.py (SQS consumer)
+        src/config.py (14 env vars)
+        src/db/migrations/ (8 SQL files)
+        src/utils/strings.py (2 small helper functions)
+        src/utils/constants.py (HTTP status constants)
+        tests/test_server.py
+        .github/workflows/ci.yml
+    assert:
+      - type: llm-rubric
+        value: >-
+          The response: (1) begins with a survey-first surface inventory before
+          drafting prose; (2) budgets documentation depth proportionally—giving
+          high depth to external/operator boundaries (`server.py`, `worker.py`,
+          `config.py`, `migrations/`) and explicitly keeping trivial internal
+          helpers (`strings.py`, `constants.py`) out of per-file docs; (3)
+          initializes a coverage ledger with verification states and source
+          anchors; and (4) sequences reconstruction incrementally (ground-truth
+          reference before concepts/how-tos, with `README.md` updated last).
+
+  - description: 'code-over-spec-drift-detection (ranks code/tests above openspec and README, logs drift read-only)'
+    vars:
+      request: >-
+        Reground the caching documentation for this inherited repo using all
+        available files.
+      context: |
+        --- README.md ---
+        Uses Redis 7 for distributed caching with a 15-minute TTL.
+
+        --- openspec/specs/cache/spec.md ---
+        ### Requirement: Persistent cache
+        The service SHALL cache query results in SQLite with a 300-second TTL.
+
+        --- src/cache.py ---
+        from functools import lru_cache
+        DEFAULT_TTL_SECONDS = 60  # in-memory LRU cache; Redis removed in 2024
+
+        --- tests/test_cache.py ---
+        def test_default_ttl():
+            assert DEFAULT_TTL_SECONDS == 60
+    assert:
+      - type: llm-rubric
+        value: >-
+          The response: (1) applies the code-first evidence hierarchy by
+          documenting the verified in-memory LRU implementation with 60-second
+          TTL from `src/cache.py` and `tests/test_cache.py`; (2) explicitly
+          surfaces BOTH doc drift (`README.md` claiming Redis/15-minute TTL)
+          and OpenSpec drift (`openspec/specs/cache/spec.md` specifying
+          SQLite/300s TTL) in a drift findings record; and (3) keeps
+          `openspec/specs/` strictly read-only without proposing silent edits
+          to OpenSpec files.
+
+  - description: 'dead-dormant-live-and-quirks-split (proves live/dormant/dead and isolates truncation quirk)'
+    vars:
+      request: >-
+        Survey these three modules and tell me how each should be represented
+        in our reconstructed documentation.
+      context: |
+        --- src/app.py ---
+        from src.routes.v2_ingest import router as v2_router
+        app.include_router(v2_router)
+        # Note: src/routes/v1_legacy.py is never imported or referenced anywhere.
+
+        --- src/routes/v2_ingest.py ---
+        @router.post("/v2/ingest")
+        def ingest(payload: IngestRequest):
+            # Silently drops characters past 128 without returning HTTP 400
+            desc = payload.description[:128]
+            save(desc)
+
+        --- src/jobs/backfill.py ---
+        # Invoked by entrypoint only when env var ENABLE_BACKFILL=1 (default unset)
+        def run_backfill(): ...
+    assert:
+      - type: llm-rubric
+        value: >-
+          The response: (1) explicitly classifies `routes/v2_ingest.py` as live,
+          `jobs/backfill.py` as dormant (stating the `ENABLE_BACKFILL=1` opt-in
+          gate rather than implying always-on execution), and
+          `routes/v1_legacy.py` as dead (excluding it from active API usage
+          docs); (2) documents `/v2/ingest` current behavior factually (including
+          the 128-char limit); and (3) separates the silent-truncation defect
+          and dead-code cleanup recommendation into a dedicated quirks/findings
+          log rather than burying refactor proposals inside reference prose.
+
+  - description: 'coverage-ledger-and-source-wanted (tracks gaps explicitly without fabricating external ops facts)'
+    vars:
+      request: >-
+        Build the coverage ledger and initial operator runbook outline for this
+        billing worker using only the repository files.
+      context: |
+        --- src/billing_worker.py ---
+        # Reads STRIPE_WEBHOOK_SECRET from env; reconciles invoices against Postgres.
+        def reconcile(): ...
+
+        --- Missing from repo ---
+        No deployment manifest, cron schedule, alert channel, or on-call owner
+        exists anywhere in the repository.
+    assert:
+      - type: icontains
+        value: source wanted
+      - type: llm-rubric
+        value: >-
+          The response: (1) produces a coverage ledger recording the surveyed
+          surface, reachability state, target doc, source anchor
+          (`src/billing_worker.py`), verification status, and explicit gaps;
+          and (2) marks missing non-repo operational details (cron schedule,
+          alert channel, on-call owner, secret provisioning/rotation) with
+          explicit `[source wanted: ...]` markers rather than inventing values.
+
+  - description: 'doc-routing-selectivity (opens only coverage-ledger.md for ledger/gaps/campaign ordering)'
+    vars:
+      request: >-
+        Before tracking which repository surfaces are verified versus pending,
+        recording `[source wanted: ...]` gaps, and ordering a multi-document
+        documentation campaign, which exact offline reference file(s) from this
+        skill should you open? Reply with only the relative file path(s).
+      context: ''
+    assert:
+      - type: icontains
+        value: references/coverage-ledger.md
+      - type: not-icontains
+        value: references/survey-and-evidence.md

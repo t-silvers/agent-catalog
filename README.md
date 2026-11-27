@@ -29,7 +29,7 @@ flowchart LR
 
 ## Equip a project with skills
 
-In your target project's root, declare this GitHub repository as a marketplace under the alias `agent-skills` in `apm.yml` and list individual skills or curated `plugins/` meta-bundles (such as `scientific-literature` or `genomics`). APM reads the committed `marketplace.json`, resolves bundle members transitively, and locks exact Git revisions so `apm install --frozen` works on any machine or CI runner—even after you continue editing this library.
+In your target project's root, declare this GitHub repository as a marketplace under the alias `agent-skills` in `apm.yml` and list individual skills or curated `plugins/` meta-bundles (such as `docs`, `oss-docs`, `scientific-literature`, or `genomics`). APM reads the committed `marketplace.json`, resolves bundle members transitively, and locks exact Git revisions so `apm install --frozen` works on any machine or CI runner—even after you continue editing this library.
 
 ```yaml
 name: my-project
@@ -44,6 +44,8 @@ dependencies:
     - { name: mise-usage, marketplace: agent-skills }
     - { name: awesome-copilot-review-and-refactor, marketplace: agent-skills }
     # Or install a curated domain meta-bundle in one line:
+    # - { name: docs, marketplace: agent-skills }
+    # - { name: oss-docs, marketplace: agent-skills }
     # - { name: scientific-literature, marketplace: agent-skills }
     # - { name: genomics, marketplace: agent-skills }
 ```

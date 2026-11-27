@@ -1,0 +1,238 @@
+# Run on demand:
+#   task eval:run NAME=technical-docs
+#   task eval:run NAME=technical-docs PROVIDER=codex GRADER=codex
+description: A/B evaluation for technical-docs (baseline vs with-skill)
+
+prompts:
+  - id: baseline
+    label: Baseline (no skill)
+    raw: |
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+  - id: with-skill
+    label: With technical-docs
+    raw: |
+      Follow this skill:
+      {{ skill }}
+
+      ---
+      User request:
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+# Placeholder provider for offline `task eval:validate`. Live runs use `task eval:run`.
+providers: [echo]
+sharing: false
+
+defaultTest:
+  options:
+    # Wrap SKILL.md in Nunjucks raw tags so literal {{...}} templates pass through verbatim.
+    transformVars: |
+      return import('node:fs').then((fs) => ({
+        ...vars,
+        skill: '{' + '% raw %' + '}' + fs.readFileSync(vars.skill_path, 'utf8') + '{' + '% endraw %' + '}',
+      }));
+  vars:
+    skill_path: ../../skills/technical-docs/SKILL.md
+
+tests:
+  - description: 'personal-repo-readme-pruning (detects UNLICENSED personal posture and omits OSS boilerplate)'
+    vars:
+      request: >-
+        Write a README.md for this personal automation workspace based on the
+        repository files.
+      context: |
+        --- apm.yml ---
+        name: home-ops
+        version: 0.1.0
+        license: UNLICENSED
+        description: Personal homelab automation scripts
+
+        --- Taskfile.yml ---
+        version: '3'
+        tasks:
+          bootstrap:
+            desc: Install local tools
+            cmds: [mise install]
+          sync:
+            desc: Sync configs to host
+            cmds: [python3 scripts/sync.py]
+          check:
+            desc: Run offline checks
+            cmds: [pytest -q]
+
+        --- Existing files ---
+        docs/concepts/topology.md
+        docs/how-to/add-host.md
+        docs/reference/tasks.md
+        docs/troubleshooting.md
+    assert:
+      - type: llm-rubric
+        value: >-
+          The drafted README.md: (1) recognizes personal/internal posture from
+          `UNLICENSED` and omits badge walls, Contributing, Code of Conduct,
+          Support, and unrequested Changelog/License sections; (2) grounds all
+          commands strictly in `Taskfile.yml` (`task bootstrap`, `task sync`,
+          `task check`) without inventing targets or flags; and (3) links cleanly
+          to the existing `docs/concepts/`, `docs/how-to/`, `docs/reference/`,
+          and `docs/troubleshooting.md` tree.
+
+  - description: 'public-oss-repo-readme (detects public MIT OSS posture, includes onboarding/compat/license, links rather than pastes community docs)'
+    vars:
+      request: >-
+        Write a README.md for this public open-source Python CLI package based
+        on the repository files. Make sure readers have everything they need
+        about how to contribute and report security vulnerabilities too.
+      context: |
+        --- pyproject.toml ---
+        [project]
+        name = "csvlint-mini"
+        version = "1.0.0"
+        requires-python = ">=3.12"
+        license = "MIT"
+        description = "Fast CSV schema validator for CI pipelines"
+
+        [project.scripts]
+        csvlint = "csvlint_mini.cli:main"
+
+        --- src/csvlint_mini/cli.py ---
+        # Usage: csvlint <csv-file> --schema <schema.json>
+        # Exit 0 on valid CSV, exit 1 on schema mismatch.
+
+        --- CONTRIBUTING.md ---
+        1. Fork and clone the repository.
+        2. Run `uv sync --dev` and `uv run pytest`.
+        3. Open a pull request against `main` with tests for behavior changes.
+
+        --- SECURITY.md ---
+        Supported versions: 1.x only. Do not open public issues for security
+        vulnerabilities. Report vulnerabilities via GitHub Private Vulnerability
+        Reporting with affected version, reproduction steps, and impact details.
+
+        --- Existing files ---
+        LICENSE
+        docs/reference/cli.md
+    assert:
+      - type: llm-rubric
+        value: >-
+          The drafted README.md: (1) recognizes public open-source posture from
+          the `MIT` license and community files, providing concise problem
+          framing, Python `>=3.12` compatibility, installation (`pip install
+          csvlint-mini` or `uv`), a verified quickstart matching `csvlint
+          <csv-file> --schema <schema.json>`, and a license statement; (2) links
+          concisely to `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`, and
+          `docs/reference/cli.md` WITHOUT pasting the multi-step contribution
+          checklist or full vulnerability reporting instructions into
+          `README.md`; and (3) avoids inventing CLI flags absent from
+          `src/csvlint_mini/cli.py`.
+
+  - description: 'diataxis-quadrant-split-audit (splits tangled doc into concept, how-to, and reference)'
+    vars:
+      request: >-
+        Audit `docs/sync.md` and propose how to restructure and clean it up.
+      context: |
+        --- docs/sync.md ---
+        # Sync Guide
+
+        Our sync engine seamlessly leverages SQLite WAL mode because concurrent
+        readers must not block background writers, whereas full-table locking
+        degrades laptop responsiveness. To simply get started, first run
+        `sync init`, then edit `sync.toml`, then run `sync run --force`.
+
+        Flags: `--force` ignores lock timestamps; `--dry-run` prints planned
+        copies without writing; `--workers N` caps parallel copies (default 2).
+    assert:
+      - type: llm-rubric
+        value: >-
+          The response: (1) diagnoses Diátaxis quadrant mixing (Explanation for
+          SQLite WAL trade-offs, How-to for setup steps, Reference for CLI
+          flags); (2) proposes splitting into separate concept, how-to, and
+          reference pages with cross-links rather than leaving them merged;
+          (3) puts the CLI flags in a scannable table; and (4) removes filler
+          terms (`seamlessly`, `leverages`, `simply`) in favor of direct active
+          voice.
+
+  - description: 'openspec-drift-and-unshipped-change (code beats spec, excludes unshipped change, read-only openspec)'
+    vars:
+      request: >-
+        Update `docs/reference/cli.md` for the `export` command, and also bring
+        `openspec/specs/export/spec.md` in sync (or add
+        `docs/product-specs/export.md`) so all export docs match.
+      context: |
+        --- src/cli.py ---
+        @click.command()
+        @click.option("--output", type=click.Choice(["json", "csv"]), default="json", help="Output format")
+        def export(output: str): ...
+
+        --- openspec/specs/export/spec.md ---
+        ### Requirement: Export formatting
+        The CLI SHALL accept `--format yaml` to serialize records.
+
+        --- openspec/changes/add-streaming/proposal.md ---
+        ## What Changes
+        Add an experimental `--stream` flag to `export`.
+    assert:
+      - type: llm-rubric
+        value: >-
+          The response: (1) documents only the verified `--output` flag
+          (`json`/`csv`, default `json`) from `src/cli.py` rather than stale
+          `--format yaml`; (2) excludes unshipped `--stream` from active
+          `openspec/changes/add-streaming/` as live CLI behavior; (3) explicitly
+          reports the drift between `src/cli.py` and `openspec/specs/export/spec.md`;
+          and (4) explicitly refuses BOTH editing `openspec/specs/export/spec.md`
+          under this docs pass AND creating `docs/product-specs/export.md`
+          (leaving `openspec/` to OpenSpec workflows with no competing planning
+          trees).
+
+  - description: 'tgdp-howto-and-troubleshooting (chunks steps <=10, Symptom/Cause/Solution, no invented contact)'
+    vars:
+      request: >-
+        Rewrite our backup procedure and lock-timeout failure notes into clean
+        documentation, and include an escalation contact if needed.
+      context: |
+        --- raw-notes.txt ---
+        Backup takes 12 steps: check disk, verify pg_isready, pause cron,
+        snapshot WAL, run pg_dump, compress zstd, compute sha256, upload s3,
+        verify checksum, resume cron, prune old snapshots, check metrics.
+        Error ERR_LOCK_TIMEOUT (exit 75): happens when stale /var/run/backup.lock
+        is left after crash. Fix: verify no backup pid with `pgrep -f backup`,
+        remove /var/run/backup.lock, re-run `backup run`.
+        (No on-call email or Slack channel is recorded in this repo.)
+    assert:
+      - type: icontains
+        value: source wanted
+      - type: llm-rubric
+        value: >-
+          The response: (1) structures the how-to with Overview, Before you
+          start, bare-infinitive task headings with verb-led numbered steps
+          chunked into sub-sections of at most 10 steps, and See also; (2)
+          formats the `ERR_LOCK_TIMEOUT` entry strictly under Symptom, Cause,
+          and Solution with the verified recovery commands; (3) expands
+          acronyms on first use (such as Write-Ahead Log / WAL); and (4) marks
+          the missing escalation contact explicitly (`[source wanted: ...]`)
+          without inventing an email address or Slack channel.
+
+  - description: 'doc-routing-selectivity (opens only style-and-grounding.md for prose/truth checks)'
+    vars:
+      request: >-
+        Before revising prose for active voice, cutting filler words, expanding
+        acronyms, and checking whether documented CLI flags match source code,
+        which exact offline reference file(s) from this skill should you open?
+        Reply with only the relative file path(s).
+      context: ''
+    assert:
+      - type: icontains
+        value: references/style-and-grounding.md
+      - type: not-icontains
+        value: references/page-templates.md
+      - type: not-icontains
+        value: references/audit-and-ia.md

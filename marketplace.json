@@ -6,6 +6,11 @@
   },
   "plugins": [
     {
+      "name": "legacy-codebase-docs",
+      "description": "Survey and reconstruct missing or stale codebase docs using code-first evidence and a coverage ledger.",
+      "source": "./skills/legacy-codebase-docs"
+    },
+    {
       "name": "mise-usage",
       "description": "Configure tools, versions, and environment variables with mise-en-place.",
       "source": "./skills/mise-usage"
@@ -21,9 +26,9 @@
       "source": "./skills/my-skill-creator"
     },
     {
-      "name": "openai-harness-engineer",
-      "description": "Design, audit, shrink, and harden repository agent harnesses.",
-      "source": "./skills/openai-harness-engineer"
+      "name": "oss-community-docs",
+      "description": "Author and audit public open-source community, governance, and repository health files.",
+      "source": "./skills/oss-community-docs"
     },
     {
       "name": "taskfile-authoring",
@@ -31,15 +36,32 @@
       "source": "./skills/taskfile-authoring"
     },
     {
+      "name": "technical-docs",
+      "description": "Author, structure, audit, and rewrite posture-aware technical docs with Diátaxis, TGDP, and Google style.",
+      "source": "./skills/technical-docs"
+    },
+    {
       "name": "test-and-ci-scoping",
       "description": "Audit and harden test suites, check tiers, and CI gates for multi-agent workflows.",
       "source": "./skills/test-and-ci-scoping"
+    },
+    {
+      "name": "docs",
+      "description": "Curated documentation skills for personal and internal repositories (technical docs, legacy docs, ADRs, AGENTS.md).",
+      "version": "0.1.0",
+      "source": "./plugins/docs"
     },
     {
       "name": "genomics",
       "description": "Curated AlphaGenome and human genetics database skills from google-deepmind/science-skills.",
       "version": "0.1.0",
       "source": "./plugins/genomics"
+    },
+    {
+      "name": "oss-docs",
+      "description": "Curated documentation and OSS community-health skills for public open-source repositories.",
+      "version": "0.1.0",
+      "source": "./plugins/oss-docs"
     },
     {
       "name": "scientific-literature",
@@ -404,6 +426,18 @@
         "path": "skills/dbt/skills/fetching-dbt-docs",
         "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
         "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "getsentry-agents-md",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/getsentry/skills",
+        "path": "skills/agents-md",
+        "ref": "a582c51ee29d0f35e6ac321340796f77d43da733",
+        "sha": "a582c51ee29d0f35e6ac321340796f77d43da733",
         "tag_pattern": "v{version}"
       }
     },
@@ -956,6 +990,18 @@
         "path": "skills/dbt/skills/working-with-dbt-mesh",
         "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
         "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "wshobson-adr",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/wshobson/agents",
+        "path": "plugins/documentation-generation/skills/architecture-decision-records",
+        "ref": "c96b5f6552dba32e4492307493ee613581430715",
+        "sha": "c96b5f6552dba32e4492307493ee613581430715",
         "tag_pattern": "v{version}"
       }
     }

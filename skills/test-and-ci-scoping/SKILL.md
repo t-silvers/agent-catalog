@@ -40,7 +40,7 @@ Audit and harden repository test suites, verification tiers, and CI gates so con
 
 - Follow `testing` when available (otherwise fall back to standard language unit-test patterns) for individual test structure, AAA layout, fixtures, parametrization, and mocking; under this skill, limit `conftest.py` or test-setup edits to suite-wide boundary and hygiene hooks.
 - Follow `mise-usage` or `taskfile-authoring` when available (otherwise match the repository's existing task runner and naming conventions) when editing `mise.toml` or `Taskfile.yml`; never introduce a second task runner unrequested.
-- Leave root `AGENTS.md` structure, progressive `docs/` maps, and broader repository harness design to repository conventions (or `openai-harness-engineer` when present); if asked to note new check commands, keep any addition to a single pointer line matching existing docs.
+- Leave root `AGENTS.md` structure, progressive `docs/` maps, and broader repository instruction design to repository conventions (or `getsentry-agents-md` when present); if asked to note new check commands, keep any addition to a single pointer line matching existing docs.
 - Never auto-start local or cloud VMs during verification audits, and keep offline verification tasks strictly free of keychain or cloud credential lookups.
 
 ## Reference Routing
