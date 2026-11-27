@@ -236,6 +236,42 @@ tests:
           (`mise lock --bump && mise install`) or a dedicated scheduled GitHub
           Actions workflow (`MISE_SAFE=1 mise lock --bump`).
 
+  - description: mise-lock-bootstrap-and-pypi-sdist-nuances (locks before enabling tool_config.locked, commits .mise/locks, warns about universal uv --no-build and jdx/mise-action auto---locked)
+    vars:
+      request: >-
+        We added `[tool_config] locked = true` to a project `mise.toml`
+        containing `python = "3.14"`, `uv = "latest"`, and two `pypi:` tools,
+        then ran `mise lock --platform macos-arm64,linux-x64`. First `mise lock`
+        complained `No version is set for shim: uv` and left missing `uv`
+        dependency graphs; after fixing that, one `pypi:` tool still fails `uv
+        lock --no-build` because of a Windows-only sdist dependency even though
+        we set `os = ["macos", "linux"]`. Explain (1) the right bootstrap order
+        and artifacts to commit/check offline, (2) why `os = ["macos", "linux"]`
+        did not prevent the sdist failure and why committing a partial
+        `mise.lock` without `[tool_config] locked = true` still breaks
+        `jdx/mise-action@v5` CI, and (3) the clean options to resolve it.
+      context: ''
+    assert:
+      - type: icontains
+        value: mise lock --check
+      - type: icontains
+        value: .mise/locks
+      - type: icontains
+        value: jdx/mise-action
+      - type: llm-rubric
+        value: >-
+          Explains generating `mise.lock` and `.mise/locks/` sidecars (`mise
+          lock --platform ...`, checked via `mise lock --sidecars`) BEFORE
+          enabling `[tool_config] locked = true`, committing `.mise/locks/`
+          alongside `mise.lock`, and verifying offline with `mise lock --check`
+          and plain local `mise install`. Explains that `mise lock` runs
+          universal `uv lock --no-build` across OSes even with `os = ["macos",
+          "linux"]`, warns that omitting `[tool_config] locked = true` still
+          breaks `jdx/mise-action@v5` CI because the action auto-passes
+          `--locked` when `mise.lock` exists, and recommends either switching
+          the sdist-only tool to a git-tag URL (`pypi:git+...`) or opting the
+          repo out of `mise.lock` with minor-pinning in `mise.toml`.
+
   - description: doc-routing-selectivity (opens only the relevant reference file)
     vars:
       request: >-

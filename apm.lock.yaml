@@ -43,7 +43,7 @@ dependencies:
   - .agents/skills/mise-usage/references/task-discovery.md
   - .agents/skills/mise-usage/scripts/update.sh
   deployed_file_hashes:
-    .agents/skills/mise-usage/SKILL.md: sha256:19e02d4df29e2cf24d5741525032cfe028e21bd7a1923326dca107a222725cd8
+    .agents/skills/mise-usage/SKILL.md: sha256:bdd5dd5dbe19914bf64908dcc936a189690aabc7f4256f547dba4767aedc38c1
     .agents/skills/mise-usage/assets/scaffolds/python: sha256:9f87c1ef7fdefaf92d30a9a3748d49e6b2c10487e520bf239b6f8734081692ad
     .agents/skills/mise-usage/references/agents.md: sha256:b3bc5986aa81140d93d349f6165de9f164290c4b6a8e9f828782ff67ce6827d3
     .agents/skills/mise-usage/references/backends.md: sha256:94ae2f206df568bfea9b5b1457c76b484f1a4ffa1a0b5d5393068723157d5efe
@@ -60,7 +60,7 @@ dependencies:
     .agents/skills/mise-usage/scripts/update.sh: sha256:942cb6ff76ca883c1eee906211f56ed5fdcc2d8b1599b4cd3270563cc3855a80
   source: local
   local_path: ./skills/mise-usage
-  content_hash: sha256:0657c20ebc85dd094aaff4134157b878c1a4c18d44ef1d31d993c602758d9bb5
+  content_hash: sha256:a027c72637ed413e41bbce0bf0619c087e2a5d34b31d95503400ad03b5e7c1e9
   is_dev: true
 - repo_url: _local/modal
   name: modal
@@ -399,7 +399,7 @@ deployments:
   owners:
   - ./skills/mise-usage
   active_owner: ./skills/mise-usage
-  content_hash: sha256:19e02d4df29e2cf24d5741525032cfe028e21bd7a1923326dca107a222725cd8
+  content_hash: sha256:bdd5dd5dbe19914bf64908dcc936a189690aabc7f4256f547dba4767aedc38c1
 - kind: project-relative
   target: antigravity
   value: .agents/skills/mise-usage/assets/scaffolds/python

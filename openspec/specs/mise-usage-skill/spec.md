@@ -25,6 +25,11 @@ Define the opinionated authoring, configuration, offline documentation, scaffold
 - **WHEN** a project declares CI-gated tools (such as pre-1.0 evaluators/formatters `cue` or `biome`) as `"latest"` in `mise.toml`
 - **THEN** the agent recommends keeping `"latest"` aligned with global config and committing `mise.lock` (`mise lock --platform ...`, falling back to minor-pinning only when opting out of `mise.lock`), and advises advancing `mise.lock` via an explicit local `update` task or dedicated scheduled GitHub Actions workflow (`MISE_SAFE=1 mise lock --bump`) rather than pre-commit hooks or push/PR CI jobs.
 
+#### Scenario: Bootstrap mise.lock with sidecars and diagnose wheel-only pypi graph blockers
+
+- **WHEN** a project adopts `mise.lock` with `[tool_config] locked = true` alongside `pypi:`/`pipx:` tools, or hits a `has no uv dependency graph` error on a transitive sdist-only dependency
+- **THEN** the agent instructs generating `mise.lock` and `.mise/locks/` sidecars (`mise lock --platform ...`, inspected with `mise lock --sidecars`) before enabling `[tool_config] locked = true`, verifying offline with `mise lock --check` and plain local `mise install`, and warns not to commit a partial `mise.lock` with `jdx/mise-action@v5` (auto-`--locked`) when a `pypi:` tool lacks wheels—recommending either a git-tag URL (`pypi:git+...`) or opting out of `mise.lock` with minor pins.
+
 ### Requirement: Tool backend selection policy
 
 `skills/mise-usage/SKILL.md` SHALL instruct agents to omit explicit backend prefixes for `mise` registry defaults. Agents SHALL specify a backend only when tool developers explicitly recommend a non-default backend or when the tool is absent from the registry, following `mise`'s current resolution order, agreeing with global config, and avoiding deprecated `ubi:` and legacy `pipx:` defaults where `pypi:` applies.
@@ -68,7 +73,7 @@ Define the opinionated authoring, configuration, offline documentation, scaffold
 
 ### Requirement: Behavioral A/B and trigger evaluation coverage
 
-`evals/mise-usage/` SHALL provide a 2-arm Promptfoo A/B suite (`promptfooconfig.yaml`) and matching `evals.json` covering global-config seeding, Python/`uv`/`pypi:`, `fnox` vs dotenv, `mise run --secrets` vs nested `mise x --secrets`, task/scaffold boundaries, CI splits (`MISE_DISABLE_TOOLS`, `uv run --no-sync`), pre-1.0 `"latest"` drift (`mise.lock`), and doc-routing selectivity. `evals/triggers.promptfoo.yaml` SHALL verify `uv add` does not trigger `mise-usage`.
+`evals/mise-usage/` SHALL provide a 2-arm Promptfoo A/B suite (`promptfooconfig.yaml`) and matching `evals.json` covering global-config seeding, Python/`uv`/`pypi:`, `fnox` secrets and task grants, task/scaffold boundaries, CI splits (`MISE_DISABLE_TOOLS`, `uv run --no-sync`), `mise.lock` drift/bootstrap/sdist nuances, and doc-routing selectivity. `evals/triggers.promptfoo.yaml` SHALL verify `uv add` does not trigger `mise-usage`.
 
 #### Scenario: Validate Promptfoo and skill checks offline
 
