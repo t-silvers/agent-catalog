@@ -16,7 +16,9 @@ dependencies:
   - .agents/skills/mise-usage/references/backends.md
   - .agents/skills/mise-usage/references/ci.md
   - .agents/skills/mise-usage/references/configuration.md
+  - .agents/skills/mise-usage/references/deps.md
   - .agents/skills/mise-usage/references/fnox.md
+  - .agents/skills/mise-usage/references/mise-lock.md
   - .agents/skills/mise-usage/references/presets.md
   - .agents/skills/mise-usage/references/pypi.md
   - .agents/skills/mise-usage/references/python-uv.md
@@ -24,22 +26,24 @@ dependencies:
   - .agents/skills/mise-usage/references/task-discovery.md
   - .agents/skills/mise-usage/scripts/update.sh
   deployed_file_hashes:
-    .agents/skills/mise-usage/SKILL.md: sha256:319b250a0d306e37a13b574ac6d4bb424322b7c9566b595b8ed039e3dfcdfc3f
+    .agents/skills/mise-usage/SKILL.md: sha256:19e02d4df29e2cf24d5741525032cfe028e21bd7a1923326dca107a222725cd8
     .agents/skills/mise-usage/assets/scaffolds/python: sha256:9f87c1ef7fdefaf92d30a9a3748d49e6b2c10487e520bf239b6f8734081692ad
     .agents/skills/mise-usage/references/agents.md: sha256:b3bc5986aa81140d93d349f6165de9f164290c4b6a8e9f828782ff67ce6827d3
     .agents/skills/mise-usage/references/backends.md: sha256:94ae2f206df568bfea9b5b1457c76b484f1a4ffa1a0b5d5393068723157d5efe
     .agents/skills/mise-usage/references/ci.md: sha256:2c8b45547a6d1a0d23a03d47cf18624ae690893de0189b8c7e288b947a367687
     .agents/skills/mise-usage/references/configuration.md: sha256:1e70fce4a953f8df74dd746118e124a5b09e9e640f2f3543b643c768ce28c509
+    .agents/skills/mise-usage/references/deps.md: sha256:8e011baba688f0a0e4c676452cb2348c04d59cf39cdcd0bb428a6782bfa3b381
     .agents/skills/mise-usage/references/fnox.md: sha256:b2b6a66bae7d1606a82355f3c7496e0a50e03292f648554b33c1bb5f7d611720
+    .agents/skills/mise-usage/references/mise-lock.md: sha256:ee8baad1e56f81e6c2025d26c313439093694f2eafef1e4737d7fe2e13a3134b
     .agents/skills/mise-usage/references/presets.md: sha256:a1fe8733274de389c5db4197b5dfd9acde5194d4931ea465a467435ba21fa031
     .agents/skills/mise-usage/references/pypi.md: sha256:49c7d7e231ea3ae333ea03b90f6310904e61d7ba48fe6e533e8b0098dc300c0a
     .agents/skills/mise-usage/references/python-uv.md: sha256:060974db1ccb44308be0c1192e8bd9d3662ed78b7c82ca1a890965981903190b
     .agents/skills/mise-usage/references/secrets.md: sha256:f3c32e26c1af2ce2a1f3e0e0588fb9dc1012ea1ff55a57358f1d35461cf85a92
     .agents/skills/mise-usage/references/task-discovery.md: sha256:88adda9d5679ba22b61ee34462d590235c3ea471b4a57d1f51266be9bdbc56f8
-    .agents/skills/mise-usage/scripts/update.sh: sha256:88f003c8808ba799801900880b836fea49f60967796d6a4e2d647ac656211207
+    .agents/skills/mise-usage/scripts/update.sh: sha256:942cb6ff76ca883c1eee906211f56ed5fdcc2d8b1599b4cd3270563cc3855a80
   source: local
   local_path: ./skills/mise-usage
-  content_hash: sha256:ce40165b32977479c9328630efa779a327b53623ad3067f114d0d2f15e07378c
+  content_hash: sha256:0657c20ebc85dd094aaff4134157b878c1a4c18d44ef1d31d993c602758d9bb5
   is_dev: true
 - repo_url: _local/modal
   name: modal
@@ -323,7 +327,7 @@ deployments:
   owners:
   - ./skills/mise-usage
   active_owner: ./skills/mise-usage
-  content_hash: sha256:319b250a0d306e37a13b574ac6d4bb424322b7c9566b595b8ed039e3dfcdfc3f
+  content_hash: sha256:19e02d4df29e2cf24d5741525032cfe028e21bd7a1923326dca107a222725cd8
 - kind: project-relative
   target: antigravity
   value: .agents/skills/mise-usage/assets/scaffolds/python
@@ -371,6 +375,15 @@ deployments:
   content_hash: sha256:1e70fce4a953f8df74dd746118e124a5b09e9e640f2f3543b643c768ce28c509
 - kind: project-relative
   target: antigravity
+  value: .agents/skills/mise-usage/references/deps.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/mise-usage
+  active_owner: ./skills/mise-usage
+  content_hash: sha256:8e011baba688f0a0e4c676452cb2348c04d59cf39cdcd0bb428a6782bfa3b381
+- kind: project-relative
+  target: antigravity
   value: .agents/skills/mise-usage/references/fnox.md
   runtime: null
   scope: project
@@ -378,6 +391,15 @@ deployments:
   - ./skills/mise-usage
   active_owner: ./skills/mise-usage
   content_hash: sha256:b2b6a66bae7d1606a82355f3c7496e0a50e03292f648554b33c1bb5f7d611720
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/mise-usage/references/mise-lock.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/mise-usage
+  active_owner: ./skills/mise-usage
+  content_hash: sha256:ee8baad1e56f81e6c2025d26c313439093694f2eafef1e4737d7fe2e13a3134b
 - kind: project-relative
   target: antigravity
   value: .agents/skills/mise-usage/references/presets.md
@@ -431,7 +453,7 @@ deployments:
   owners:
   - ./skills/mise-usage
   active_owner: ./skills/mise-usage
-  content_hash: sha256:88f003c8808ba799801900880b836fea49f60967796d6a4e2d647ac656211207
+  content_hash: sha256:942cb6ff76ca883c1eee906211f56ed5fdcc2d8b1599b4cd3270563cc3855a80
 - kind: project-relative
   target: antigravity
   value: .agents/skills/modal

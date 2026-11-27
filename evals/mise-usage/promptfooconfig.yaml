@@ -105,9 +105,41 @@ tests:
       - type: llm-rubric
         value: >-
           Stores non-secret APP_ENV=staging in [env] (or dotenv) and defaults to
-          fnox with keychain storage ([secrets.fnox], task secrets = [...] or
-          mise x --secrets) for OPENAI_API_KEY, never writing secret values into
-          [env] or committed plaintext config.
+          fnox with keychain storage ([secrets.fnox], task secrets = [...],
+          mise run --secrets/--secrets-all, or mise x --secrets for raw
+          commands) for OPENAI_API_KEY, never writing secret values into [env]
+          or committed plaintext config.
+
+  - description: fnox-one-off-task-secrets (uses mise run --secrets/--secrets-all instead of nested mise x --secrets, explains redaction and fnox env=exec)
+    vars:
+      request: >-
+        In a repo with `[secrets.fnox]` and `fnox.toml` declaring
+        `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` (keychain provider), our
+        `task:validate` mise task defaults to local Docker and intentionally
+        omits `secrets = [...]` so offline/local runs never touch the keychain.
+        When running `mise x --secrets MODAL_TOKEN_ID,MODAL_TOKEN_SECRET --
+        mise run task:validate demo -- -e modal`, the task still fails with
+        missing Modal credentials. Why did it fail, what is the right mise
+        command (and flag ordering), how does redaction differ from `mise x
+        --secrets`, and how should `fnox.toml` keep those keys out of ambient
+        shells?
+      context: ''
+    assert:
+      - type: icontains
+        value: mise run --secrets
+      - type: icontains
+        value: env = "exec"
+      - type: llm-rubric
+        value: >-
+          Explains that mise's `[secrets.fnox]` grants are non-transitive so
+          nested `mise run` tasks and dependencies do not inherit grants from an
+          outer `mise x --secrets`. Recommends `mise run --secrets
+          MODAL_TOKEN_ID,MODAL_TOKEN_SECRET task:validate demo -- -e modal` or
+          `mise run --secrets-all task:validate demo -- -e modal` with the
+          secret flag placed before the task name. Notes that `mise run` redacts
+          task output whereas `mise x --secrets` does not redact output and
+          cannot inject `as_file = true` secrets. Recommends `env = "exec"` (and
+          optionally `redact_exec = true` for `fnox exec`) in `fnox.toml`.
 
   - description: task-boundary-scaffolds (prefers Taskfile.yml, asks permission before installing global scaffold)
     vars:
@@ -148,6 +180,61 @@ tests:
           Uses MISE_DISABLE_TOOLS with jdx/mise-action in CI (rather than adding a
           second tool installer) and runs commands via mise exec -- (after
           reviewing and trusting with mise trust in a fresh checkout).
+
+  - description: ci-install-args-and-uv-deps (replaces install_args + mise exec with job-level MISE_DISABLE_TOOLS and uv run --no-sync)
+    vars:
+      request: >-
+        Our GitHub Actions workflow uses `jdx/mise-action@v5` with
+        `install_args: python task uv cue`, then `uv sync --locked`, then
+        `mise exec -- task test:ci`. `mise.toml` also declares `gh`,
+        `"github:Fission-AI/OpenSpec"`, and `[deps.uv] auto = true`. Why are
+        `gh` and OpenSpec still downloading uncached in CI and `[deps.uv]`
+        re-running, and how should we fix the workflow?
+      context: ''
+    assert:
+      - type: icontains
+        value: MISE_DISABLE_TOOLS
+      - type: icontains
+        value: uv run --no-sync
+      - type: llm-rubric
+        value: >-
+          Explains that `install_args` only scopes `jdx/mise-action`'s initial
+          `mise install` so a subsequent `mise exec` still auto-installs missing
+          tools (`gh`, `github:Fission-AI/OpenSpec`) uncached and runs
+          `[deps.uv]` (plain `uv sync`). Recommends moving exclusions to
+          job-level `env: MISE_DISABLE_TOOLS` (including backend-qualified
+          `github:Fission-AI/OpenSpec`) and running `uv run --no-sync task test:ci`
+          (or `mise exec --no-deps -- task test:ci`) after `uv sync --locked`.
+
+  - description: pre-1-0-formatter-latest-drift (commits mise.lock to keep latest aligned and scopes upgrades to scheduled CI or local update task)
+    vars:
+      request: >-
+        Our `mise.toml` declares `cue = "latest"` (matching global config and
+        other repos) and CI runs `cue fmt --check` and `cue vet` via
+        `jdx/mise-action@v5`. Checks passed locally, then failed in CI after
+        editing `mise.toml` because CI resolved a newer `0.x` CUE release. How
+        should we prevent this drift while keeping `mise.toml` aligned, and
+        should we run `mise upgrade` in a pre-commit hook, push CI, or elsewhere?
+      context: ''
+    assert:
+      - type: icontains
+        value: mise.lock
+      - type: icontains
+        value: mise lock --bump
+      - type: llm-rubric
+        value: >-
+          Explains that local `mise install` keeps an already-installed `"latest"`
+          version while fresh CI runs (on cache miss or `jdx/mise-action@v5`'s
+          30-day `cache_max_age_days` rotation) resolve `"latest"` anew.
+          Recommends keeping `cue = "latest"` aligned with global config and
+          committing `mise.lock` (`mise lock --platform ...`) with
+          `[tool_config] locked = true` as the primary solution (so project tools
+          stay locked without failing on unlocked global tools; minor-pinning
+          only when opting out of `mise.lock`). Explicitly rejects running
+          `mise upgrade` or `mise lock --bump` in pre-commit hooks or push/PR CI
+          jobs, recommending an explicit local `update` task
+          (`mise lock --bump && mise install`) or a dedicated scheduled GitHub
+          Actions workflow (`MISE_SAFE=1 mise lock --bump`).
 
   - description: doc-routing-selectivity (opens only the relevant reference file)
     vars:

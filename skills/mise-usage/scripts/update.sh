@@ -11,6 +11,8 @@ DOCS=(
   'secrets.md:environments/secrets/index.md'
   'fnox.md:environments/secrets/fnox.md'
   'configuration.md:configuration.md'
+  'mise-lock.md:dev-tools/mise-lock.md'
+  'deps.md:dev-tools/deps.md'
   'ci.md:continuous-integration.md'
   'agents.md:agents.md'
   'presets.md:mise-cookbook/presets.md'
