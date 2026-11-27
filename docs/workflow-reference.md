@@ -48,7 +48,7 @@ permissions:
   contents: read
 jobs:
   check:
-    uses: t-silvers/agent-skills/.github/workflows/check-apm-skills.yml@v0.2.0
+    uses: t-silvers/agent-skills/.github/workflows/check-apm-skills.yml@v0.3.0
 ```
 
 Keep two-layer repositories that mix private packages, sibling local paths, or executable/hook approvals on local `task project:check` / `task project:update` rather than public CI workflows.
