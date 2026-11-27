@@ -15,6 +15,10 @@ on:
         description: Run apm audit --ci when apm.lock.yaml is present
         type: boolean
         default: true
+    secrets:
+      apm_token:
+        description: Optional read-only token (GITHUB_APM_PAT) for reading a private catalog repository
+        required: false
 
 permissions:
   contents: read
@@ -31,34 +35,38 @@ jobs:
       - uses: jdx/mise-action@v5
         with:
           install: false
+          cache: false
       - name: Install APM CLI
         env:
           APM_VERSION: ${{ inputs.apm_version }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: mise install "apm@${APM_VERSION}"
+        run: |
+          mise -C "${RUNNER_TEMP}" install "apm@${APM_VERSION}"
+          apm_bin="$(mise -C "${RUNNER_TEMP}" which --tool "apm@${APM_VERSION}" apm)"
+          dirname "$apm_bin" >> "$GITHUB_PATH"
       - name: Verify lockfile compliance (apm audit --ci)
         if: ${{ inputs.run_audit }}
         env:
-          APM_VERSION: ${{ inputs.apm_version }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_APM_PAT: ${{ secrets.apm_token }}
         run: |
           if [ -f apm.lock.yaml ]; then
-            mise exec "apm@${APM_VERSION}" -- apm install --frozen
-            mise exec "apm@${APM_VERSION}" -- apm audit --ci
+            apm install --frozen
+            apm audit --ci
           else
             echo 'No apm.lock.yaml found; skipping apm audit --ci.'
           fi
       - name: Check for broken or outdated skills (read-only dry-run)
         env:
-          APM_VERSION: ${{ inputs.apm_version }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_APM_PAT: ${{ secrets.apm_token }}
         run: |
           if [ ! -f apm.lock.yaml ]; then
             echo 'Missing apm.lock.yaml; run apm install locally first.' >&2
             exit 1
           fi
           status=0
-          output="$(mise exec "apm@${APM_VERSION}" -- apm update --dry-run 2>&1)" || status=$?
+          output="$(apm update --dry-run 2>&1)" || status=$?
           printf '%s\n' "$output"
           {
             echo '### APM Skills Dry-Run'

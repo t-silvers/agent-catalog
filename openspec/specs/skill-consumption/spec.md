@@ -54,12 +54,12 @@ The library SHALL expose `task project:check`, `task project:inventory`, `task p
 
 ### Requirement: Reusable read-only CI workflow for standalone consumers
 
-The library SHALL ship `.github/workflows/check-apm-skills.yml` as a strictly read-only (`permissions: contents: read`) reusable `workflow_call` workflow with zero hardcoded consumer names or write tokens, allowing pure-public downstream repositories to run `apm audit --ci` and `apm update --dry-run` on demand or on a schedule.
+The library SHALL ship `.github/workflows/check-apm-skills.yml` as a strictly read-only (`permissions: contents: read`) reusable `workflow_call` workflow with zero hardcoded consumer names or write tokens, isolating `apm` installation from caller `mise.toml` files and accepting an optional read-only `apm_token` secret for private catalog fetches.
 
 #### Scenario: Standalone consumer opts in to read-only skill checks
 
-- **WHEN** a downstream repository invokes `t-silvers/agent-skills/.github/workflows/check-apm-skills.yml@<ref>` with `permissions: contents: read`
-- **THEN** the workflow installs the configured `apm` version, validates `apm.lock.yaml` via `apm audit --ci` when enabled, runs read-only `apm update --dry-run`, writes the plan to `$GITHUB_STEP_SUMMARY`, and exits non-zero if a removed skill or lockfile error is detected without modifying repository files.
+- **WHEN** a downstream repository invokes `t-silvers/agent-skills/.github/workflows/check-apm-skills.yml@<ref>` with `permissions: contents: read` (and optional read-only `secrets.apm_token` when the catalog is private)
+- **THEN** the workflow installs the configured `apm` version isolated from caller `mise.toml` config, validates `apm.lock.yaml` via `apm audit --ci` when enabled, runs read-only `apm update --dry-run`, writes the plan to `$GITHUB_STEP_SUMMARY`, and exits non-zero if a removed skill or lockfile error is detected without modifying repository files.
 
 ### Requirement: Publish pure meta-bundles under plugins/
 
