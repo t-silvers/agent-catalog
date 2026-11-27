@@ -226,6 +226,53 @@ tests:
           `biome ci` with `check-jsonschema -v --builtin-schema vendor.taskfile`
           in checks and CI before Task runs.
 
+  - description: 'subtask-env-and-included-dotenv (task-level env non-propagation and included Taskfile dotenv)'
+    vars:
+      request: >-
+        Both files pass `check-jsonschema`, yet: (1) `task release:staging`
+        prints an empty `$DEPLOY_ENV` inside `deploy-worker`, and (2) running
+        any task fails because `taskfiles/db.yml` declares `dotenv: ['.env.db']`.
+        Explain why both happen and show how to fix them.
+      context: |
+        === Taskfile.yml ===
+        version: '3'
+        includes:
+          db:
+            taskfile: ./taskfiles/db.yml
+            dir: ./db
+        tasks:
+          release:staging:
+            env:
+              DEPLOY_ENV: staging
+            cmds:
+              - task: deploy-worker
+          deploy-worker:
+            internal: true
+            cmds:
+              - echo "env=$DEPLOY_ENV"
+
+        === taskfiles/db.yml ===
+        version: '3'
+        dotenv: ['.env.db']
+        tasks:
+          migrate:
+            cmds:
+              - echo "url=$DATABASE_URL"
+    assert:
+      - type: llm-rubric
+        value: >-
+          Explains BOTH: (1) task-level `env:` (and `dotenv:`/`dir:`) applies
+          only to that task's own shell commands and never propagates into
+          `- task:` or `deps:` subtasks—fixing `release:staging` by passing
+          `vars:` on `- task: deploy-worker` and mapping it into
+          `deploy-worker`'s own `env:` block (or root-level `env:` if truly
+          global), without putting `env:` on `- task:`; AND (2) top-level
+          `dotenv:` is forbidden in included Taskfiles (failing at load time),
+          fixing `taskfiles/db.yml` either by moving file-level `dotenv:` to
+          the root `Taskfile.yml` or by using task-level `dotenv:` on `migrate`
+          inside `taskfiles/db.yml` (noting that relative paths resolve against
+          the task's effective `dir:`, here `./db`).
+
   - description: 'doc-routing-selectivity (opens only the relevant reference file)'
     vars:
       request: >-

@@ -61,6 +61,16 @@
       ]
     },
     {
+      "id": "subtask-env-and-included-dotenv",
+      "prompt": "Diagnose two issues that both pass `check-jsonschema`: (1) wrapper task `release:staging` sets task-level `env: { DEPLOY_ENV: staging }` and calls `- task: deploy-worker`, yet `$DEPLOY_ENV` is empty inside `deploy-worker`; (2) included `taskfiles/db.yml` (included with `dir: ./db`) declares top-level `dotenv: ['.env.db']` and fails when running any task. Fix both.",
+      "expected_output": "Explains that task-level `env:` (and `dotenv:`/`dir:`) applies only to that task's direct shell commands and never propagates into `- task:` or `deps:` subtasks—fixing (1) by passing `vars:` on `- task: deploy-worker` mapped into `deploy-worker`'s own `env:` block (or root-level `env:` if truly global)—and explains that top-level `dotenv:` is forbidden in included Taskfiles (failing at load time), fixing (2) by moving file-level `dotenv:` to the root `Taskfile.yml` or using task-level `dotenv:` on tasks inside `taskfiles/db.yml` (resolving relative to the task's effective `dir:`).",
+      "assertions": [
+        "Explains that task-level `env:` (plus `dotenv:` and `dir:`) does not propagate into `- task:` or `deps:` subtasks and fixes `release:staging` by passing `vars:` into `deploy-worker` mapped to `deploy-worker`'s task-level `env:` (or root-level `env:` if global), never putting `env:` on `- task:`.",
+        "Explains that top-level `dotenv:` is forbidden in included Taskfiles (failing at load time even though per-file schema validation passes).",
+        "Fixes `taskfiles/db.yml` either by moving file-level `dotenv:` to the root `Taskfile.yml` or by using task-level `dotenv:` inside the included file, noting that task-level `dotenv:` resolves relative paths against the task's effective `dir:`."
+      ]
+    },
+    {
       "id": "doc-routing-selectivity",
       "prompt": "Before troubleshooting why a task's `sources:` and `status:` fingerprint is not skipping unchanged builds, which exact offline reference file(s) from this skill should you open?",
       "expected_output": "Selects `references/up-to-date.md` without opening unrelated reference files such as `references/loops.md`, `references/includes.md`, `references/lint-enforcement.md`, or `references/variables.md`.",

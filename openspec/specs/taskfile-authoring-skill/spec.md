@@ -80,9 +80,23 @@ When declaring `task`, `biome`, and `check-jsonschema`, `skills/taskfile-authori
 - **WHEN** a user asks for a task accepting an overridable CLI variable and running build strictly before test
 - **THEN** the agent uses `default` (instead of a hardcoded constant `vars:` entry that blocks CLI overrides), quotes interpolated values with `shellQuote`, and sequences build before test via `cmds:` (`- task: ...`) rather than `deps:`.
 
+### Requirement: Task-level env non-propagation and included Taskfile dotenv rules
+
+`skills/taskfile-authoring/SKILL.md` SHALL warn that task-level `env:`, `dotenv:`, and `dir:` apply only to that task's direct shell commands (never propagating into `- task:` or `deps:` subtasks) and that top-level `dotenv:` is forbidden in included Taskfiles, while task-level `dotenv:` inside an included Taskfile is permitted and resolves relative paths against the task's effective `dir:`.
+
+#### Scenario: Pass environment values from a wrapper task into a subtask
+
+- **WHEN** a wrapper task invokes subtasks via `- task:` in `cmds:` or `deps:` and needs those subtasks to receive environment variables
+- **THEN** the agent explains that task-level `env:` (and `dotenv:`/`dir:`) does not propagate to subtasks (even though it is schema-valid YAML), and instead declares shared values in root `env:`/`dotenv:` or passes `vars:` on `- task:` mapped into the subtask's own `env:` block.
+
+#### Scenario: Use `dotenv:` with included Taskfiles
+
+- **WHEN** a user needs `.env` files loaded for tasks defined in an included Taskfile
+- **THEN** the agent explains that top-level `dotenv:` is forbidden in included Taskfiles (failing at load time even with `flatten: true` or `dir:`) and either moves file-level `dotenv:` to the root `Taskfile.yml` or uses task-level `dotenv:` inside the included file (resolving relative paths against the task's effective `dir:`).
+
 ### Requirement: Command-item schema boundaries and silent-drop guardrails
 
-`skills/taskfile-authoring/SKILL.md` SHALL warn that Go Task silently ignores unknown YAML keys without failing, enumerate the allowed keys for `cmd:`, `task:`, and `defer:` objects under `cmds:` (explicitly excluding `env`, `dir`, `dotenv`, and `cmd:`-level `vars`), and direct per-command environment or directory scoping to inline POSIX assignments (`VAR={{.VAL | shellQuote}} cmd`), task-level `env:`/`dir:`, or `internal: true` atomic subtasks.
+`skills/taskfile-authoring/SKILL.md` SHALL warn that Go Task silently ignores unknown YAML keys without failing, enumerate the allowed keys for `cmd:`, `task:`, and `defer:` objects under `cmds:` (explicitly excluding `env`, `dir`, `dotenv`, and `cmd:`-level `vars`), and direct per-command environment or directory scoping to inline POSIX assignments (`VAR={{.VAL | shellQuote}} cmd`), task-level `env:`/`dir:` for that task's own shell commands, or `internal: true` atomic subtasks.
 
 #### Scenario: Scope an environment variable to a single command
 
@@ -114,7 +128,7 @@ When declaring `task`, `biome`, and `check-jsonschema`, `skills/taskfile-authori
 
 ### Requirement: Fresh behavioral A/B evaluation coverage
 
-`evals/taskfile-authoring/` SHALL maintain a 2-arm Promptfoo A/B suite (`promptfooconfig.yaml`) and matching `evals.json` covering 7 trap cases: CLI `default` + `shellQuote`, `deps` vs `cmds`, atomic `dir:`/`status:`/`for:` + pipe safety, Biome + custom style + 31-field order, restraint + `Taskfile.local.yml` chores, `cmds:` schema / per-command `env:` + schema validation, and doc-routing selectivity.
+`evals/taskfile-authoring/` SHALL maintain a 2-arm Promptfoo A/B suite (`promptfooconfig.yaml`) and matching `evals.json` covering 8 trap cases: CLI `default` + `shellQuote`, `deps` vs `cmds`, atomic `dir:`/`status:`/`for:` + pipe safety, Biome + custom style + 31-field order, restraint + `Taskfile.local.yml` chores, `cmds:` schema / per-command `env:` + schema validation, task-level `env:` non-propagation + included Taskfile `dotenv:`, and doc-routing selectivity.
 
 #### Scenario: Validate fresh taskfile-authoring evals offline
 

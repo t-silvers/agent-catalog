@@ -4,7 +4,7 @@ description: Use when writing, reviewing, refactoring, or linting Go Task Taskfi
 metadata:
   author: t-silvers
   tags: go-task
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Taskfile authoring
@@ -58,7 +58,9 @@ Apply the official [Task Style Guide](references/styleguide.md) plus three expli
   - `cmd:` item: `cmd`, `silent`, `set`, `shopt`, `ignore_error`, `platforms`, `if`, `timeout` (plus `for` in loops).
   - `task:` item: `task`, `vars`, `silent`, `ignore_error`, `if`, `timeout` (plus `for`, `platforms` in loops).
   - `defer:` item: `defer`, `timeout` (plus `silent` on shell `defer:` strings).
-  To scope `env` or `dir`: use an inline POSIX assignment on that command (`FOO={{.VAL | shellQuote}} mycmd`, portable across platforms in Task's built-in `mvdan/sh` shell), task-level `env:`/`dir:` for the whole task, or an `internal: true` atomic subtask with its own `env:`/`dir:` invoked via `- task:` (pass `vars:` on `- task:` and map them in the subtask's `env:` block—never put `env:` or `dir:` on `- task:`).
+  To scope `env` or `dir`: use an inline POSIX assignment on that command (`FOO={{.VAL | shellQuote}} mycmd`, portable across platforms in Task's built-in `mvdan/sh` shell), task-level `env:`/`dir:` for that task's own shell commands, or an `internal: true` atomic subtask with its own `env:`/`dir:` invoked via `- task:` (pass `vars:` on `- task:` and map them in the subtask's `env:` block—never put `env:` or `dir:` on `- task:`).
+- **Task-level `env:` / `dotenv:` / `dir:` do not propagate to subtasks:** A task's own `env:`, `dotenv:`, and `dir:` apply only to that task's direct shell commands—never to subtasks invoked via `- task:` in `cmds:` or `deps:` (and `check-jsonschema` will not flag `env:` on a wrapper task). Put shared environment values in the root Taskfile's `env:`/`dotenv:`, or pass `vars:` on `- task:` and map them in the subtask's own `env:` block.
+- **Included Taskfile `dotenv:` restriction:** Top-level `dotenv:` is forbidden in included Taskfiles (Go Task fails at load time even with `flatten: true` or `dir:`, while per-file `check-jsonschema` still passes). Declare file-level `dotenv:` in the root `Taskfile.yml`, or use **task-level** `dotenv:` on individual tasks inside the included file (relative paths resolve against that task's effective `dir:`—the include/task `dir:`, or the root Taskfile's directory if unset).
 - **Typed values:** Pass lists, maps, and booleans with `ref:` rather than string templates.
 - **`status:` vs `preconditions:`:** `status:` skips the task cleanly when exit 0 (up-to-date check); `preconditions:` fails the task when non-zero.
 - **Shell quoting:** Escape interpolated shell values with `{{.VAR | shellQuote}}`.
