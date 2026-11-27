@@ -181,4 +181,4 @@ task catalog:build
 task update
 ```
 
-See [docs/workflow-reference.md](docs/workflow-reference.md) for local registration, OpenSpec workflow ownership, user vs project scopes, and cutting tagged releases.
+See [docs/workflow-reference.md](docs/workflow-reference.md) for local registration, OpenSpec workflow ownership, user vs project scopes, and cutting tagged releases, and [docs/upstream-notes.md](docs/upstream-notes.md) for upstream curation notes, exclusions, and runtime caveats.

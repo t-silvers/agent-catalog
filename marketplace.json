@@ -178,6 +178,18 @@
       }
     },
     {
+      "name": "dagster-expert",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dagster-io/skills",
+        "path": "plugins/dagster/skills/dagster-expert",
+        "ref": "e3ce007d86159e75ead5763fccbfb807b6cec10b",
+        "sha": "e3ce007d86159e75ead5763fccbfb807b6cec10b",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
       "name": "docker-agent-config",
       "license": "Apache-2.0",
       "source": {
@@ -952,6 +964,18 @@
         "source": "git-subdir",
         "url": "https://github.com/untitled-data-company/data-skills",
         "path": "skills/dlt-skill",
+        "ref": "639351f1838d3e2a5e625d2b1290753ed9313cf2",
+        "sha": "639351f1838d3e2a5e625d2b1290753ed9313cf2",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "untitled-data-dlt-dagster",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/untitled-data-company/data-skills",
+        "path": "skills/dlt-dagster",
         "ref": "639351f1838d3e2a5e625d2b1290753ed9313cf2",
         "sha": "639351f1838d3e2a5e625d2b1290753ed9313cf2",
         "tag_pattern": "v{version}"

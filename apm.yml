@@ -107,6 +107,11 @@ marketplace:
       subdir: skills/dbt/skills/configuring-dbt-mcp-server
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
+    - name: dagster-expert
+      source: https://github.com/dagster-io/skills
+      subdir: plugins/dagster/skills/dagster-expert
+      ref: e3ce007d86159e75ead5763fccbfb807b6cec10b
+      license: Apache-2.0
     - name: docker-agent-config
       source: https://github.com/docker/skills
       subdir: skills/docker-agent-config
@@ -430,6 +435,11 @@ marketplace:
     - name: untitled-data-dlt
       source: https://github.com/untitled-data-company/data-skills
       subdir: skills/dlt-skill
+      ref: 639351f1838d3e2a5e625d2b1290753ed9313cf2
+      license: MIT
+    - name: untitled-data-dlt-dagster
+      source: https://github.com/untitled-data-company/data-skills
+      subdir: skills/dlt-dagster
       ref: 639351f1838d3e2a5e625d2b1290753ed9313cf2
       license: MIT
     - name: using-dbt-for-analytics-engineering
