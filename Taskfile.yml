@@ -54,9 +54,25 @@ tasks:
       - python3 -m unittest discover -s evals -p 'test_*.py'
       - task: eval:worktree:check
       - python3 -m unittest discover -s scripts -p 'test_*.py'
+      - task: agy:plugin:check
       - task: scan
       - openspec validate --all --strict
       - apm audit --ci
+
+  agy:plugin:build:
+    desc: Compile the native Antigravity (agy) agent-roles plugin into .build/agy-plugins/agent-roles
+    cmds:
+      - python3 scripts/build_agy_plugin.py
+
+  agy:plugin:check:
+    desc: Compile and strictly validate the native Antigravity (agy) agent-roles plugin
+    cmds:
+      - python3 scripts/build_agy_plugin.py --validate
+
+  agy:plugin:install:
+    desc: Compile, validate, and install the native Antigravity (agy) agent-roles plugin globally
+    cmds:
+      - python3 scripts/build_agy_plugin.py --validate --install
 
   skill:check:
     desc: Validate one skill's frontmatter, relative links, and evals (NAME)

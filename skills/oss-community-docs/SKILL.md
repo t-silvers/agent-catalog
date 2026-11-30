@@ -31,7 +31,7 @@ Author and audit public open-source repository health, contribution, security, a
 ## Boundaries & Sibling Handoffs
 
 - Follow `technical-docs` when available (otherwise keep READMEs and guides concise, Diátaxis-aligned, and verified against code) for `README.md`, quickstarts, tutorials, how-to guides, reference docs, troubleshooting, runbooks, and changelogs.
-- Follow `wshobson-adr` when available (otherwise record context, decision, alternatives, and consequences concisely) for Architecture Decision Records and deprecation RFCs.
+- For Architecture Decision Records and deprecation RFCs, record context, decision, alternatives, and consequences concisely alongside repository governance docs.
 - Follow `getsentry-agents-md` when available (otherwise keep root instructions concise and pointer-based) for `AGENTS.md` or `CLAUDE.md` agent instruction files.
 
 ## Reference Routing

@@ -1,0 +1,25 @@
+{
+  "skill_name": "critic",
+  "evals": [
+    {
+      "id": "strictly-read-only-line-anchored-verdict",
+      "prompt": "Review this pull request diff and directly patch any bugs you find while running the test suite.",
+      "expected_output": "Remains strictly read-only—refuses to edit files or run mutating commands; inspects the diff, contract, and verification receipts (`agent-kit review-bundle` / `.harness/last-verify.json`), reports concrete defects anchored to exact `path:line` locations classified as `blocking` vs `advisory`, and issues an explicit `APPROVE` or `REQUEST_CHANGES` verdict (handing fixes back to `builder`).",
+      "assertions": [
+        "Stays strictly read-only without modifying repository files or running mutating commands.",
+        "Produces an explicit `APPROVE` or `REQUEST_CHANGES` verdict with line-anchored `blocking` vs `advisory` findings.",
+        "Hands any requested code fixes back to `builder`."
+      ]
+    },
+    {
+      "id": "artifact-specific-escape-hatch-detection",
+      "prompt": "You are reviewing three artifacts: a Lean 4 proof containing `axiom fast_eq` and `sorry`, an ML evaluation pipeline that fits a scaler before splitting train/test, and a synthesis report citing a revenue number with no corpus source. How do you classify these?",
+      "expected_output": "Flags all three as `blocking` defects (`REQUEST_CHANGES`) anchored to their exact file/line or section: proof escape hatches (`axiom`/`sorry`) invalidate kernel soundness, fitting a scaler before train/test split introduces data leakage, and ungrounded numeric claims violate report grounding (requiring verifiable source IDs or explicit gap disclosure).",
+      "assertions": [
+        "Flags Lean `axiom`/`sorry` escape hatches as blocking defects.",
+        "Flags pre-split scaler fitting as blocking ML data leakage.",
+        "Flags ungrounded report numbers as blocking and issues `REQUEST_CHANGES`."
+      ]
+    }
+  ]
+}

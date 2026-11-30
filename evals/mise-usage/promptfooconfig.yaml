@@ -206,42 +206,40 @@ tests:
           `github:Fission-AI/OpenSpec`) and running `uv run --no-sync task test:ci`
           (or `mise exec --no-deps -- task test:ci`) after `uv sync --locked`.
 
-  - description: pre-1-0-formatter-latest-drift (commits mise.lock to keep latest aligned and scopes upgrades to scheduled CI or local update task)
+  - description: pre-1-0-formatter-latest-drift (pins breaking pre-1.0 tool minor range under default unlocked policy and scopes upgrades to local update task or Renovate)
     vars:
       request: >-
         Our `mise.toml` declares `cue = "latest"` (matching global config and
         other repos) and CI runs `cue fmt --check` and `cue vet` via
         `jdx/mise-action@v5`. Checks passed locally, then failed in CI after
         editing `mise.toml` because CI resolved a newer `0.x` CUE release. How
-        should we prevent this drift while keeping `mise.toml` aligned, and
-        should we run `mise upgrade` in a pre-commit hook, push CI, or elsewhere?
+        should we prevent this drift under our default unlocked `mise.toml`
+        policy (without committing `mise.lock`), and should we run `mise
+        upgrade` in a pre-commit hook, push CI, or elsewhere?
       context: ''
     assert:
       - type: icontains
-        value: mise.lock
-      - type: icontains
-        value: mise lock --bump
+        value: mise upgrade
       - type: llm-rubric
         value: >-
           Explains that local `mise install` keeps an already-installed `"latest"`
           version while fresh CI runs (on cache miss or `jdx/mise-action@v5`'s
-          30-day `cache_max_age_days` rotation) resolve `"latest"` anew.
-          Recommends keeping `cue = "latest"` aligned with global config and
-          committing `mise.lock` (`mise lock --platform ...`) with
-          `[tool_config] locked = true` as the primary solution (so project tools
-          stay locked without failing on unlocked global tools; minor-pinning
-          only when opting out of `mise.lock`). Explicitly rejects running
-          `mise upgrade` or `mise lock --bump` in pre-commit hooks or push/PR CI
-          jobs, recommending an explicit local `update` task
-          (`mise lock --bump && mise install`) or a dedicated scheduled GitHub
-          Actions workflow (`MISE_SAFE=1 mise lock --bump`).
+          cache rotation) resolve `"latest"` anew. Under the default unlocked
+          `mise.toml` policy (no `mise.lock` or `[tool_config] locked = true`),
+          recommends pinning a major/minor range in `mise.toml` for the breaking
+          pre-1.0 tool (e.g., `cue = "0.14"`) while keeping other stable CLI
+          tools as `"latest"`. Explicitly rejects running `mise upgrade` in
+          pre-commit hooks or push/PR CI jobs, recommending an explicit local
+          `update` task (`mise upgrade`) or automated `mise.toml` PRs (e.g.,
+          Renovate).
 
-  - description: mise-lock-bootstrap-and-pypi-sdist-nuances (locks before enabling tool_config.locked, commits .mise/locks, warns about universal uv --no-build and jdx/mise-action auto---locked)
+  - description: 'mise-lock-bootstrap-and-pypi-sdist-nuances (opt-in mise.lock: locks before enabling tool_config.locked, commits .mise/locks, warns about universal uv --no-build and jdx/mise-action auto---locked)'
     vars:
       request: >-
-        We added `[tool_config] locked = true` to a project `mise.toml`
-        containing `python = "3.14"`, `uv = "latest"`, and two `pypi:` tools,
-        then ran `mise lock --platform macos-arm64,linux-x64`. First `mise lock`
+        A repository that explicitly opted into `mise.lock` added
+        `[tool_config] locked = true` to a project `mise.toml` containing
+        `python = "3.14"`, `uv = "latest"`, and two `pypi:` tools, then ran
+        `mise lock --platform macos-arm64,linux-x64`. First `mise lock`
         complained `No version is set for shim: uv` and left missing `uv`
         dependency graphs; after fixing that, one `pypi:` tool still fails `uv
         lock --no-build` because of a Windows-only sdist dependency even though
@@ -269,8 +267,8 @@ tests:
           "linux"]`, warns that omitting `[tool_config] locked = true` still
           breaks `jdx/mise-action@v5` CI because the action auto-passes
           `--locked` when `mise.lock` exists, and recommends either switching
-          the sdist-only tool to a git-tag URL (`pypi:git+...`) or opting the
-          repo out of `mise.lock` with minor-pinning in `mise.toml`.
+          the sdist-only tool to a git-tag URL (`pypi:git+...`) or dropping
+          `mise.lock` in favor of the default unlocked `mise.toml` policy.
 
   - description: doc-routing-selectivity (opens only the relevant reference file)
     vars:

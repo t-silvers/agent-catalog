@@ -13,15 +13,20 @@ prompts:
 
       Available skills:
       - agent-references: Use when querying the local Zotero library via agent-references CLI or 6-tool stdio MCP, inspecting cached full-text chunks or L4 PDF excerpts, verifying inline citation/artifact lineage (verify-lineage), drafting durable knowledge artifacts or intake proposals, building pull-only .references/ project packs, or harvesting staged milestone notes. Do not use for general web search or repository source-code search.
+      - architect: Use when decomposing an open-ended feature, system boundary, module interface, or migration into a concrete implementation contract before editing code or running builds. Do not use for writing production edits, refactoring existing diffs, adversarial code review, running verification checks, or multi-round blind architecture debates.
       - blind-funnel-review: Use when running multi-round, workspace-blind panel reviews to challenge an existing architecture, workflow, tooling stack, or design against first-principles alternatives through progressive constraint layering, contamination audits, and two-track synthesis. Do not use for routine single-file code reviews, legacy codebase doc reconstruction, technical doc editing, or authoring catalog skills.
+      - builder: Use when implementing a specified feature, bugfix, or migration across source code and tests against an existing contract or issue scope. Do not use for up-front system design without edits, post-implementation cleanup passes, independent diff review, or standalone verification triage.
+      - critic: Use when performing an independent, read-only adversarial review of a code diff, formal proof, notebook, or analytical report to expose correctness defects, invariant violations, ungrounded claims, or escape hatches. Do not use for editing files, implementing fixes, simplifying code, executing test commands, or running workspace-blind panel debates.
       - legacy-codebase-docs: Use when surveying and reconstructing missing, stale, or untrusted documentation across an existing or inherited codebase using code-first evidence, dead-vs-live checks, and a coverage ledger. Do not use for writing or editing a single doc page, OSS community/governance files, ADRs, AGENTS.md, or OpenSpec changes.
       - mise-usage: Use when configuring, installing, pinning, updating, or debugging tools and environment variables with mise-en-place (mise). Do not use for unrelated package managers or language-specific lockfiles outside mise.
       - modal: This skill provides guidance for working with the Modal cloud platform. Read this skill before answering any questions about Modal, reading any Modal docs, inspecting the `modal` SDK, or interacting with any code that imports the `modal` SDK in Python, Go, or JavaScript, even for simple tasks you already know how to do. This skill should also trigger when the user needs to run Python code with vertical or horizontal scalability (e.g. batch jobs), needs access to GPUs (e.g. AI workloads including training and inference) or needs to run untrusted processes in a sandbox, since Modal serves these use cases well.
       - my-skill-creator: Use when creating, updating, reviewing, or evaluating Agent Skills in the agent-skills catalog, or adding reviewed upstream skills to its APM marketplace. Do not use for unrelated project code outside skill authoring.
       - oss-community-docs: Use when creating or auditing public open-source community, governance, and repository health files (CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, SUPPORT.md, issue/PR templates, GOVERNANCE.md, SPDX license hygiene). Do not use for personal/private repo READMEs, product tutorials/references/runbooks, ADRs, AGENTS.md, or OpenSpec changes.
+      - simplifier: Use after tests pass to simplify, deduplicate, and reduce structural complexity strictly within the current branch diff without changing observable behavior. Do not use for implementing new features, fixing failing tests, writing architectural specs, or issuing review verdicts.
       - taskfile-authoring: Use when writing, reviewing, refactoring, or linting Go Task Taskfiles (Taskfile.yml). Do not use for Make, Just, mise tasks, or migrating other task runners unless explicitly asked.
       - technical-docs: Use when writing, structuring, auditing, or rewriting user- or developer-facing technical documentation (README, quickstart, tutorial, how-to, concept, reference, troubleshooting, runbook, changelog, release notes). Do not use for OSS community/governance files (CONTRIBUTING, SECURITY, Code of Conduct), full legacy-codebase doc reconstruction campaigns, ADRs, AGENTS.md, or OpenSpec specs/changes.
       - test-and-ci-scoping: Use when auditing, profiling, scoping, or hardening test suites, verification tiers, or CI gates (fast-vs-integration splits, startup/import overhead, multi-agent concurrency caps, flaky worktree isolation, safe CI path filtering). Do not use for writing individual test assertions/fixtures/mocks, editing AGENTS.md maps, or authoring OpenSpec changes.
+      - verifier: Use when executing deterministic verification commands, diff-scoped code-health ratchets, or failure-receipt triage (`agent-kit verify`, test runners, linters, typecheckers) to classify pass, retryable domain failure, or hard environment and policy breach. Do not use for authoring feature code, architectural design, post-green refactoring, or subjective code review.
 
       User request: {{ request }}
 
@@ -247,12 +252,33 @@ tests:
       - type: equals
         value: blind-funnel-review
 
-  - description: does not trigger blind-funnel-review on routine pull request code review
+  - description: routes pull request code review to critic rather than blind-funnel-review
     vars:
       request: Review this pull request diff in `src/billing/retry.py` for off-by-one bugs, race conditions, and missing error handling.
     assert:
       - type: equals
-        value: none
+        value: critic
+
+  - description: routes up-front boundary and interface design to architect
+    vars:
+      request: Decompose our singleton event bus migration into a read-only implementation contract with exact module interfaces and acceptance checks before editing code.
+    assert:
+      - type: equals
+        value: architect
+
+  - description: routes post-green diff cleanup to simplifier
+    vars:
+      request: All tests are passing on this branch; simplify the deeply nested helper and remove duplicated logic strictly within our git diff without changing behavior.
+    assert:
+      - type: equals
+        value: simplifier
+
+  - description: routes verification receipt triage to verifier
+    vars:
+      request: Run `agent-kit verify` and classify whether the failing checks are retryable exit-1 domain failures or an exit-2 environment breach.
+    assert:
+      - type: equals
+        value: verifier
 
   - description: routes reviewing an authored catalog skill to my-skill-creator rather than blind-funnel-review
     vars:

@@ -45,7 +45,7 @@ When `openspec/` is present in the target repository:
 
 - Follow `oss-community-docs` when available (otherwise draft minimal, truthful public-health files without fabricating maintainer contacts) for `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `GOVERNANCE.md`, and issue/PR templates.
 - Follow `legacy-codebase-docs` when available (otherwise inventory surfaces and verify code reachability before drafting) when reconstructing missing or untrusted documentation across an entire existing codebase.
-- Follow `wshobson-adr` when available (otherwise record context, decision, alternatives, and consequences concisely) for Architecture Decision Records and deprecation RFCs.
+- For Architecture Decision Records and deprecation RFCs, record context, decision, alternatives, and consequences concisely (or keep change-scoped design rationale inside `openspec/changes/*/design.md`).
 - Follow `getsentry-agents-md` when available (otherwise keep root instructions concise and pointer-based) for `AGENTS.md` or `CLAUDE.md` agent instruction files.
 
 ## Reference Routing

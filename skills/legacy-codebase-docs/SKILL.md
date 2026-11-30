@@ -38,7 +38,7 @@ Reconstruct missing, stale, or untrusted documentation across an existing or inh
 
 - Follow `technical-docs` when available (otherwise apply Diátaxis single-purpose page separation, lean personal-vs-OSS posture, concise active prose, and distilled TGDP sections) for the structure and editorial polish of each individual page produced during reconstruction.
 - Follow `oss-community-docs` when available (otherwise leave OSS community/governance files untouched unless explicitly requested on a public repo) for `CONTRIBUTING.md`, `SECURITY.md`, and `CODE_OF_CONDUCT.md`.
-- Follow `wshobson-adr` when available (otherwise record context, decision, and consequences concisely) if reconstruction uncovers durable architectural choices worth capturing as ADRs.
+- If reconstruction uncovers durable architectural choices worth capturing as ADRs, record context, decision, and consequences concisely alongside the verified code anchors.
 - Follow `getsentry-agents-md` when available (otherwise keep root agent instructions concise and pointer-based) for `AGENTS.md` updates.
 
 ## Reference Routing

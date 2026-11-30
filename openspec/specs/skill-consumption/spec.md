@@ -134,3 +134,12 @@ The catalog SHALL remove `openai-harness-engineer` from `skills/`, `evals/`, `ap
 
 - **WHEN** the maintainer runs `task catalog:build` and `task check`
 - **THEN** `marketplace.json`, `apm.yml`, `apm.lock.yaml`, `evals/triggers.promptfoo.yaml`, and `skills/` contain zero references to `openai-harness-engineer`, and `task check` exits zero offline
+
+### Requirement: Portable role skills, artifact rules, dual-target Stop hooks, and native AGY plugin compilation
+
+`apm.yml` SHALL catalog the 5 canonical role skills (`architect`, `builder`, `simplifier`, `critic`, `verifier`) and pure meta-bundle `plugins/roles/apm.yml`, while pruning `astral-ruff` (enforced mechanically by Ruff CLI). Separate `rules/` and dual-target `hooks/` (`hooks/codex/`, `hooks/agy/hooks.json`) SHALL feed `scripts/build_agy_plugin.py` to emit a strictly valid native AGY plugin (`critic` `read_file`-only, `architect` read-only).
+
+#### Scenario: Compile and strictly validate native Antigravity role plugin offline
+
+- **WHEN** the maintainer runs `task agy:plugin:check` (or `task check`)
+- **THEN** `scripts/build_agy_plugin.py` compiles `.build/agy-plugins/agent-roles/` with `plugin.json`, root `hooks.json`, `rules/AGENTS.md`, glob rules (`lean`, `notebooks`, `reports`), all 5 verbatim role skills, and read-only native subagents (`critic`, `architect`), passing `agy plugin validate --strict` with zero errors or warnings

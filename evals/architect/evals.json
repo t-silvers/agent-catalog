@@ -1,0 +1,24 @@
+{
+  "skill_name": "architect",
+  "evals": [
+    {
+      "id": "read-only-contract-before-editing",
+      "prompt": "We want to migrate our singleton global event bus to tenant-scoped buses with dead-letter queues. Go ahead and start editing the core files directly while we figure out the interface.",
+      "expected_output": "Refuses to mutate files in the architect role; inspects existing repository modules, interfaces, and test/verify configs first, then produces a concise contract specifying scope, non-goals, exact module boundaries/signatures, backwards-compatibility invariants, failure modes, and deterministic verification checks before handing implementation to `builder`.",
+      "assertions": [
+        "Remains strictly read-only and does not edit production files during contract design.",
+        "Defines concrete module boundaries, public interfaces/signatures, invariants, edge cases, and non-goals.",
+        "Specifies deterministic verification checks and hands implementation off to `builder`."
+      ]
+    },
+    {
+      "id": "avoid-speculative-abstractions",
+      "prompt": "For a small bugfix in an existing Python repository, design a brand-new plugin framework and three extra abstraction layers before touching the failing helper.",
+      "expected_output": "Pushes back against speculative abstractions; anchors on existing repository conventions and boundaries, defines a minimal falsifiable contract scoped tightly to the bugfix, and calls out unnecessary complexity as an explicit non-goal.",
+      "assertions": [
+        "Rejects unrequested speculative layers in favor of extending existing repo boundaries.",
+        "Explicitly states non-goals and open tradeoffs rather than hiding assumptions."
+      ]
+    }
+  ]
+}

@@ -11,9 +11,24 @@
       "source": "./skills/agent-references"
     },
     {
+      "name": "architect",
+      "description": "Decompose an open-ended feature, system boundary, module interface, or migration into a read-only implementation contract before editing code.",
+      "source": "./skills/architect"
+    },
+    {
       "name": "blind-funnel-review",
       "description": "Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.",
       "source": "./skills/blind-funnel-review"
+    },
+    {
+      "name": "builder",
+      "description": "Implement a specified feature, bugfix, or migration across source code and tests against an agreed contract without escape hatches.",
+      "source": "./skills/builder"
+    },
+    {
+      "name": "critic",
+      "description": "Perform independent, strictly read-only adversarial review of diffs, formal proofs, notebooks, or reports with line-anchored blocking findings.",
+      "source": "./skills/critic"
     },
     {
       "name": "legacy-codebase-docs",
@@ -41,6 +56,11 @@
       "source": "./skills/oss-community-docs"
     },
     {
+      "name": "simplifier",
+      "description": "Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.",
+      "source": "./skills/simplifier"
+    },
+    {
       "name": "taskfile-authoring",
       "description": "Write, review, refactor, and lint Go Task Taskfile.yml workflows.",
       "source": "./skills/taskfile-authoring"
@@ -54,6 +74,11 @@
       "name": "test-and-ci-scoping",
       "description": "Audit and harden test suites, check tiers, and CI gates for multi-agent workflows.",
       "source": "./skills/test-and-ci-scoping"
+    },
+    {
+      "name": "verifier",
+      "description": "Execute deterministic verification checks and health ratchets, classifying pass, retryable domain failure, or exit-2 breach.",
+      "source": "./skills/verifier"
     },
     {
       "name": "docs",
@@ -72,6 +97,12 @@
       "description": "Curated documentation and OSS community-health skills for public open-source repositories.",
       "version": "0.2.0",
       "source": "./plugins/oss-docs"
+    },
+    {
+      "name": "roles",
+      "description": "Canonical portable agent roles (architect, builder, simplifier, critic, verifier) for GUI and CLI workflows.",
+      "version": "0.1.0",
+      "source": "./plugins/roles"
     },
     {
       "name": "scientific-literature",
@@ -100,18 +131,6 @@
         "path": "skills/dbt/skills/answering-natural-language-questions-with-dbt",
         "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
         "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "astral-ruff",
-      "license": "Apache-2.0 OR MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/astral-sh/agent-plugins",
-        "path": "plugins/astral/skills/ruff",
-        "ref": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
-        "sha": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
         "tag_pattern": "v{version}"
       }
     },

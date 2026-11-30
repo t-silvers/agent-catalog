@@ -36,7 +36,7 @@ task project:update PROJECT="../my-project"
 
 - **Local discovery:** `scripts/sync-consumers.py` matches consumer `apm.yml` files referencing either `source: <owner>/<catalog>` or `marketplace: <catalog-alias>` (covering projects relying on user-level `~/.apm/marketplaces.json`), and skips dirty Git worktrees during `project:update` by default (pass `-- --allow-dirty` to override). Keep machine-local `APM_CONSUMER_ROOTS` and any post-push read-only check wrapper (`task check` -> `git push` -> `task project:check`) in gitignored `Taskfile.local.yml`, which `Taskfile.yml` includes automatically when present. Never run mutating `project:update` automatically inside `git push`.
 - **Pre-removal blast-radius check:** Before removing or renaming a catalog skill, run `task project:inventory GITHUB_OWNER="<owner>" QUERY="<skill>"` (plus local `APM_CONSUMER_ROOTS`) to surface every consumer repo and nested bootstrap template that still references it.
-- **Optional read-only CI check for standalone consumers:** Repos consuming catalog packages can opt into the reusable workflow `.github/workflows/check-apm-skills.yml` (`permissions: contents: read`, zero lockfile writes). While `t-silvers/agent-skills` is private, enable user-level Actions access on `agent-skills` and pass an optional read-only fine-grained PAT (`Contents: Read` on `agent-skills`) via `secrets.apm_token` (omit `secrets:` once the catalog is public):
+- **Optional read-only CI check for standalone consumers:** Prefer the public reusable workflow `t-silvers/github-actions/.github/workflows/reusable-apm-check.yml@v0.1.0` (`permissions: contents: read`, zero lockfile writes; `.github/workflows/check-apm-skills.yml` remains in this repository for backwards compatibility with `@v0.3.1`). While `t-silvers/agent-skills` is private, pass an optional read-only fine-grained PAT (`Contents: Read` on `agent-skills`) via `secrets.apm_token` (omit `secrets:` once the catalog is public):
 
 ```yaml
 name: Check APM Skills
@@ -48,7 +48,7 @@ permissions:
   contents: read
 jobs:
   check:
-    uses: t-silvers/agent-skills/.github/workflows/check-apm-skills.yml@v0.3.1
+    uses: t-silvers/github-actions/.github/workflows/reusable-apm-check.yml@v0.1.0
     secrets:
       apm_token: ${{ secrets.APM_SKILLS_TOKEN }} # optional; only needed while catalog is private
 ```
