@@ -92,6 +92,14 @@ Live Promptfoo runs (`task eval`, `task eval:run`, `task eval:triggers`) keep pe
 
 Subscription CLI specs (`agy[:<model>][@<effort>]`, `codex[:<model>][@<effort>]`) run hermetically via `evals/cli-provider.sh`, unsetting API keys (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, `OPENAI_API_KEY`, `CODEX_API_KEY`, plus channel `scrub_env`) to avoid accidental per-token billing. `task check`, `task eval:validate`, and GitHub Actions CI never read external model configs or make model calls.
 
+## Sandboxed worktree A/B skill evaluations (`nono` v0.82.0)
+
+In addition to text-only Promptfoo routing/rubric suites, `evals/worktree_ab/` evaluates core authored skills on real tool-enabled Git worktree fixtures inside `nolabs-ai/nono` (`v0.82.0`, zero Docker/Colima VMs):
+
+- **Kernel isolation invariants:** Every arm runs in a fresh ephemeral Git working copy with a dedicated per-session `TMPDIR`, extending `default` with `groups.exclude: ["system_write_macos"]`, declarative `environment.allow_vars`, API-key scrubbing, and the hidden oracle mounted strictly as an **out-of-worktree sibling `:ro` directory** (explicitly denied during agent edits, read-only with `network.block: true` and SHA-256 integrity checks during oracle scoring).
+- **100% offline verification gate:** `task eval:worktree:check` (run automatically by `task check`) verifies `nono` profile validation, `:ro` oracle / `~/.ssh` / env-scrub kernel enforcement, and every fixture's unfixed-fails -> reference-passes invariant with zero LLM calls.
+- **On-demand paired A/B runs & retirement rule:** `task eval:worktree:run RUNNER=codex:gpt-5.3-codex@high SKILL=taskfile-authoring` (or `DRY_RUN=1` / `RUNNER=fake`) compares Condition A (bare baseline) against Condition B (`.agents/skills/<name>` installed and excluded from diff size via `.git/info/exclude`), reporting oracle pass/fail, wall time, and diff size. Whenever bare baseline already matches Condition B across all positive fixtures (0% lift), the runner emits a `RETIRE_CANDIDATE` retirement signal to demote/retire the skill or harden its fixtures; any positive or negative-control regression fails with `REGRESSING`.
+
 ## Cutting a tagged release
 
 1. Ensure the working tree is clean, `marketplace.json` is current (`task catalog:build`), and `task check` passes.

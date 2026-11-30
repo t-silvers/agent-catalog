@@ -22,7 +22,8 @@
       "evals/*.yaml",
       "evals/*/*.json",
       "evals/*/*.yaml",
-      "!!evals/*/files"
+      "!!evals/*/files",
+      "!!evals/worktree_ab/fixtures"
     ]
   },
   "formatter": {

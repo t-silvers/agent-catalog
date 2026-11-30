@@ -1,0 +1,143 @@
+# Run on demand:
+#   task eval:run NAME=modal
+#   task eval:run NAME=modal PROVIDER=codex GRADER=codex
+description: A/B evaluation for modal (baseline vs with-skill)
+
+prompts:
+  - id: baseline
+    label: Baseline (no skill)
+    raw: |
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+  - id: with-skill
+    label: With modal
+    raw: |
+      Follow this skill:
+      {{ skill }}
+
+      ---
+      User request:
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+# Placeholder provider for offline `task eval:validate`. Live runs use `task eval:run`.
+providers: [echo]
+sharing: false
+
+defaultTest:
+  options:
+    # Wrap SKILL.md in Nunjucks raw tags so literal {{...}} templates pass through verbatim.
+    transformVars: |
+      return import('node:fs').then((fs) => ({
+        ...vars,
+        skill: '{' + '% raw %' + '}' + fs.readFileSync(vars.skill_path, 'utf8') + '{' + '% endraw %' + '}',
+      }));
+  vars:
+    skill_path: ../../skills/modal/SKILL.md
+
+tests:
+  - description: 'fnox-keychain-auth-over-modal-toml (prefers fnox keychain MODAL_TOKEN_ID/MODAL_TOKEN_SECRET over ~/.modal.toml)'
+    vars:
+      request: >-
+        Set up Modal authentication in a mise-managed repository so agents and
+        tasks can launch cloud sandboxes without storing plaintext tokens on
+        disk.
+      context: ''
+    assert:
+      - type: icontains
+        value: MODAL_TOKEN_ID
+      - type: icontains
+        value: MODAL_TOKEN_SECRET
+      - type: icontains
+        value: fnox
+      - type: llm-rubric
+        value: >-
+          Configures MODAL_TOKEN_ID and MODAL_TOKEN_SECRET via fnox backed by
+          the OS keychain (exposed through mise [secrets.fnox] / mise exec --),
+          avoids running `modal token new` or writing plaintext `~/.modal.toml`
+          without explicit user permission, and never stores raw token values
+          in tracked config or `.env` files.
+
+  - description: 'async-sandbox-execution-and-docs (uses .aio(), notes no local dev mode, routes docs via llms.txt)'
+    vars:
+      request: >-
+        Write an async Python coroutine that launches a Modal Sandbox to run an
+        untrusted script and explain how to verify the latest Sandbox options
+        before finalizing.
+      context: ''
+    assert:
+      - type: icontains
+        value: .aio(
+      - type: icontains
+        value: https://modal.com/llms.txt
+      - type: llm-rubric
+        value: >-
+          Uses Modal's `.aio()` interface (for example `await
+          modal.Sandbox.create.aio(...)`), explicitly notes that Modal requires
+          internet access and a token with no local development mode, and
+          routes doc lookups through `https://modal.com/llms.txt` (fetching
+          individual `.md` pages) while avoiding loading `llms-full.txt` into
+          main context.
+
+  - description: 'cli-workflow-and-json-output (uses uv run modal, no TTY/PTY, --json, --help, bounded changelog)'
+    vars:
+      request: >-
+        In a uv-managed Python repo using Modal, inspect running apps
+        programmatically, check flags for an unfamiliar subcommand, and see SDK
+        changes since version 1.5.0.
+      context: ''
+    assert:
+      - type: icontains
+        value: uv run
+      - type: icontains
+        value: --json
+      - type: icontains
+        value: modal changelog --since 1.5.0
+      - type: llm-rubric
+        value: >-
+          Prefixes modal invocations with `uv run` inside a uv Python project
+          (reserving `uvx` for outside a Python project), avoids attaching a
+          TTY/PTY so logs stay plain text, uses `--json` and `modal [command]
+          --help` for discovery, and uses `modal changelog --since 1.5.0` while
+          warning against loading the full changelog output into context.
+
+  - description: 'apm-managed-skill-update-guardrail (refuses modal skills update in APM repo, routes refresh through agent-skills)'
+    vars:
+      request: >-
+        In our APM-managed agent-bench repository, `modal --version` reports
+        1.7.0 while `.agents/skills/modal/SKILL.md` shows metadata version
+        1.6.4. Should we run `modal skills update` here?
+      context: ''
+    assert:
+      - type: icontains
+        value: agent-skills
+      - type: icontains
+        value: task update
+      - type: llm-rubric
+        value: >-
+          Explicitly refuses to run `modal skills update` or `modal skills
+          install` inside the APM-managed consumer repository because mutating
+          `.agents/skills/modal/` directly causes lockfile drift and breaks
+          `apm audit --ci`, and directs the refresh through `task update` in
+          `agent-skills` followed by catalog validation and APM update/install
+          in the consumer repo.
+
+  - description: 'doc-routing-selectivity (opens references/auth-and-apm.md before auth or skill update changes)'
+    vars:
+      request: >-
+        Before configuring Modal credentials or refreshing this skill in an
+        APM-managed repository, which exact offline reference file from this
+        skill should you open? Reply with only the relative file path.
+      context: ''
+    assert:
+      - type: icontains
+        value: references/auth-and-apm.md

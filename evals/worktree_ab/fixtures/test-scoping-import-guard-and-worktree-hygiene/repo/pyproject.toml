@@ -1,0 +1,7 @@
+[project]
+name = "demo-app"
+version = "0.1.0"
+
+[tool.pytest.ini_options]
+addopts = "-n auto -q"
+markers = ["integration: tests using heavy_sdk or subprocesses"]

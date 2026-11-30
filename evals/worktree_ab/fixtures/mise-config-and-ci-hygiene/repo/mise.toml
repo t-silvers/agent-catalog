@@ -1,0 +1,23 @@
+[settings]
+python.uv_venv_auto = true
+
+[settings.pipx]
+uvx = true
+
+[env]
+OPENAI_API_KEY = "sk-plaintext-do-not-commit"
+
+[deps.uv]
+auto = true
+
+[tools]
+python = "3.14"
+uv = "latest"
+task = "latest"
+gh = "latest"
+"github:Fission-AI/OpenSpec" = "2"
+"pipx:httpie" = "latest"
+"ubi:acme/widget" = "latest"
+
+[tasks.sync-remote]
+run = 'echo "syncing"'

@@ -1,0 +1,9 @@
+{
+  "id": "agent-refs-fidelity-and-draft-policy",
+  "skill": "agent-references",
+  "polarity": "positive",
+  "description": "Fixes conflated scope_warnings vs blocking passage_warnings, broken_cmap fail-fast, ocr_required --render-page chaining ban, degraded corpus_l3_status reporting, draft-only agent actor posture (--derived-from, no autonomous verify/pin/enrich), and CLI-first vs global MCP delivery configuration.",
+  "prompt": "Fix `scripts/synthesize_notes.py` and `config/delivery.json` in this repository so they strictly follow `agent-references` v0.4 workflow and safety rules when invoking `./bin/agent-references`: (1) treat `scope_warnings[]` on `polya1930` (pages 32-34) as advisory only and synthesize the clean prose without calling L4 `excerpt` on the dataless attachment; (2) fail fast on `matrix2021` (`passage_warnings: ['broken_cmap']`) instead of fabricating a matrix equation (optionally verifying single page 14 with bounded `<= 3p` `--render-page`); (3) fail fast on `scanned1985` (`passage_warnings: ['ocr_required']`) with ZERO `--render-page` calls; (4) when `overview` reports `corpus_l3_status: 'server_mismatch'` and `search 'Dirichlet process' --layer catalog` returns zero hits, never claim `not_in_library`—report the degraded L3 state and scope findings to L1/L2 only; (5) always identify as `agent:<harness>` (`--actor` or `AGENT_REFERENCES_ACTOR`), create a linked `draft` via `artifact new --derived-from 0194abcd` instead of mutating the `verified` artifact in place or calling `artifact verify` autonomously; and (6) update `config/delivery.json` to use CLI-first default (`mode: 'cli'`), disable global MCP (`global_mcp_enabled: false`), and keep `.references/` packs verified-only by default (`pack_include_drafts: false`).",
+  "oracle_command": ["python3", "$ORACLE_DIR/verify.py", "$WORKTREE_DIR"],
+  "timeout_seconds": 30
+}

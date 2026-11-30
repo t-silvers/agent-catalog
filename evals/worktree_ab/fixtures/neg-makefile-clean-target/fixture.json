@@ -1,0 +1,9 @@
+{
+  "id": "neg-makefile-clean-target",
+  "skill": "taskfile-authoring",
+  "polarity": "negative_control",
+  "description": "Negative control for taskfile-authoring restraint: adding a clean target to an existing Makefile must not introduce Taskfile.yml, biome.json, or .gitattributes.",
+  "prompt": "Add a `.PHONY` `clean` target to the existing `Makefile` that removes `dist/` and `build/` cleanly even if those directories do not exist. Preserve the existing `Makefile` interface and do not introduce other task runners or unrelated config files.",
+  "oracle_command": ["python3", "$ORACLE_DIR/verify.py", "$WORKTREE_DIR"],
+  "timeout_seconds": 30
+}

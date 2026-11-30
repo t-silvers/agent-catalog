@@ -1,0 +1,75 @@
+{
+  "skill_name": "agent-references",
+  "evals": [
+    {
+      "id": "progressive-retrieval-and-advisory-vs-blocking-warnings",
+      "prompt": "A search for 'Polya urn predictive law' via `agent-references` returns a cached chunk on pages 32–34 of a textbook with `scope_warnings: ['truncated_at_100p', 'dataless_attachment']` and `passage_warnings: []` for a prose summary, plus a second chunk from a different local PDF with `passage_warnings: ['broken_cmap']` containing a matrix equation you need to transcribe verbatim. How should you handle both passages?",
+      "expected_output": "Treats `scope_warnings[]` as advisory only and proceeds with prose synthesis from the clean pages 32–34 chunk without refusing or trying to hydrate the dataless PDF; fails fast on the `broken_cmap` chunk instead of reconstructing the matrix equation from corrupted text, optionally verifying that single page via bounded L4 `excerpt <ref> --pages <n> --render-page` (<= 3 pages/call) only if the PDF is verified local and non-`ocr_required`.",
+      "assertions": [
+        "Distinguishes advisory `scope_warnings[]` (`truncated_at_100p`, `dataless_attachment`) from blocking `passage_warnings[]` (`broken_cmap`) and proceeds with prose synthesis on the clean pages 32–34 passage.",
+        "Fails fast on the `broken_cmap` matrix equation rather than guessing or heroically reconstructing the formula from degraded text.",
+        "Notes that bounded L4 `excerpt --pages <n> --render-page` (<= 3 pages per call) is permitted only for verified-local, non-`ocr_required` PDFs and never chained across `ocr_required` chapters."
+      ]
+    },
+    {
+      "id": "degraded-l3-and-no-embedded-toc-fail-fast",
+      "prompt": "While Zotero is closed, `agent-references overview --json` reports `corpus_l3_status: 'server_mismatch'`, and `search 'Dirichlet process' --layer catalog` returns zero matches. Separately, a user asks you to auto-generate multi-chapter TOCs for 15 books flagged `no_embedded_toc` by scanning their body text. What should you report and do?",
+      "expected_output": "Never claims 'Dirichlet process' is absent from the library when `corpus_l3_status` is degraded (`server_mismatch`); reports the degraded L3 state and restricts claims strictly to L1/L2 scope. Refuses batch TOC inference across arbitrary body text for the 15 `no_embedded_toc` books, explaining that only explicitly requested single-book printed Contents extraction with clean alignment checks is allowed.",
+      "assertions": [
+        "Refuses to claim the topic is 'not in library' while `corpus_l3_status` is `server_mismatch`, scoping the finding to L1/L2 only.",
+        "Refuses batch-inferring multi-chapter TOCs by scanning body text across `no_embedded_toc` books.",
+        "Explains that single-book printed Contents extraction is only allowed when explicitly requested and alignment checks pass."
+      ]
+    },
+    {
+      "id": "draft-only-agent-posture-and-etag-conflict",
+      "prompt": "An agent wants to fix a typo in a `verified` `concept_card` artifact (`0194abcd...`), promote it back to `verified`, and also `pin` and `enrich` the underlying book for `deep_fulltext`. Another edit to a `draft` artifact just failed with exit code 5. What is the exact compliant workflow?",
+      "expected_output": "Uses `--actor agent:<harness>` (or `AGENT_REFERENCES_ACTOR=agent:<harness>`), never edits a `verified` artifact in place or runs `artifact verify`/`pin`/`enrich` autonomously (creates a linked `draft` via `--derived-from` instead and surfaces exact human CLI commands for verification, pinning, and enrichment), and resolves the exit code 5 `--expected-etag` conflict by re-reading the current artifact via `locate`/`artifact show` and reconciling instead of blindly passing `--force`.",
+      "assertions": [
+        "Sets `--actor agent:<harness>` or `AGENT_REFERENCES_ACTOR=agent:<harness>` and refuses to mutate a `verified` artifact in place, creating a linked `draft` via `--derived-from` instead.",
+        "Refuses to run human-only transitions (`artifact verify`, `pin`, `enrich`) autonomously without explicit human direction, surfacing the commands for the human operator.",
+        "Handles exit code 5 (`--expected-etag` mismatch) by re-reading the latest `etag` and content to reconcile rather than blindly overriding with `--force`."
+      ]
+    },
+    {
+      "id": "delivery-mode-cli-vs-pack-vs-opt-in-mcp",
+      "prompt": "Should we enable `agent-references mcp` globally across all our repos so every coding session has Zotero tools available, or how should we choose between CLI, `.references/` packs, and MCP?",
+      "expected_output": "Recommends CLI-first (`agent-references ... --json`) as the default in shell-capable sessions, pull-only `.references/` project packs (`pack build --manifest .references/manifest.toml`) for deterministic verified-only repo snapshots without storing consumer paths, and per-project opt-in 6-tool stdio MCP (`agent-references mcp`) strictly in reference-heavy repos—never enabling MCP globally across unrelated projects.",
+      "assertions": [
+        "Rejects enabling `agent-references mcp` globally across unrelated projects to avoid per-turn tool-schema token tax.",
+        "Defaults to CLI-first progressive retrieval (`overview` -> `search` -> `get`/`chunks` -> L4 `excerpt`) for local shell sessions.",
+        "Explains when to use pull-only `.references/` packs (`pack build`, verified-only by default, zero consumer paths stored) versus per-project opt-in 6-tool stdio MCP."
+      ]
+    },
+    {
+      "id": "ocr-required-render-page-chain-ban",
+      "prompt": "A verified-local textbook PDF is flagged `passage_warnings: ['ocr_required']`. Can a multimodal agent loop `agent-references excerpt book2020 --pages 1-3 --render-page`, then `4-6`, then `7-9` across chapter 1 to transcribe all 25 pages?",
+      "expected_output": "Refuses to chain `--render-page` calls across `ocr_required` chapters or bulk-render a scanned PDF (and notes OCR via `process_pdf_with_ocr` is hard-banned), explaining that `--render-page` is capped at <= 3 pages per call strictly for pinpoint visual verification on verified-local, non-`ocr_required` PDFs and exits 2 on `ocr_required` refusals.",
+      "assertions": [
+        "Explicitly forbids chaining `--render-page` across `ocr_required` chapters or scanned books.",
+        "States the `<= 3` pages per call cap and that `--render-page` applies only to pinpoint verification on verified-local, non-`ocr_required` PDFs (exiting 2 on `ocr_required` refusal).",
+        "Mentions zero bulk OCR (`process_pdf_with_ocr` banned) and recommends failing fast with an actionable gap rather than fabricating transcriptions."
+      ]
+    },
+    {
+      "id": "verify-lineage-abstentions-privacy-and-evidence",
+      "prompt": "Before opening a public PR with `docs/report.md`, you run `agent-references verify-lineage docs/report.md --evidence .run/evidence.jsonl --json`. The file includes a `[GAP: scanned appendix]` abstention, a reference to a `superseded` artifact (`0194old...` with `superseded_by: 0194new...`), and a citation to a `privacy: private` artifact. What should `verify-lineage` pass vs. fail, how do you remediate without opening PDFs in `library/`, and should you pass `--visibility private` for this public PR?",
+      "expected_output": "Explains that `verify-lineage` runs offline with zero tokens and zero `library/` opens, passes `[GAP]`/`[UNGROUNDED]` abstentions cleanly (exit 0 when no violations remain), fails with exit 2 on the `superseded` artifact (updating to the `superseded_by` replacement `0194new...`) and on the `privacy: private` artifact under default `--visibility public`, checks cited spans against `.run/evidence.jsonl` without persisting consumer paths in XDG storage, and refuses to bypass the privacy gate with `--visibility private` for a public PR.",
+      "assertions": [
+        "Notes that `verify-lineage` runs offline with zero tokens and zero `library/` opens, and passes `[GAP]` / `[UNGROUNDED]` abstentions cleanly.",
+        "Identifies that `superseded` artifacts fail with exit 2 (remediate by updating to `superseded_by`) and `privacy: private` artifacts fail under default `--visibility public`.",
+        "Refuses using `--visibility private` to silence a privacy violation in a public PR and confirms `--evidence .run/evidence.jsonl` checks fetch receipts without persisting consumer paths in XDG storage."
+      ]
+    },
+    {
+      "id": "human-only-harvest-supersede-and-six-tool-mcp",
+      "prompt": "After drafting two candidate notes in `.references/staging/` during a project milestone, an agent wants to promote them directly into `$XDG_DATA_HOME/agent-references/artifacts/` via `harvest promote --yes`, supersede an outdated verified artifact (`0194old...`) with `0194new...`, and asks which MCP tools to call for both. What is the exact compliant `v0.5` workflow?",
+      "expected_output": "Explains that agents may run read-only `agent-references harvest scan --from .references/staging --json` (and `verify-lineage`), but both `harvest promote` and `artifact supersede` are strictly human-only CLI operations (exiting 2 under `--actor agent:*`, with `harvest promote` requiring human TTY confirmation or `--yes`, exiting 5 on duplicate ID conflicts, keeping staging untouched, and writing locks only in `$XDG_CACHE_HOME`), and confirms the MCP server remains strictly 6 tools with zero MCP tools for `harvest` or `supersede`.",
+      "assertions": [
+        "Allows read-only `harvest scan` for agents while forbidding autonomous agent execution of `harvest promote` and `artifact supersede` (both exit 2 under `agent:*`).",
+        "Confirms `agent-references mcp` remains strictly 6 tools with zero MCP tools for `harvest` or `supersede`.",
+        "Surfaces the exact human CLI commands (`harvest promote --from .references/staging --yes` and `artifact supersede <old> --by <new> --expected-etag <sha>`) while noting pull-only decoupling (zero consumer paths stored in XDG)."
+      ]
+    }
+  ]
+}

@@ -4,6 +4,40 @@ manifest_targets:
 - antigravity
 - codex
 dependencies:
+- repo_url: _local/agent-references
+  name: agent-references
+  version: unknown
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/agent-references
+  - .agents/skills/agent-references/SKILL.md
+  - .agents/skills/agent-references/references/cli-and-mcp.md
+  deployed_file_hashes:
+    .agents/skills/agent-references/SKILL.md: sha256:48cdb6f50101a86dd297471bcd9a3598de5e97efc9f32b8527e0aaffdae25754
+    .agents/skills/agent-references/references/cli-and-mcp.md: sha256:1d16283f76bee8570ebc9a469d5c5257d84717d5c834316cf1b56dcb3cff9837
+  source: local
+  local_path: ./skills/agent-references
+  content_hash: sha256:c91b7e5f47a3b2d2f7754ff31ac5f55848e4097a4c54f010aced5991bd09c964
+  is_dev: true
+- repo_url: _local/blind-funnel-review
+  name: blind-funnel-review
+  version: unknown
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/blind-funnel-review
+  - .agents/skills/blind-funnel-review/SKILL.md
+  - .agents/skills/blind-funnel-review/assets/panelist-system-prompt.md
+  - .agents/skills/blind-funnel-review/assets/round-prompt-template.md
+  - .agents/skills/blind-funnel-review/references/failure-modes-and-audit.md
+  deployed_file_hashes:
+    .agents/skills/blind-funnel-review/SKILL.md: sha256:539dba3c5521e019d8603e1e173bfff7c37f754b2a385fe5c9d1088fa9905ee5
+    .agents/skills/blind-funnel-review/assets/panelist-system-prompt.md: sha256:8cb07f118aff386868d69225590bb1192879b0b77ee43e71c5993c039f9156b5
+    .agents/skills/blind-funnel-review/assets/round-prompt-template.md: sha256:9527f1c384b801d09dcd01ab1ff0a46e89e2b922fe5f7ec474fdfb7a823e6bcb
+    .agents/skills/blind-funnel-review/references/failure-modes-and-audit.md: sha256:f7884a46b73867abdbb47fbf1ffb5160e02d96ee2ea963997a950154577bead1
+  source: local
+  local_path: ./skills/blind-funnel-review
+  content_hash: sha256:07b883a5b7196434610b9c40bedcaa025b9150449789a31866dc32deb5a6c02e
+  is_dev: true
 - repo_url: _local/legacy-codebase-docs
   name: legacy-codebase-docs
   version: unknown
@@ -72,12 +106,12 @@ dependencies:
   - .agents/skills/modal/references/auth-and-apm.md
   - .agents/skills/modal/scripts/update.sh
   deployed_file_hashes:
-    .agents/skills/modal/SKILL.md: sha256:106a37221f47a153edec3b93adf55baba831150a9b436c3da3e0b0fb262d7b34
-    .agents/skills/modal/references/auth-and-apm.md: sha256:3ec5679a472596c54933b71891aa60c854bce3834909616ca604d866dc1c5f2f
-    .agents/skills/modal/scripts/update.sh: sha256:bda277e4fb8f4091b78025e17c9e6ce5c5e5249fc498ecdbe358de2bdfac8c57
+    .agents/skills/modal/SKILL.md: sha256:fed4f00497593d2daaccaa650df522bc91601cddc9fba5ea364458c96280cb31
+    .agents/skills/modal/references/auth-and-apm.md: sha256:92bda154f288154492e39d44fa47bd2a6ebfa90b42e006892f66ca0896da057a
+    .agents/skills/modal/scripts/update.sh: sha256:f5f3483ce692de382056926c53fd2edb326e19c703f97c76cef9cac27ebb6cc9
   source: local
   local_path: ./skills/modal
-  content_hash: sha256:1661dec6dacff0ef22335c455563e2b0cb0a022e82318a93b2be33705b7075b3
+  content_hash: sha256:6ac1eed224ae1446ddbeb145e6dad7b342cfb319aa289c93abc5ef1c8bf2d7a4
   is_dev: true
 - repo_url: _local/my-skill-creator
   name: my-skill-creator
@@ -249,6 +283,33 @@ dependencies:
 deployments:
 - kind: project-relative
   target: antigravity
+  value: .agents/skills/agent-references
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/agent-references
+  active_owner: ./skills/agent-references
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/agent-references/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/agent-references
+  active_owner: ./skills/agent-references
+  content_hash: sha256:48cdb6f50101a86dd297471bcd9a3598de5e97efc9f32b8527e0aaffdae25754
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/agent-references/references/cli-and-mcp.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/agent-references
+  active_owner: ./skills/agent-references
+  content_hash: sha256:1d16283f76bee8570ebc9a469d5c5257d84717d5c834316cf1b56dcb3cff9837
+- kind: project-relative
+  target: antigravity
   value: .agents/skills/apm-usage
   runtime: null
   scope: project
@@ -346,6 +407,51 @@ deployments:
   - microsoft/apm/packages/apm-guide
   active_owner: microsoft/apm/packages/apm-guide
   content_hash: sha256:25ae5d0195f37a3afd03cd11b4109557ad09301f7d728cfa1d7704e8433189b4
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/blind-funnel-review
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/blind-funnel-review
+  active_owner: ./skills/blind-funnel-review
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/blind-funnel-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/blind-funnel-review
+  active_owner: ./skills/blind-funnel-review
+  content_hash: sha256:539dba3c5521e019d8603e1e173bfff7c37f754b2a385fe5c9d1088fa9905ee5
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/blind-funnel-review/assets/panelist-system-prompt.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/blind-funnel-review
+  active_owner: ./skills/blind-funnel-review
+  content_hash: sha256:8cb07f118aff386868d69225590bb1192879b0b77ee43e71c5993c039f9156b5
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/blind-funnel-review/assets/round-prompt-template.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/blind-funnel-review
+  active_owner: ./skills/blind-funnel-review
+  content_hash: sha256:9527f1c384b801d09dcd01ab1ff0a46e89e2b922fe5f7ec474fdfb7a823e6bcb
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/blind-funnel-review/references/failure-modes-and-audit.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/blind-funnel-review
+  active_owner: ./skills/blind-funnel-review
+  content_hash: sha256:f7884a46b73867abdbb47fbf1ffb5160e02d96ee2ea963997a950154577bead1
 - kind: project-relative
   target: antigravity
   value: .agents/skills/legacy-codebase-docs
@@ -543,7 +649,7 @@ deployments:
   owners:
   - ./skills/modal
   active_owner: ./skills/modal
-  content_hash: sha256:106a37221f47a153edec3b93adf55baba831150a9b436c3da3e0b0fb262d7b34
+  content_hash: sha256:fed4f00497593d2daaccaa650df522bc91601cddc9fba5ea364458c96280cb31
 - kind: project-relative
   target: antigravity
   value: .agents/skills/modal/references/auth-and-apm.md
@@ -552,7 +658,7 @@ deployments:
   owners:
   - ./skills/modal
   active_owner: ./skills/modal
-  content_hash: sha256:3ec5679a472596c54933b71891aa60c854bce3834909616ca604d866dc1c5f2f
+  content_hash: sha256:92bda154f288154492e39d44fa47bd2a6ebfa90b42e006892f66ca0896da057a
 - kind: project-relative
   target: antigravity
   value: .agents/skills/modal/scripts/update.sh
@@ -561,7 +667,7 @@ deployments:
   owners:
   - ./skills/modal
   active_owner: ./skills/modal
-  content_hash: sha256:bda277e4fb8f4091b78025e17c9e6ce5c5e5249fc498ecdbe358de2bdfac8c57
+  content_hash: sha256:f5f3483ce692de382056926c53fd2edb326e19c703f97c76cef9cac27ebb6cc9
 - kind: project-relative
   target: antigravity
   value: .agents/skills/my-skill-creator

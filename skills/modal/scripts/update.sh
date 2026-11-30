@@ -11,7 +11,15 @@ trap 'rm -rf -- "$tmpdir"' EXIT
 staged="$tmpdir/.agents/skills/modal/SKILL.md"
 test -s "$staged"
 
-sed 's|](/|](https://modal.com/|g' "$staged" > "$tmpdir/SKILL.md"
+sed \
+  -e 's|](/|](https://modal.com/|g' \
+  -e 's|^Before using this skill, check that its version in the metadata is identical to `modal --version`\..*$|Before using this skill, compare its metadata version with `modal --version`. If they differ, do not mutate this file in place in an APM-managed repository; refresh the bundled snapshot via `task update` in `agent-skills` and update via APM (see [references/auth-and-apm.md](references/auth-and-apm.md)).|' \
+  "$staged" > "$tmpdir/SKILL.md"
+
+if grep -Eq 'run `modal skills (update|install)`' "$tmpdir/SKILL.md"; then
+  echo "update.sh: upstream Modal SKILL.md still instructs running modal skills update/install; update the sed rewrite." >&2
+  exit 1
+fi
 cat <<'EOF' >> "$tmpdir/SKILL.md"
 
 # Catalog Addendum (Auth & APM)

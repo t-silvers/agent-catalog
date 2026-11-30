@@ -6,6 +6,16 @@
   },
   "plugins": [
     {
+      "name": "agent-references",
+      "description": "Query local Zotero offline via agent-references CLI/MCP, packs, fail-fast fidelity, verify-lineage, drafts, and milestone harvest.",
+      "source": "./skills/agent-references"
+    },
+    {
+      "name": "blind-funnel-review",
+      "description": "Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.",
+      "source": "./skills/blind-funnel-review"
+    },
+    {
       "name": "legacy-codebase-docs",
       "description": "Survey and reconstruct missing or stale codebase docs using code-first evidence and a coverage ledger.",
       "source": "./skills/legacy-codebase-docs"
@@ -47,8 +57,8 @@
     },
     {
       "name": "docs",
-      "description": "Curated documentation skills for personal and internal repositories (technical docs, legacy docs, ADRs, AGENTS.md).",
-      "version": "0.1.0",
+      "description": "Curated documentation skills for personal and internal repositories (technical docs, legacy docs, AGENTS.md).",
+      "version": "0.2.0",
       "source": "./plugins/docs"
     },
     {
@@ -60,13 +70,13 @@
     {
       "name": "oss-docs",
       "description": "Curated documentation and OSS community-health skills for public open-source repositories.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "./plugins/oss-docs"
     },
     {
       "name": "scientific-literature",
-      "description": "Curated scientific literature, clinical trials, FDA, and epigraphy skills from google-deepmind/science-skills.",
-      "version": "0.1.0",
+      "description": "Curated scientific literature, clinical trials, and FDA skills from google-deepmind/science-skills.",
+      "version": "0.2.0",
       "source": "./plugins/scientific-literature"
     },
     {
@@ -322,114 +332,6 @@
       }
     },
     {
-      "name": "duckdb-attach-db",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/duckdb/duckdb-skills",
-        "path": "skills/attach-db",
-        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "duckdb-convert-file",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/duckdb/duckdb-skills",
-        "path": "skills/convert-file",
-        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "duckdb-docs",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/duckdb/duckdb-skills",
-        "path": "skills/duckdb-docs",
-        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "duckdb-install",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/duckdb/duckdb-skills",
-        "path": "skills/install-duckdb",
-        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "duckdb-query",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/duckdb/duckdb-skills",
-        "path": "skills/query",
-        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "duckdb-read-file",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/duckdb/duckdb-skills",
-        "path": "skills/read-file",
-        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "duckdb-read-memories",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/duckdb/duckdb-skills",
-        "path": "skills/read-memories",
-        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "duckdb-s3-explore",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/duckdb/duckdb-skills",
-        "path": "skills/s3-explore",
-        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "duckdb-spatial",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/duckdb/duckdb-skills",
-        "path": "skills/spatial",
-        "ref": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "sha": "44dfbbb414e54187964a2212eae28495f6ae21d9",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
       "name": "fetching-dbt-docs",
       "license": "Apache-2.0",
       "source": {
@@ -526,66 +428,6 @@
       }
     },
     {
-      "name": "ludo-python-coding-standards",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/ludo-technologies/python-best-practices",
-        "path": "skills/coding-standards",
-        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "ludo-python-data-science",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/ludo-technologies/python-best-practices",
-        "path": "skills/data-science",
-        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "ludo-python-testing",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/ludo-technologies/python-best-practices",
-        "path": "skills/testing",
-        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "ludo-python-tooling",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/ludo-technologies/python-best-practices",
-        "path": "skills/tooling",
-        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "ludo-python-web-application",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/ludo-technologies/python-best-practices",
-        "path": "skills/web-application",
-        "ref": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "sha": "fa0d3f58afb8bf56c028bb559e0e7bc1538e079a",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
       "name": "maintaining-dbt-documentation",
       "license": "Apache-2.0",
       "source": {
@@ -630,18 +472,6 @@
         "path": "skills/mathlib-review",
         "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
         "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "openai-skill-creator",
-      "license": "Apache-2.0",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/openai/skills",
-        "path": "skills/.system/skill-creator",
-        "ref": "49f948faa9258a0c61caceaf225e179651397431",
-        "sha": "49f948faa9258a0c61caceaf225e179651397431",
         "tag_pattern": "v{version}"
       }
     },
@@ -886,18 +716,6 @@
       }
     },
     {
-      "name": "science-predictingthepast",
-      "license": "Apache-2.0",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/google-deepmind/science-skills",
-        "path": "skills/predictingthepast",
-        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
-        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
       "name": "science-pubmed-database",
       "license": "Apache-2.0",
       "source": {
@@ -1014,18 +832,6 @@
         "path": "skills/dbt/skills/working-with-dbt-mesh",
         "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
         "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
-      "name": "wshobson-adr",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/wshobson/agents",
-        "path": "plugins/documentation-generation/skills/architecture-decision-records",
-        "ref": "c96b5f6552dba32e4492307493ee613581430715",
-        "sha": "c96b5f6552dba32e4492307493ee613581430715",
         "tag_pattern": "v{version}"
       }
     }

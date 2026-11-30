@@ -14,7 +14,7 @@ Modal reads `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` directly from the process 
 
 This skill is packaged and pinned through the `agent-skills` APM marketplace (`{ name: modal, marketplace: agent-skills }`).
 
-- **Override upstream `modal skills update`:** Upstream `SKILL.md` advises running `modal skills update` when `metadata.version` differs from `modal --version`. Do **not** run `modal skills update` or `modal skills install` inside an APM-managed consumer repository—mutating `.agents/skills/modal/` directly creates lockfile drift and breaks `apm audit --ci`.
+- **Override upstream `modal skills update`:** Upstream Modal's raw `SKILL.md` advises running `modal skills update` when `metadata.version` differs from `modal --version`; `skills/modal/scripts/update.sh` rewrites that line for APM repositories. Do **not** run `modal skills update` or `modal skills install` inside an APM-managed consumer repository—mutating `.agents/skills/modal/` directly creates lockfile drift and breaks `apm audit --ci`.
 - **How to refresh or edit this skill:** Perform updates only in the `agent-skills` repository:
   1. Run `task update` (executes `skills/modal/scripts/update.sh`, staging `uvx --from modal modal skills install --yes --no-docs` in a temporary directory and re-attaching the addendum pointer without touching this file).
   2. Keep any local policy edits in this file (`references/auth-and-apm.md`) rather than hand-editing upstream sections of `SKILL.md` that `task update` overwrites.

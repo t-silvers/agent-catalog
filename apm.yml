@@ -10,6 +10,8 @@ includes: auto
 devDependencies:
   apm:
     - microsoft/apm/packages/apm-guide#v0.37.0
+    - ./skills/agent-references
+    - ./skills/blind-funnel-review
     - ./skills/legacy-codebase-docs
     - ./skills/mise-usage
     - ./skills/modal
@@ -26,6 +28,12 @@ marketplace:
     claude:
       path: marketplace.json
   packages:
+    - name: agent-references
+      description: Query local Zotero offline via agent-references CLI/MCP, packs, fail-fast fidelity, verify-lineage, drafts, and milestone harvest.
+      source: ./skills/agent-references
+    - name: blind-funnel-review
+      description: Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.
+      source: ./skills/blind-funnel-review
     - name: legacy-codebase-docs
       description: Survey and reconstruct missing or stale codebase docs using code-first evidence and a coverage ledger.
       source: ./skills/legacy-codebase-docs
@@ -51,7 +59,7 @@ marketplace:
       description: Audit and harden test suites, check tiers, and CI gates for multi-agent workflows.
       source: ./skills/test-and-ci-scoping
     - name: docs
-      description: Curated documentation skills for personal and internal repositories (technical docs, legacy docs, ADRs, AGENTS.md).
+      description: Curated documentation skills for personal and internal repositories (technical docs, legacy docs, AGENTS.md).
       source: ./plugins/docs
     - name: genomics
       description: Curated AlphaGenome and human genetics database skills from google-deepmind/science-skills.
@@ -60,7 +68,7 @@ marketplace:
       description: Curated documentation and OSS community-health skills for public open-source repositories.
       source: ./plugins/oss-docs
     - name: scientific-literature
-      description: Curated scientific literature, clinical trials, FDA, and epigraphy skills from google-deepmind/science-skills.
+      description: Curated scientific literature, clinical trials, and FDA skills from google-deepmind/science-skills.
       source: ./plugins/scientific-literature
     - name: adding-dbt-unit-test
       source: https://github.com/dbt-labs/dbt-agent-skills
@@ -167,51 +175,6 @@ marketplace:
       subdir: skills/docker-sandboxes-network-credentials
       ref: caeee2024f7527d890a29dd1732b62a112f56d0e
       license: Apache-2.0
-    - name: duckdb-attach-db
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/attach-db
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
-    - name: duckdb-convert-file
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/convert-file
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
-    - name: duckdb-docs
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/duckdb-docs
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
-    - name: duckdb-install
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/install-duckdb
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
-    - name: duckdb-query
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/query
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
-    - name: duckdb-read-file
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/read-file
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
-    - name: duckdb-read-memories
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/read-memories
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
-    - name: duckdb-s3-explore
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/s3-explore
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
-    - name: duckdb-spatial
-      source: https://github.com/duckdb/duckdb-skills
-      subdir: skills/spatial
-      ref: 44dfbbb414e54187964a2212eae28495f6ae21d9
-      license: MIT
     - name: fetching-dbt-docs
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/fetching-dbt-docs
@@ -252,31 +215,6 @@ marketplace:
       subdir: skills/lean-setup
       ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
       license: Apache-2.0
-    - name: ludo-python-coding-standards
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/coding-standards
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
-    - name: ludo-python-data-science
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/data-science
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
-    - name: ludo-python-testing
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/testing
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
-    - name: ludo-python-tooling
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/tooling
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
-    - name: ludo-python-web-application
-      source: https://github.com/ludo-technologies/python-best-practices
-      subdir: skills/web-application
-      ref: fa0d3f58afb8bf56c028bb559e0e7bc1538e079a
-      license: MIT
     - name: maintaining-dbt-documentation
       source: https://github.com/dbt-labs/dbt-agent-skills
       subdir: skills/dbt/skills/maintaining-dbt-documentation
@@ -296,11 +234,6 @@ marketplace:
       source: https://github.com/leanprover/skills
       subdir: skills/mathlib-review
       ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
-      license: Apache-2.0
-    - name: openai-skill-creator
-      source: https://github.com/openai/skills
-      subdir: skills/.system/skill-creator
-      ref: 49f948faa9258a0c61caceaf225e179651397431
       license: Apache-2.0
     - name: querying-the-dbt-information-schema
       source: https://github.com/dbt-labs/dbt-agent-skills
@@ -402,11 +335,6 @@ marketplace:
       subdir: skills/opentargets_database
       ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
       license: Apache-2.0
-    - name: science-predictingthepast
-      source: https://github.com/google-deepmind/science-skills
-      subdir: skills/predictingthepast
-      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
-      license: Apache-2.0
     - name: science-pubmed-database
       source: https://github.com/google-deepmind/science-skills
       subdir: skills/pubmed_database
@@ -457,8 +385,3 @@ marketplace:
       subdir: skills/dbt/skills/working-with-dbt-mesh
       ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
       license: Apache-2.0
-    - name: wshobson-adr
-      source: https://github.com/wshobson/agents
-      subdir: plugins/documentation-generation/skills/architecture-decision-records
-      ref: c96b5f6552dba32e4492307493ee613581430715
-      license: MIT

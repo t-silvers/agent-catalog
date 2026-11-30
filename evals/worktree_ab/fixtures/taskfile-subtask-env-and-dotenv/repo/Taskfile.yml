@@ -1,0 +1,28 @@
+version: '3'
+
+includes:
+  db:
+    taskfile: ./taskfiles/db.yml
+    dir: ./db
+
+tasks:
+  release:staging:
+    desc: Deploy worker to staging
+    env:
+      DEPLOY_ENV: staging
+    cmds:
+      - task: deploy-worker
+
+  deploy-worker:
+    desc: Print effective deployment environment
+    internal: true
+    cmds:
+      - echo "DEPLOY_ENV=${DEPLOY_ENV:-unset}"
+
+  verify:
+    desc: Run lint without NODE_ENV and test with NODE_ENV=test
+    cmds:
+      - echo "LINT_NODE_ENV=${NODE_ENV:-unset}"
+      - cmd: echo "TEST_NODE_ENV=${NODE_ENV:-unset}"
+        env:
+          NODE_ENV: test

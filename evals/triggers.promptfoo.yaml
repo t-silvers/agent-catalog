@@ -12,6 +12,8 @@ prompts:
       `none` if no skill applies. Do not add punctuation or explanation.
 
       Available skills:
+      - agent-references: Use when querying the local Zotero library via agent-references CLI or 6-tool stdio MCP, inspecting cached full-text chunks or L4 PDF excerpts, verifying inline citation/artifact lineage (verify-lineage), drafting durable knowledge artifacts or intake proposals, building pull-only .references/ project packs, or harvesting staged milestone notes. Do not use for general web search or repository source-code search.
+      - blind-funnel-review: Use when running multi-round, workspace-blind panel reviews to challenge an existing architecture, workflow, tooling stack, or design against first-principles alternatives through progressive constraint layering, contamination audits, and two-track synthesis. Do not use for routine single-file code reviews, legacy codebase doc reconstruction, technical doc editing, or authoring catalog skills.
       - legacy-codebase-docs: Use when surveying and reconstructing missing, stale, or untrusted documentation across an existing or inherited codebase using code-first evidence, dead-vs-live checks, and a coverage ledger. Do not use for writing or editing a single doc page, OSS community/governance files, ADRs, AGENTS.md, or OpenSpec changes.
       - mise-usage: Use when configuring, installing, pinning, updating, or debugging tools and environment variables with mise-en-place (mise). Do not use for unrelated package managers or language-specific lockfiles outside mise.
       - modal: This skill provides guidance for working with the Modal cloud platform. Read this skill before answering any questions about Modal, reading any Modal docs, inspecting the `modal` SDK, or interacting with any code that imports the `modal` SDK in Python, Go, or JavaScript, even for simple tasks you already know how to do. This skill should also trigger when the user needs to run Python code with vertical or horizontal scalability (e.g. batch jobs), needs access to GPUs (e.g. AI workloads including training and inference) or needs to run untrusted processes in a sandbox, since Modal serves these use cases well.
@@ -189,9 +191,72 @@ tests:
       - type: equals
         value: none
 
+  - description: routes local Zotero library chunk retrieval and fail-fast excerpt check to agent-references
+    vars:
+      request: Search our local Zotero library with agent-references for Polya urn theorems, inspect pages 32-34 chunks, and draft a concept_card artifact without violating passage_warnings.
+    assert:
+      - type: equals
+        value: agent-references
+
+  - description: routes pull-only .references pack build and per-project MCP choice to agent-references
+    vars:
+      request: Build a pull-only .references/ pack from .references/manifest.toml with agent-references and decide whether to enable the 6-tool stdio MCP server for this research repo.
+    assert:
+      - type: equals
+        value: agent-references
+
+  - description: routes verify-lineage and milestone harvest workflow to agent-references
+    vars:
+      request: Run agent-references verify-lineage on docs/analysis.md with .run/evidence.jsonl fetch receipts and scan .references/staging/ candidates before asking a human to run harvest promote.
+    assert:
+      - type: equals
+        value: agent-references
+
+  - description: does not trigger on general web search query
+    vars:
+      request: Search the public web for the latest Rust 1.88 release blog post and summarize the new Cargo features.
+    assert:
+      - type: equals
+        value: none
+
+  - description: does not trigger on repository source-code search
+    vars:
+      request: Grep across src/ in this repository to find every caller of parse_config and list the line numbers.
+    assert:
+      - type: equals
+        value: none
+
   - description: does not trigger on local Colima and Docker workflow
     vars:
       request: Start a local Colima Docker runtime and run a multi-service docker compose stack on localhost.
     assert:
       - type: equals
         value: none
+
+  - description: routes workspace-blind multi-round architecture review to blind-funnel-review
+    vars:
+      request: Run a multi-round, workspace-blind panel review with an Unscoped Generalist and progressive constraint layering to challenge our repo automation stack from first principles and produce a two-track synthesis with a Formal Decision Register.
+    assert:
+      - type: equals
+        value: blind-funnel-review
+
+  - description: routes unanchored blind panel stress-test and contamination audit to blind-funnel-review
+    vars:
+      request: Stress-test our existing deployment workflow with isolated blind panelists who cannot read local files, layering hard facts before motivating problems and auditing transcripts for contamination before comparing against our repo.
+    assert:
+      - type: equals
+        value: blind-funnel-review
+
+  - description: does not trigger blind-funnel-review on routine pull request code review
+    vars:
+      request: Review this pull request diff in `src/billing/retry.py` for off-by-one bugs, race conditions, and missing error handling.
+    assert:
+      - type: equals
+        value: none
+
+  - description: routes reviewing an authored catalog skill to my-skill-creator rather than blind-funnel-review
+    vars:
+      request: Review our `taskfile-authoring` skill inside the `agent-skills` catalog for trigger overlap, relative link hygiene, and Promptfoo A/B trap coverage.
+    assert:
+      - type: equals
+        value: my-skill-creator

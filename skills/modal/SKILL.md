@@ -65,7 +65,7 @@ Run `modal --version` to see the SDK version that is in use.
 
 If your code exercises deprecated APIs, Modal will issue warnings. Use the warning message and related documentation to migrate your code to stable API.
 
-Before using this skill, check that its version in the metadata is identical to `modal --version`. If not, run `modal skills update` to update it, passing `--claude` if this skill lives under a `.claude/` directory and `--global` if it lives under the home directory rather than the project.
+Before using this skill, compare its metadata version with `modal --version`. If they differ, do not mutate this file in place in an APM-managed repository; refresh the bundled snapshot via `task update` in `agent-skills` and update via APM (see [references/auth-and-apm.md](references/auth-and-apm.md)).
 
 # Async Python
 

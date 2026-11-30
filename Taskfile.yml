@@ -21,6 +21,7 @@ tasks:
     cmds:
       - biome --version
       - check-jsonschema --version
+      - nono --version
       - skills-ref --version
       - skill-scanner --version
       - openspec --version
@@ -39,7 +40,7 @@ tasks:
       - skill-scanner scan-all skills --check-overlap --use-behavioral --use-trigger --fail-on-severity high
 
   check:
-    desc: Run formatting, Taskfile schema, catalog, skill, security, eval-resolver, OpenSpec, and APM checks
+    desc: Run formatting, Taskfile schema, catalog, skill, worktree A/B self-test, security, eval-resolver, OpenSpec, and APM checks
     method: none
     sources: [skills/*/SKILL.md]
     cmds:
@@ -51,6 +52,7 @@ tasks:
         vars:
           NAME: '{{base (dir .ITEM)}}'
       - python3 -m unittest discover -s evals -p 'test_*.py'
+      - task: eval:worktree:check
       - python3 -m unittest discover -s scripts -p 'test_*.py'
       - task: scan
       - openspec validate --all --strict
@@ -65,6 +67,17 @@ tasks:
       - task: eval:check
         vars:
           NAME: '{{.NAME}}'
+
+  skill:lint:
+    desc: Lint deployed .agents/skills/ semantically against target repo manifests (PROJECT=., MAX_SKILLS=5)
+    vars:
+      PROJECT: '{{.PROJECT | default "."}}'
+      MAX_SKILLS: '{{.MAX_SKILLS | default "5"}}'
+    cmds:
+      - >-
+        python3 scripts/skill_lint.py
+        --project {{.PROJECT | shellQuote}}
+        --max-skills {{.MAX_SKILLS | shellQuote}}{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}
 
   eval:
     desc: Run cross-skill trigger routing and all skill Promptfoo A/B suites (optional PROFILE, PROVIDER, GRADER, MODELS_CONFIG)
@@ -141,6 +154,35 @@ tasks:
     interactive: true
     cmds:
       - promptfoo view {{.CLI_ARGS}}
+
+  eval:worktree:list:
+    desc: List nono-sandboxed worktree A/B skill eval fixtures (optional SKILL)
+    vars:
+      SKILL: '{{.SKILL | default ""}}'
+    cmds:
+      - python3 evals/worktree_ab/runner.py list{{if .SKILL}} --skill {{.SKILL | shellQuote}}{{end}}{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}
+
+  eval:worktree:check:
+    desc: Run 100% offline nono worktree A/B fixture, sibling oracle, and profile self-test (optional SKILL, FIXTURE, SANDBOX)
+    vars:
+      SKILL: '{{.SKILL | default ""}}'
+      FIXTURE: '{{.FIXTURE | default ""}}'
+      SANDBOX: '{{.SANDBOX | default "nono"}}'
+    cmds:
+      - python3 evals/worktree_ab/runner.py check --sandbox {{.SANDBOX | shellQuote}}{{if .SKILL}} --skill {{.SKILL | shellQuote}}{{end}}{{if .FIXTURE}} --fixture {{.FIXTURE | shellQuote}}{{end}}{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}
+
+  eval:worktree:run:
+    desc: Run paired A/B worktree skill evaluations inside nono (RUNNER=fake|codex|agy, optional SKILL, FIXTURE, FAKE_MODE, DRY_RUN, OUTPUT, SANDBOX)
+    vars:
+      RUNNER: '{{.RUNNER | default "fake"}}'
+      SKILL: '{{.SKILL | default ""}}'
+      FIXTURE: '{{.FIXTURE | default ""}}'
+      FAKE_MODE: '{{.FAKE_MODE | default "skill-lift"}}'
+      DRY_RUN: '{{.DRY_RUN | default ""}}'
+      OUTPUT: '{{.OUTPUT | default ""}}'
+      SANDBOX: '{{.SANDBOX | default "nono"}}'
+    cmds:
+      - python3 evals/worktree_ab/runner.py run --runner {{.RUNNER | shellQuote}} --fake-mode {{.FAKE_MODE | shellQuote}} --sandbox {{.SANDBOX | shellQuote}}{{if .SKILL}} --skill {{.SKILL | shellQuote}}{{end}}{{if .FIXTURE}} --fixture {{.FIXTURE | shellQuote}}{{end}}{{if .DRY_RUN}} --dry-run{{end}}{{if .OUTPUT}} --output {{.OUTPUT | shellQuote}}{{end}}{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}
 
   catalog:build:
     desc: Regenerate marketplace.json from apm.yml

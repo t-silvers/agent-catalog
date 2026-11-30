@@ -10,8 +10,10 @@ Personal APM catalog for authored and reviewed Agent Skills.
 - `evals/triggers.promptfoo.yaml` — Cross-skill trigger-routing suite across authored skills.
 - `evals/check-skill.py` — Link and eval-dataset validator called by `task skill:check`.
 - `evals/resolve-models.py` & `evals/cli-provider.sh` — Zero-lock-in optional `agent-models/v1` Promptfoo resolver and hermetic CLI adapter (`<cli>[:<model>][@<effort>]`).
+- `evals/worktree_ab/` & `evals/test_worktree_ab.py` — `nono`-sandboxed (`v0.82.0`) tool-enabled worktree A/B skill evaluation harness, starter positive + negative-control fixtures, sibling `:ro` oracles, and offline unit tests.
 - `apm.yml` & `marketplace.json` — Catalog manifest (`apm.yml`) and generated marketplace index (`task catalog:build`).
 - `scripts/sync-consumers.py` & `scripts/test_sync_consumers.py` — Downstream consumer discovery and safe `apm outdated` / `apm update --yes` runner (plus offline unit tests).
+- `scripts/skill_lint.py` & `scripts/test_skill_lint.py` — Zero-model semantic linter for deployed `.agents/skills/` against target repo manifests (`task skill:lint`, plus offline unit tests).
 - `Taskfile.yml` & `mise.toml` — Workflow entrypoints and declared CLI toolchain.
 - `docs/workflow-reference.md` — Local registration, OpenSpec ownership, scopes, and release steps.
 - `docs/upstream-notes.md` — Exception-only notes on upstream exclusions, overlaps, MCP boundaries, and runtime caveats.
@@ -22,8 +24,11 @@ Personal APM catalog for authored and reviewed Agent Skills.
 Run through `mise exec --` if tools are not on `PATH`:
 
 - `task skill:check NAME=<name>` — Focused check for one skill (frontmatter, local links, `evals.json`).
+- `task skill:lint [PROJECT=.] [MAX_SKILLS=5]` — Deterministic semantic lint of deployed `.agents/skills/` against target repo manifests (`pyproject.toml`, `uv.lock`, `fnox.toml`, `mise.toml`, `apm.yml`, `.agents/skill-overrides.md`).
 - `task format` — Format tracked YAML, JSON, and Markdown files with Biome.
-- `task check` — Full model-free gate (Biome, catalog, all skills, `skill-scanner`, `openspec validate --all --strict`, `apm audit --ci`).
+- `task check` — Full model-free gate (Biome, catalog, all skills, unit tests, `eval:worktree:check`, `skill-scanner`, `openspec validate --all --strict`, `apm audit --ci`).
+- `task eval:worktree:check` / `task eval:worktree:list` — 100% offline verification of `nono` v0.82.0 profiles, sibling `:ro` oracle enforcement, unfixed-fails / reference-passes fixtures, and retirement-report logic.
+- `task eval:worktree:run [RUNNER=fake|codex[:model][@effort]|agy[:model][@effort]] [SKILL=<name>] [FIXTURE=<id>] [DRY_RUN=1]` — Paired A/B worktree runs (Condition A bare baseline vs. Condition B `.agents/skills/<name>`), scored by hidden sibling `:ro` oracles. **Retirement rule:** flag a skill as `RETIRE_CANDIDATE` (retire/demote or harden fixtures) whenever bare baseline already matches Condition B across all positive fixtures (0% lift), and fail on any positive or negative-control regression (`REGRESSING`).
 - `task catalog:build` — Regenerate `marketplace.json` from `apm.yml`.
 - `task dev:install NAME=<name>` — Enroll or refresh an authored skill in `.agents/skills/` and `apm.lock.yaml`.
 - `task project:check` / `task project:inventory` / `task project:outdated` / `task project:update` — Read-only `apm update --dry-run` checks, local/GitHub `apm.yml` inventory, outdated checks, or safe clean-repo refreshes (`PROJECT=<dir>`, `ROOTS=<dirs>`, `GITHUB_OWNER=<owner>`, `QUERY=<term>`, or `APM_CONSUMER_ROOTS` via gitignored `Taskfile.local.yml`).

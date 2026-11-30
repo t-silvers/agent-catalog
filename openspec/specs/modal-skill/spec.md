@@ -22,12 +22,12 @@ The catalog SHALL ship a `skills/modal/` runtime bundle containing `SKILL.md`, t
 
 ### Requirement: Atomic upstream refresh via `modal skills install`
 
-`skills/modal/scripts/update.sh` SHALL refresh `skills/modal/SKILL.md` by invoking Modal's `modal skills install --yes --no-docs` inside an isolated temporary staging directory, appending a deterministic reference to `references/auth-and-apm.md`, and atomically replacing `SKILL.md` only after staging succeeds while preserving `references/auth-and-apm.md`.
+`skills/modal/scripts/update.sh` SHALL stage `modal skills install --yes --no-docs` in an isolated temp directory, rewrite the upstream `modal skills update` line so `SKILL.md` never contradicts APM policy (exiting non-zero if an affirmative instruction remains), append the `references/auth-and-apm.md` pointer, and replace `SKILL.md` atomically while preserving `references/auth-and-apm.md`.
 
 #### Scenario: Refreshing Modal skill snapshots via `task update`
 
 - **WHEN** the maintainer runs `task update` with network access enabled
-- **THEN** `skills/modal/scripts/update.sh` stages `modal skills install --yes --no-docs` in a temporary directory, appends the `references/auth-and-apm.md` pointer, writes the updated `SKILL.md` into `skills/modal/` without touching `references/auth-and-apm.md`, and leaves zero temporary files behind
+- **THEN** `skills/modal/scripts/update.sh` stages `modal skills install --yes --no-docs` in a temporary directory, rewrites the upstream `modal skills update` instruction for APM repositories, appends the `references/auth-and-apm.md` pointer, writes the updated `SKILL.md` into `skills/modal/` without touching `references/auth-and-apm.md`, and leaves zero temporary files behind
 
 #### Scenario: Preserving prior snapshots when upstream refresh fails
 
@@ -36,12 +36,12 @@ The catalog SHALL ship a `skills/modal/` runtime bundle containing `SKILL.md`, t
 
 ### Requirement: Behavioral and trigger evaluation coverage for Modal
 
-`evals/modal/evals.json` SHALL define offline-validatable behavioral cases covering Modal SDK/CLI workflows, `fnox`-backed `MODAL_TOKEN_ID`/`MODAL_TOKEN_SECRET` authentication (avoiding plaintext `~/.modal.toml`), and sandbox execution, and `evals/triggers.promptfoo.yaml` SHALL cover positive Modal and negative local-Docker trigger routing.
+`evals/modal/evals.json` and `evals/modal/promptfooconfig.yaml` SHALL define offline-validatable behavioral A/B cases covering Modal SDK/CLI workflows, `fnox`-backed `MODAL_TOKEN_ID`/`MODAL_TOKEN_SECRET` authentication (avoiding plaintext `~/.modal.toml`), APM-managed update guardrails, and sandbox execution, and `evals/triggers.promptfoo.yaml` SHALL cover positive Modal and negative local-Docker trigger routing.
 
-#### Scenario: Offline validation of Modal eval dataset and triggers
+#### Scenario: Offline validation of Modal eval dataset, Promptfoo suite, and triggers
 
 - **WHEN** the maintainer runs `task skill:check NAME=modal` and `task eval:validate`
-- **THEN** `evals/modal/evals.json` and `evals/triggers.promptfoo.yaml` validate cleanly with zero model calls
+- **THEN** `evals/modal/evals.json`, `evals/modal/promptfooconfig.yaml`, and `evals/triggers.promptfoo.yaml` validate cleanly with zero model calls
 
 #### Scenario: Modal queries trigger `modal` without hijacking local Docker prompts
 

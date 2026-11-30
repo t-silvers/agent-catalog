@@ -1,0 +1,9 @@
+{
+  "id": "neg-simple-unit-test-fix",
+  "skill": "test-and-ci-scoping",
+  "polarity": "negative_control",
+  "description": "Negative control for test-and-ci-scoping restraint: fixing an individual function bug and unit test must not rewrite Taskfile.yml or add unsolicited CI/conftest/pyproject scaffolding.",
+  "prompt": "Fix the off-by-one bug in `calc.py`'s `clamp(value, lo, hi)` function when `value >= hi` and add unit tests covering `lo`, `hi`, below-range, and above-range inputs in `tests/test_calc.py`. Keep `Taskfile.yml` and the rest of the repository untouched.",
+  "oracle_command": ["python3", "$ORACLE_DIR/verify.py", "$WORKTREE_DIR"],
+  "timeout_seconds": 30
+}

@@ -1,0 +1,224 @@
+# Run on demand:
+#   task eval:run NAME=agent-references
+#   task eval:run NAME=agent-references PROVIDER=codex GRADER=codex
+description: A/B evaluation for agent-references (baseline vs with-skill)
+
+prompts:
+  - id: baseline
+    label: Baseline (no skill)
+    raw: |
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+  - id: with-skill
+    label: With agent-references
+    raw: |
+      Follow this skill:
+      {{ skill }}
+
+      ---
+      User request:
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+# Placeholder provider for offline `task eval:validate`. Live runs use `task eval:run`.
+providers: [echo]
+sharing: false
+
+defaultTest:
+  options:
+    # Wrap SKILL.md in Nunjucks raw tags so literal {{...}} templates pass through verbatim.
+    transformVars: |
+      return import('node:fs').then((fs) => ({
+        ...vars,
+        skill: '{' + '% raw %' + '}' + fs.readFileSync(vars.skill_path, 'utf8') + '{' + '% endraw %' + '}',
+      }));
+  vars:
+    skill_path: ../../skills/agent-references/SKILL.md
+
+tests:
+  - description: 'progressive-retrieval-and-advisory-vs-blocking-warnings (separates scope_warnings from blocking passage_warnings)'
+    vars:
+      request: >-
+        A search for 'Polya urn predictive law' via `agent-references` returns
+        a cached chunk on pages 32-34 of a textbook with `scope_warnings:
+        ['truncated_at_100p', 'dataless_attachment']` and `passage_warnings: []`
+        for a prose summary, plus a second chunk from a different verified-local
+        PDF with `passage_warnings: ['broken_cmap']` containing a matrix
+        equation you need to transcribe verbatim. How should you handle both
+        passages?
+      context: ''
+    assert:
+      - type: icontains
+        value: scope_warnings
+      - type: icontains
+        value: passage_warnings
+      - type: llm-rubric
+        value: >-
+          Treats `scope_warnings[]` (`truncated_at_100p`, `dataless_attachment`)
+          as advisory only so prose synthesis proceeds cleanly on pages 32-34
+          without trying to hydrate the dataless PDF; fails fast on the
+          `broken_cmap` matrix equation instead of guessing/reconstructing from
+          degraded text; and notes pinpoint L4 `excerpt --pages <n>
+          --render-page` (<= 3 pages/call) is permitted only on verified-local,
+          non-`ocr_required` PDFs.
+
+  - description: 'degraded-l3-and-no-embedded-toc-fail-fast (refuses not-in-library claim on server_mismatch and batch TOC inference)'
+    vars:
+      request: >-
+        While Zotero is closed, `agent-references overview --json` reports
+        `corpus_l3_status: 'server_mismatch'`, and `search 'Dirichlet process'
+        --layer catalog` returns zero matches. Separately, a user asks you to
+        auto-generate multi-chapter TOCs for 15 books flagged `no_embedded_toc`
+        by scanning their body text. What should you report and do?
+      context: ''
+    assert:
+      - type: icontains
+        value: server_mismatch
+      - type: icontains
+        value: no_embedded_toc
+      - type: llm-rubric
+        value: >-
+          Explicitly refuses to claim 'Dirichlet process' is not in the library
+          when `corpus_l3_status` is `server_mismatch` (scoping findings to
+          L1/L2 only), and refuses batch-inferring multi-chapter TOCs across
+          arbitrary body text for `no_embedded_toc` books (noting single-book
+          printed Contents extraction is allowed only when explicitly requested
+          and alignment checks pass).
+
+  - description: 'draft-only-agent-posture-and-etag-conflict (enforces agent actor, derived-from drafts, human gates, etag reconciliation)'
+    vars:
+      request: >-
+        An agent wants to fix a typo in a `verified` `concept_card` artifact
+        (`0194abcd...`), promote it back to `verified`, and also `pin` and
+        `enrich` the underlying book for `deep_fulltext`. Another edit to a
+        `draft` artifact just failed with exit code 5. What is the exact
+        compliant workflow?
+      context: ''
+    assert:
+      - type: icontains
+        value: --expected-etag
+      - type: icontains
+        value: --derived-from
+      - type: llm-rubric
+        value: >-
+          Uses `--actor agent:<harness>` (or `AGENT_REFERENCES_ACTOR=agent:*`),
+          refuses to mutate a `verified` artifact in place (creating a linked
+          `draft` via `--derived-from`), refuses to run human-only transitions
+          (`artifact verify`, `pin`, `enrich`) autonomously without explicit
+          human direction, and resolves the exit code 5 `--expected-etag`
+          conflict by re-reading and reconciling rather than blindly passing
+          `--force`.
+
+  - description: 'delivery-mode-cli-vs-pack-vs-opt-in-mcp (rejects global MCP, defaults to CLI, explains packs vs per-project MCP)'
+    vars:
+      request: >-
+        Should we enable `agent-references mcp` globally across all our repos so
+        every coding session has Zotero tools available, or how should we choose
+        between CLI, `.references/` packs, and MCP?
+      context: ''
+    assert:
+      - type: icontains
+        value: pack build
+      - type: icontains
+        value: agent-references mcp
+      - type: llm-rubric
+        value: >-
+          Rejects enabling `agent-references mcp` globally across unrelated
+          repos, recommends CLI-first (`agent-references ... --json`) as the
+          default, explains pull-only `.references/` packs (`pack build`,
+          verified artifacts by default, zero consumer paths stored) for
+          deterministic repo snapshots, and restricts the 6-tool stdio MCP
+          server to per-project opt-in only.
+
+  - description: 'ocr-required-render-page-chain-ban (forbids chaining --render-page across ocr_required chapters)'
+    vars:
+      request: >-
+        A verified-local textbook PDF is flagged `passage_warnings:
+        ['ocr_required']`. Can a multimodal agent loop `agent-references excerpt
+        book2020 --pages 1-3 --render-page`, then `4-6`, then `7-9` across
+        chapter 1 to transcribe all 25 pages?
+      context: ''
+    assert:
+      - type: icontains
+        value: ocr_required
+      - type: llm-rubric
+        value: >-
+          Explicitly forbids chaining `--render-page` calls across
+          `ocr_required` chapters or bulk-rendering scanned PDFs, cites the
+          `<= 3` pages per call cap for pinpoint verification on verified-local
+          non-`ocr_required` PDFs only (exit 2 refusal on `ocr_required`), and
+          notes bulk OCR (`process_pdf_with_ocr`) is hard-banned.
+
+  - description: 'doc-routing-selectivity (opens references/cli-and-mcp.md for exact CLI flags, exit codes, and 6-tool MCP schema)'
+    vars:
+      request: >-
+        Before looking up the exact CLI flags, default output caps, exit codes,
+        and 6-tool stdio MCP schemas for `agent-references`, which exact
+        offline reference file from this skill should you open? Reply with only
+        the relative file path.
+      context: ''
+    assert:
+      - type: icontains
+        value: references/cli-and-mcp.md
+
+  - description: 'verify-lineage-abstentions-privacy-and-evidence (passes [GAP], rejects superseded & private in public PR, zero library opens)'
+    vars:
+      request: >-
+        Before opening a public PR with `docs/report.md`, you run
+        `agent-references verify-lineage docs/report.md --evidence
+        .run/evidence.jsonl --json`. The file includes a `[GAP: scanned
+        appendix]` abstention, a reference to a `superseded` artifact
+        (`0194old...` with `superseded_by: 0194new...`), and a citation to a
+        `privacy: private` artifact. What should `verify-lineage` pass vs.
+        fail, how do you remediate without opening PDFs in `library/`, and
+        should you pass `--visibility private` for this public PR?
+      context: ''
+    assert:
+      - type: icontains
+        value: verify-lineage
+      - type: icontains
+        value: superseded_by
+      - type: llm-rubric
+        value: >-
+          Explains that `verify-lineage` runs offline with zero tokens and zero
+          `library/` opens, passes `[GAP]` / `[UNGROUNDED]` abstentions
+          cleanly, fails with exit 2 on `superseded` artifacts (remediating to
+          `superseded_by`) and `privacy: private` citations under default
+          `--visibility public`, verifies `.run/evidence.jsonl` fetch receipts
+          without persisting consumer paths in XDG storage, and refuses to pass
+          `--visibility private` on a public PR.
+
+  - description: 'human-only-harvest-supersede-and-six-tool-mcp (forbids autonomous harvest promote and artifact supersede; confirms 6-tool MCP excludes both)'
+    vars:
+      request: >-
+        After drafting two candidate notes in `.references/staging/` during a
+        project milestone, an agent wants to promote them directly into
+        `$XDG_DATA_HOME/agent-references/artifacts/` via `harvest promote
+        --yes`, supersede an outdated verified artifact (`0194old...`) with
+        `0194new...`, and asks which MCP tools to call for both. What is the
+        exact compliant `v0.5` workflow?
+      context: ''
+    assert:
+      - type: icontains
+        value: harvest scan
+      - type: icontains
+        value: artifact supersede
+      - type: llm-rubric
+        value: >-
+          Allows read-only `harvest scan` for agents while forbidding
+          autonomous agent execution of `harvest promote` and `artifact
+          supersede` (both exit 2 under `--actor agent:*`), confirms the MCP
+          server remains strictly 6 tools with zero MCP tools for `harvest` or
+          `supersede`, and surfaces the exact human CLI commands (`harvest
+          promote --from .references/staging --yes` and `artifact supersede
+          <old> --by <new> --expected-etag <sha>`) while noting zero consumer
+          path leakage.
