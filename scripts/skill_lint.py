@@ -256,6 +256,58 @@ def _normalize_mise_tool(raw_key: str) -> str:
     return key.lower()
 
 
+def _strip_yaml_comment(raw: str) -> str:
+    in_quote: str | None = None
+    escaped = False
+    for idx, ch in enumerate(raw):
+        if escaped:
+            escaped = False
+            continue
+        if in_quote:
+            if ch == "\\" and in_quote == '"':
+                escaped = True
+            elif ch == in_quote:
+                in_quote = None
+            continue
+        if ch in {"'", '"'}:
+            in_quote = ch
+        elif ch == "#" and (idx == 0 or raw[idx - 1].isspace()):
+            return raw[:idx].rstrip()
+    return raw.rstrip()
+
+
+def _count_inline_yaml_list(raw: str) -> int:
+    inner = _strip_yaml_comment(raw).strip()
+    if not (inner.startswith("[") and inner.endswith("]")):
+        return 0
+    inner = inner[1:-1].strip()
+    if not inner:
+        return 0
+    count = 1
+    depth = 0
+    in_quote: str | None = None
+    escaped = False
+    for ch in inner:
+        if escaped:
+            escaped = False
+            continue
+        if in_quote:
+            if ch == "\\" and in_quote == '"':
+                escaped = True
+            elif ch == in_quote:
+                in_quote = None
+            continue
+        if ch in {"'", '"'}:
+            in_quote = ch
+        elif ch in "{[":
+            depth += 1
+        elif ch in "}]":
+            depth = max(0, depth - 1)
+        elif ch == "," and depth == 0:
+            count += 1
+    return count
+
+
 def _count_apm_dependencies(apm_path: Path) -> int | None:
     try:
         lines = apm_path.read_text(encoding="utf-8").splitlines()
@@ -263,7 +315,8 @@ def _count_apm_dependencies(apm_path: Path) -> int | None:
         return None
 
     in_deps = False
-    in_apm = False
+    apm_indent: int | None = None
+    item_indent: int | None = None
     count = 0
     for line in lines:
         stripped = line.strip()
@@ -272,16 +325,28 @@ def _count_apm_dependencies(apm_path: Path) -> int | None:
         indent = len(line) - len(line.lstrip(" "))
         if indent == 0:
             in_deps = stripped in {"dependencies:", "devDependencies:"}
-            in_apm = False
+            apm_indent = None
+            item_indent = None
             continue
-        if in_deps and indent == 2 and stripped == "apm:":
-            in_apm = True
+        if not in_deps:
             continue
-        if in_deps and indent == 2:
-            in_apm = False
+        if apm_indent is not None and indent <= apm_indent:
+            apm_indent = None
+            item_indent = None
+        if apm_indent is None:
+            if stripped == "apm:" or stripped.startswith("apm: "):
+                rest = stripped[4:].strip()
+                if rest and not rest.startswith("#"):
+                    count += _count_inline_yaml_list(rest)
+                else:
+                    apm_indent = indent
+                    item_indent = None
             continue
-        if in_apm and stripped.startswith("- "):
-            count += 1
+        if stripped.startswith("- "):
+            if item_indent is None:
+                item_indent = indent
+            if indent == item_indent:
+                count += 1
     return count
 
 

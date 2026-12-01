@@ -101,23 +101,66 @@ tasks:
       - skills-ref validate {{.SRC | shellQuote}}
       - |
         src={{.SRC | shellQuote}}
-        dest={{printf "skills/%s" .NAME | shellQuote}}
-        mkdir -p "$dest"
-        cp "$src/SKILL.md" "$dest/SKILL.md"
-        for sub in references scripts assets; do
-          if [ -d "$src/$sub" ]; then
-            cp -R "$src/$sub" "$dest/$sub"
+        name={{.NAME | shellQuote}}
+        dest="skills/$name"
+        eval_dir="evals/$name"
+        had_eval_dir=0
+        if [ -e "$eval_dir" ]; then
+          had_eval_dir=1
+        fi
+        cleanup() {
+          rm -rf "$dest"
+          if [ "$had_eval_dir" -eq 0 ]; then
+            rm -rf "$eval_dir"
           fi
-        done
-      - task: new:eval
-        vars:
-          NAME: '{{.NAME}}'
-      - task: skill:check
-        vars:
-          NAME: '{{.NAME}}'
-      - task: scan
-      - |-
-        printf 'Promoted %s -> skills/%s/\nNext: register under marketplace.packages in apm.yml, then run:\n  task catalog:build && task format && task check\n' {{.SRC | shellQuote}} {{.NAME | shellQuote}}
+        }
+        python3 - "$src" "$dest" "$name" <<'PY'
+        import shutil
+        import sys
+        from pathlib import Path
+
+        sys.path.insert(0, "scripts")
+        from skill_lint import parse_frontmatter
+
+        src = Path(sys.argv[1])
+        dest = Path(sys.argv[2])
+        name = sys.argv[3]
+        skill_md = src / "SKILL.md"
+        if skill_md.is_symlink():
+            sys.exit(f"Refusing to promote symlinked SKILL.md: {skill_md}")
+        fm, _ = parse_frontmatter(skill_md.read_text(encoding="utf-8"))
+        fm_name = str(fm.get("name", "")).strip()
+        if fm_name != name:
+            sys.exit(
+                f"Frontmatter name {fm_name!r} in {skill_md} does not match target NAME {name!r}; "
+                "update SKILL.md name or omit NAME."
+            )
+        runtime_subs = ("references", "scripts", "assets")
+        for sub in runtime_subs:
+            sub_path = src / sub
+            if sub_path.is_symlink():
+                sys.exit(f"Refusing to promote symlinked directory: {sub_path}")
+            if sub_path.is_dir():
+                for item in sorted(sub_path.rglob("*")):
+                    if item.is_symlink():
+                        sys.exit(f"Refusing to promote symlink inside skill bundle: {item}")
+        dest.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(skill_md, dest / "SKILL.md")
+        ignore = shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo", ".DS_Store")
+        for sub in runtime_subs:
+            sub_path = src / sub
+            if sub_path.is_dir():
+                shutil.copytree(sub_path, dest / sub, symlinks=False, ignore=ignore)
+        PY
+        if [ ! -f "$eval_dir/evals.json" ]; then
+          mkdir -p "$eval_dir"
+          printf '{\n  "skill_name": "%s",\n  "evals": []\n}\n' "$name" > "$eval_dir/evals.json"
+        fi
+        if ! {{.TASK_EXE | shellQuote}} skill:check NAME="$name" || ! {{.TASK_EXE | shellQuote}} scan; then
+          cleanup
+          exit 1
+        fi
+        printf 'Promoted %s -> skills/%s/\nNext: register under marketplace.packages in apm.yml, then run:\n  task catalog:build && task format && task check\n' "$src" "$name"
 
   skill:lint:
     desc: Lint deployed .agents/skills/ semantically against target repo manifests (PROJECT=., MAX_SKILLS=5)
@@ -260,11 +303,143 @@ tasks:
         sh: cat apm.yml
       PACKAGES:
         ref: '(mustFromYaml .CATALOG).marketplace.packages'
+    env:
+      CATALOG_JSON: '{{mustFromYaml .CATALOG | toJson}}'
     cmds:
       - apm pack --offline --dry-run
       - for: { var: PACKAGES }
         if: '{{not (regexMatch "^(https?://|[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/|[^./][^/]*/[^/]+$)" (trim .ITEM.source))}}'
         cmd: (test -f {{printf "%s/SKILL.md" (trim .ITEM.source) | shellQuote}} && test ! -e {{printf "%s/apm.yml" (trim .ITEM.source) | shellQuote}}) || (test -f {{printf "%s/apm.yml" (trim .ITEM.source) | shellQuote}} && test ! -e {{printf "%s/SKILL.md" (trim .ITEM.source) | shellQuote}} && test ! -d {{printf "%s/.apm" (trim .ITEM.source) | shellQuote}})
+      - |
+        python3 - <<'PY'
+        import json
+        import os
+        import re
+        import sys
+        from pathlib import Path
+
+        catalog = json.loads(os.environ["CATALOG_JSON"])
+        packages = catalog.get("marketplace", {}).get("packages", [])
+        pkg_by_name = {p["name"]: p for p in packages}
+        plugin_pkgs = {
+            p["name"]: str(p.get("source", "")).strip()
+            for p in packages
+            if str(p.get("source", "")).strip().startswith("./plugins/")
+        }
+
+        plugins_root = Path("plugins")
+        on_disk = {d.name for d in plugins_root.iterdir() if d.is_dir()} if plugins_root.is_dir() else set()
+        if on_disk != set(plugin_pkgs):
+            missing = sorted(on_disk - set(plugin_pkgs))
+            extra = sorted(set(plugin_pkgs) - on_disk)
+            sys.exit(f"plugins/ vs apm.yml mismatch: unregistered={missing}, missing_dir={extra}")
+
+        allowed_top = {"name", "version", "description", "dependencies"}
+        errors: list[str] = []
+
+        for bundle_name, source in sorted(plugin_pkgs.items()):
+            bdir = Path(source)
+            manifest = bdir / "apm.yml"
+            if not manifest.is_file() or (bdir / "SKILL.md").exists() or (bdir / ".apm").exists():
+                errors.append(f"{bundle_name}: invalid bundle layout under {bdir}")
+                continue
+            lines = manifest.read_text(encoding="utf-8").splitlines()
+            top_keys: dict[str, str] = {}
+            in_deps = False
+            in_apm = False
+            deps: list[dict[str, str]] = []
+            cur: dict[str, str] | None = None
+            for idx, line in enumerate(lines, 1):
+                stripped = line.strip()
+                if not stripped or stripped.startswith("#"):
+                    continue
+                indent = len(line) - len(line.lstrip(" "))
+                if indent == 0:
+                    if cur is not None:
+                        deps.append(cur)
+                        cur = None
+                    in_deps = stripped == "dependencies:"
+                    in_apm = False
+                    if ":" not in stripped:
+                        errors.append(f"{manifest}:{idx}: malformed top-level line")
+                        continue
+                    k, v = stripped.split(":", 1)
+                    k = k.strip()
+                    if k not in allowed_top:
+                        errors.append(f"{manifest}:{idx}: disallowed top-level key {k!r} in pure meta-bundle")
+                    top_keys[k] = v.strip().strip("'\"")
+                    continue
+                if in_deps and indent == 2:
+                    if cur is not None:
+                        deps.append(cur)
+                        cur = None
+                    if stripped == "apm:":
+                        in_apm = True
+                    else:
+                        errors.append(f"{manifest}:{idx}: disallowed dependencies key {stripped!r}")
+                        in_apm = False
+                    continue
+                if in_apm:
+                    if stripped.startswith("- {") and stripped.endswith("}"):
+                        if cur is not None:
+                            deps.append(cur)
+                            cur = None
+                        inner = stripped[3:-1].strip()
+                        entry: dict[str, str] = {}
+                        for part in inner.split(","):
+                            if ":" not in part:
+                                errors.append(f"{manifest}:{idx}: malformed inline entry {stripped!r}")
+                                continue
+                            ek, ev = part.split(":", 1)
+                            entry[ek.strip()] = ev.strip().strip("'\"")
+                        deps.append(entry)
+                    elif stripped.startswith("- "):
+                        if cur is not None:
+                            deps.append(cur)
+                        rest = stripped[2:].strip()
+                        if ":" not in rest:
+                            errors.append(f"{manifest}:{idx}: non-mapping dependency {stripped!r}")
+                            cur = None
+                        else:
+                            ek, ev = rest.split(":", 1)
+                            cur = {ek.strip(): ev.strip().strip("'\"")}
+                    elif cur is not None and ":" in stripped:
+                        ek, ev = stripped.split(":", 1)
+                        cur[ek.strip()] = ev.strip().strip("'\"")
+                    else:
+                        errors.append(f"{manifest}:{idx}: unexpected line {stripped!r}")
+            if cur is not None:
+                deps.append(cur)
+
+            if top_keys.get("name") != bundle_name:
+                errors.append(f"{manifest}: name {top_keys.get('name')!r} != {bundle_name!r}")
+            if not deps:
+                errors.append(f"{manifest}: dependencies.apm must be non-empty")
+            seen: set[str] = set()
+            for entry in deps:
+                if set(entry) != {"name", "marketplace"} or entry.get("marketplace") != "agent-skills":
+                    errors.append(
+                        f"{manifest}: entry must declare only name and marketplace: agent-skills, got {entry!r}"
+                    )
+                    continue
+                skill_name = entry["name"]
+                if skill_name in seen:
+                    errors.append(f"{manifest}: duplicate skill {skill_name!r}")
+                seen.add(skill_name)
+                if skill_name not in pkg_by_name:
+                    errors.append(f"{manifest}: uncataloged skill {skill_name!r}")
+                    continue
+                if skill_name.startswith("untitled-data-dlt"):
+                    errors.append(f"{manifest}: quarantined skill {skill_name!r} must stay unbundled")
+                target_src = str(pkg_by_name[skill_name].get("source", "")).strip()
+                if target_src.startswith("./plugins/"):
+                    errors.append(f"{manifest}: nested bundle {skill_name!r} is disallowed")
+                if re.match(r"^(file://|\.\./)", target_src):
+                    errors.append(f"{manifest}: non-portable source {target_src!r} for {skill_name!r}")
+
+        if errors:
+            sys.exit("Pure meta-bundle validation failed:\n  - " + "\n  - ".join(errors))
+        PY
 
   catalog:browse:
     desc: List entries in this checkout's catalog
@@ -284,20 +459,135 @@ tasks:
       - apm marketplace browse {{.CLI_ARGS}} -- {{.NAME | shellQuote}}
 
   project:install:
-    desc: Install a catalog skill into a project (NAME, PROJECT)
+    desc: Declaratively add a catalog skill or bundle to a project's apm.yml and run apm install (NAME, PROJECT)
     aliases: [install]
+    dir: '{{.PROJECT}}'
     requires:
       vars: [NAME, PROJECT]
+    preconditions:
+      - sh: test -f apm.yml
+        msg: 'Missing apm.yml in {{.PROJECT}}; create a minimal apm.yml first (see README.md).'
     cmds:
-      - cd -- {{.PROJECT | shellQuote}} && apm install {{.CLI_ARGS}} -- {{printf "%s@agent-skills" .NAME | shellQuote}}
+      - |
+        python3 - {{.NAME | shellQuote}} {{joinPath .ROOT_DIR "marketplace.json" | shellQuote}} <<'PY'
+        import json
+        import re
+        import sys
+        from pathlib import Path
+
+        name = sys.argv[1].strip()
+        mkt = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+        valid = {p["name"] for p in mkt.get("plugins", [])}
+        if name not in valid:
+            sys.exit(f"Unknown catalog entry {name!r}; run 'task browse' in agent-skills to list valid names.")
+
+        apm_path = Path("apm.yml")
+        text = apm_path.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        changed = False
+
+        has_mkt = bool(re.search(r"(?m)^\s*-\s+name:\s*['\"]?agent-skills['\"]?\s*$", text)) or bool(
+            re.search(r"\{\s*[^}]*name:\s*['\"]?agent-skills['\"]?[^}]*\}", text)
+        )
+        if not has_mkt:
+            mkt_block = [
+                "marketplaces:",
+                "  - name: agent-skills",
+                "    source: t-silvers/agent-skills",
+            ]
+            mkt_idx = next(
+                (i for i, ln in enumerate(lines) if re.match(r"^marketplaces:\s*(\[\s*\])?\s*$", ln.strip())),
+                None,
+            )
+            if mkt_idx is not None:
+                lines[mkt_idx] = "marketplaces:"
+                lines[mkt_idx + 1 : mkt_idx + 1] = mkt_block[1:]
+            else:
+                dep_idx = next((i for i, ln in enumerate(lines) if ln.strip() == "dependencies:"), None)
+                if dep_idx is not None:
+                    lines[dep_idx:dep_idx] = mkt_block
+                else:
+                    lines.extend(mkt_block)
+            text = "\n".join(lines) + "\n"
+            changed = True
+
+        already = bool(
+            re.search(
+                rf"(?ms)^\s*-\s+name:\s*['\"]?{re.escape(name)}['\"]?\s*\n\s+marketplace:\s*['\"]?agent-skills['\"]?\s*$",
+                text,
+            )
+            or re.search(
+                r"\{\s*name:\s*['\"]?"
+                + re.escape(name)
+                + r"['\"]?\s*,\s*marketplace:\s*['\"]?agent-skills['\"]?\s*\}",
+                text,
+            )
+        )
+        if not already:
+            lines = text.splitlines()
+            dep_idx = next((i for i, ln in enumerate(lines) if ln.strip() == "dependencies:"), None)
+            if dep_idx is None:
+                lines.extend(
+                    [
+                        "dependencies:",
+                        "  apm:",
+                        f"    - name: {name}",
+                        "      marketplace: agent-skills",
+                    ]
+                )
+            else:
+                apm_idx = None
+                for i in range(dep_idx + 1, len(lines)):
+                    s = lines[i].strip()
+                    if not s or s.startswith("#"):
+                        continue
+                    indent = len(lines[i]) - len(lines[i].lstrip(" "))
+                    if indent == 0:
+                        break
+                    if re.match(r"^apm:\s*(\[\s*\])?\s*$", s):
+                        apm_idx = i
+                        break
+                if apm_idx is None:
+                    lines[dep_idx + 1 : dep_idx + 1] = [
+                        "  apm:",
+                        f"    - name: {name}",
+                        "      marketplace: agent-skills",
+                    ]
+                else:
+                    apm_indent = len(lines[apm_idx]) - len(lines[apm_idx].lstrip(" "))
+                    item_indent = " " * (apm_indent + 2)
+                    cont_indent = " " * (apm_indent + 4)
+                    if lines[apm_idx].strip() != "apm:":
+                        lines[apm_idx] = " " * apm_indent + "apm:"
+                    insert_at = apm_idx + 1
+                    while insert_at < len(lines):
+                        s = lines[insert_at].strip()
+                        if not s or s.startswith("#"):
+                            insert_at += 1
+                            continue
+                        ind = len(lines[insert_at]) - len(lines[insert_at].lstrip(" "))
+                        if ind <= apm_indent:
+                            break
+                        insert_at += 1
+                    lines[insert_at:insert_at] = [
+                        f"{item_indent}- name: {name}",
+                        f"{cont_indent}marketplace: agent-skills",
+                    ]
+            text = "\n".join(lines) + "\n"
+            changed = True
+        if changed:
+            apm_path.write_text(text, encoding="utf-8")
+        PY
+      - apm install {{.CLI_ARGS}}
 
   project:uninstall:
-    desc: Uninstall a catalog skill from a project (NAME, PROJECT)
+    desc: Uninstall a catalog skill or bundle from a project (NAME, PROJECT)
     aliases: [uninstall]
+    dir: '{{.PROJECT}}'
     requires:
       vars: [NAME, PROJECT]
     cmds:
-      - cd -- {{.PROJECT | shellQuote}} && apm uninstall {{.CLI_ARGS}} -- {{printf "%s@agent-skills" .NAME | shellQuote}}
+      - apm uninstall {{.CLI_ARGS}} -- {{printf "%s@agent-skills" .NAME | shellQuote}}
 
   project:check:
     desc: Check downstream APM consumer repos with read-only apm update --dry-run (PROJECT or ROOTS / APM_CONSUMER_ROOTS)

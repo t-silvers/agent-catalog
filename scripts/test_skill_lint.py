@@ -104,6 +104,37 @@ class SkillLintTest(unittest.TestCase):
             self.assertIn("2 entries expanded via meta-bundles to 7 deployed skills", msg)
             self.assertIn("cherry-pick", msg)
 
+            # 4-space indented YAML and inline flow lists must also count entries accurately.
+            (repo / "apm.yml").write_text(
+                "name: demo\n"
+                "dependencies:\n"
+                "    apm:\n"
+                "        - name: dbt\n"
+                "          marketplace: agent-skills\n"
+                "        - name: dev-baseline\n"
+                "          marketplace: agent-skills\n",
+                encoding="utf-8",
+            )
+            rc_4sp, data_4sp = _run_lint(repo)
+            self.assertEqual(rc_4sp, 0)
+            self.assertIn(
+                "2 entries expanded via meta-bundles to 7 deployed skills",
+                data_4sp["findings"][0]["message"],
+            )
+
+            (repo / "apm.yml").write_text(
+                "name: demo\n"
+                "dependencies:\n"
+                "  apm: [{ name: dbt, marketplace: agent-skills }, { name: dev-baseline, marketplace: agent-skills }]\n",
+                encoding="utf-8",
+            )
+            rc_inline, data_inline = _run_lint(repo)
+            self.assertEqual(rc_inline, 0)
+            self.assertIn(
+                "2 entries expanded via meta-bundles to 7 deployed skills",
+                data_inline["findings"][0]["message"],
+            )
+
     def test_detects_broken_harness_syntax_and_argument_hint(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
