@@ -220,6 +220,46 @@ class SkillLintTest(unittest.TestCase):
                 "description: |\n  dependencies:\n    apm:\n      - fake\ndependencies:\n  apm:\n  - name: real\n    desc: |\n      - not-an-item\n",
                 1,
             ),
+            (
+                "multiline_flow_outside_deps_top_level_ignored",
+                "notes: {\ndependencies:\n  apm: [fake1, fake2]\n}\ndependencies:\n  apm:\n    - real\n",
+                1,
+            ),
+            (
+                "multiline_flow_not_in_deps_nested_ignored",
+                "metadata:\n  tags: [\ndependencies:\n    fake\n  ]\ndependencies:\n  apm:\n    - real\n",
+                1,
+            ),
+            (
+                "multiline_flow_under_sibling_mcp_ignored",
+                "dependencies:\n  mcp: [\n    {\n  apm: [fake1, fake2]\n    }\n  ]\n  apm:\n    - real\n",
+                1,
+            ),
+            (
+                "multiline_flow_under_nested_mcp_env_ignored",
+                "dependencies:\n  mcp:\n    env: {\n  apm: [fake1, fake2]\n    }\n  apm:\n    - real\n",
+                1,
+            ),
+            (
+                "apostrophe_inside_inline_flow_list",
+                "dependencies:\n  apm: [User's skill, Bob's skill] # comment\n",
+                2,
+            ),
+            (
+                "apostrophe_inside_multiline_flow_mapping_item",
+                "dependencies:\n  apm:\n    - {\n        name: foo,\n        note: User's tool\n      }\n    - name: bar\n",
+                2,
+            ),
+            (
+                "block_scalar_indent_indicator_and_following_key",
+                "dependencies:\n  apm:\n    - note: |2-\n        - fake\n      name: real\n    - name: second\n",
+                2,
+            ),
+            (
+                "next_line_flow_deps_and_apm",
+                "dependencies:\n  { apm: [a, b] }\ndevDependencies:\n  apm:\n    [c, d,]\n",
+                4,
+            ),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             apm_path = Path(tmp) / "apm.yml"
@@ -235,6 +275,396 @@ class SkillLintTest(unittest.TestCase):
         self.assertEqual(fm["name"], "comment-skill")
         self.assertEqual(fm["description"], "Keep # inside quotes")
         self.assertEqual(fm["metadata"], {"version": "0.4.2"})
+
+    def test_strip_yaml_comment_and_parse_frontmatter_hardening(self) -> None:
+        if str(SCRIPTS_DIR) not in sys.path:
+            sys.path.insert(0, str(SCRIPTS_DIR))
+        from skill_lint import _strip_yaml_comment, parse_frontmatter
+
+        # Bare apostrophes and quotes inside plain scalars must NOT suppress comment stripping.
+        self.assertEqual(
+            _strip_yaml_comment("description: User's tool # strip me"),
+            "description: User's tool",
+        )
+        self.assertEqual(
+            _strip_yaml_comment('description: Don\'t break "quoted" # strip me'),
+            'description: Don\'t break "quoted"',
+        )
+        self.assertEqual(
+            _strip_yaml_comment("description: Use [x # strip me"),
+            "description: Use [x",
+        )
+        self.assertEqual(
+            _strip_yaml_comment("description: Keep#hash # strip me"),
+            "description: Keep#hash",
+        )
+        # Actual quoted scalars (including YAML escaped '' and \") preserve internal `#`.
+        self.assertEqual(
+            _strip_yaml_comment("description: 'User''s # tool' # outer"),
+            "description: 'User''s # tool'",
+        )
+        self.assertEqual(
+            _strip_yaml_comment('description: "Say \\"hi\\" # keep" # outer'),
+            'description: "Say \\"hi\\" # keep"',
+        )
+        self.assertEqual(
+            _strip_yaml_comment('{"name":"a # b","marketplace":"agent-skills"} # tail'),
+            '{"name":"a # b","marketplace":"agent-skills"}',
+        )
+
+        # Frontmatter must strip comments after bare apostrophes and handle BLOCK_SCALAR_HEADER_RE variants.
+        fm_apostrophe, _ = parse_frontmatter(
+            "---\n"
+            "name: apostrophe-skill\n"
+            "description: User's tool # strip me\n"
+            "summary: 'User''s # quoted' # outer\n"
+            "---\n\n# Body\n"
+        )
+        self.assertEqual(fm_apostrophe["description"], "User's tool")
+        self.assertEqual(fm_apostrophe["summary"], "User's # quoted")
+
+        for header in ("|2-", "|+", ">2+", ">-2", "|", ">", "|-", ">-"):
+            with self.subTest(header=header):
+                fm_block, _ = parse_frontmatter(
+                    "---\n"
+                    "name: block-skill\n"
+                    f"description: {header} # comment\n"
+                    "  Line one with # literal.\n"
+                    "  Line two.\n"
+                    "metadata:\n"
+                    "  notes: |2-\n"
+                    "    Nested note one.\n"
+                    "    Nested note two.\n"
+                    "---\n\n# Body\n"
+                )
+                self.assertEqual(fm_block["description"], "Line one with # literal. Line two.")
+                self.assertEqual(
+                    fm_block["metadata"],
+                    {"notes": "Nested note one. Nested note two."},
+                )
+
+    def test_ensure_apm_catalog_entry_regression_cases(self) -> None:
+        if str(SCRIPTS_DIR) not in sys.path:
+            sys.path.insert(0, str(SCRIPTS_DIR))
+        from skill_lint import _count_apm_dependencies, ensure_apm_catalog_entry
+
+        def assert_idempotent_count(updated: str, name: str, expected_count: int) -> None:
+            again, changed_again = ensure_apm_catalog_entry(updated, name)
+            self.assertFalse(changed_again, msg=f"Second call was not idempotent:\n{updated}")
+            self.assertEqual(again, updated)
+            with tempfile.TemporaryDirectory() as tmp:
+                p = Path(tmp) / "apm.yml"
+                p.write_text(updated, encoding="utf-8")
+                self.assertEqual(_count_apm_dependencies(p), expected_count, msg=updated)
+
+        # 1. Compact YAML (list items at indent == apm_indent) must NOT insert indent-4 above indent-2.
+        compact_src = (
+            "name: demo\n"
+            "marketplaces:\n"
+            "- name: other\n"
+            "  source: org/other\n"
+            "dependencies:\n"
+            "  apm:\n"
+            "  - name: astral\n"
+            "    marketplace: agent-skills\n"
+            "  mcp:\n"
+            "  - name: unrelated-mcp\n"
+        )
+        updated, changed = ensure_apm_catalog_entry(compact_src, "dbt")
+        self.assertTrue(changed)
+        self.assertEqual(
+            updated,
+            "name: demo\n"
+            "marketplaces:\n"
+            "- name: other\n"
+            "  source: org/other\n"
+            "- name: agent-skills\n"
+            "  source: t-silvers/agent-skills\n"
+            "dependencies:\n"
+            "  apm:\n"
+            "  - name: astral\n"
+            "    marketplace: agent-skills\n"
+            "  - name: dbt\n"
+            "    marketplace: agent-skills\n"
+            "  mcp:\n"
+            "  - name: unrelated-mcp\n",
+        )
+        assert_idempotent_count(updated, "dbt", 2)
+
+        # 2. Non-empty inline flow `apm: [...]` must expand cleanly without duplicating `apm:`.
+        inline_flow_src = (
+            "name: demo\n"
+            "marketplaces: [{ name: other, source: org/other }]\n"
+            "dependencies:\n"
+            "  apm: [owner/repo/skill, { name: astral, marketplace: agent-skills }] # inline\n"
+        )
+        updated, changed = ensure_apm_catalog_entry(inline_flow_src, "dbt")
+        self.assertTrue(changed)
+        self.assertEqual(updated.count("marketplaces:"), 1, msg=updated)
+        self.assertEqual(updated.count("apm:"), 1, msg=updated)
+        self.assertIn("- { name: other, source: org/other }", updated)
+        self.assertIn("- owner/repo/skill", updated)
+        self.assertIn("- { name: astral, marketplace: agent-skills }", updated)
+        self.assertIn("- name: dbt\n      marketplace: agent-skills", updated)
+        assert_idempotent_count(updated, "dbt", 3)
+
+        # 2b. Multiline flow `apm: [...]` and inline `dependencies: { ... }`.
+        multiline_flow_src = (
+            "name: demo\n"
+            "marketplaces:\n"
+            "  - name: agent-skills\n"
+            "    source: t-silvers/agent-skills\n"
+            "dependencies:\n"
+            "  apm: [\n"
+            "    owner/repo/skill,\n"
+            "  ]\n"
+        )
+        updated, changed = ensure_apm_catalog_entry(multiline_flow_src, "dbt")
+        self.assertTrue(changed)
+        self.assertEqual(updated.count("apm:"), 1, msg=updated)
+        self.assertIn("    - owner/repo/skill\n    - name: dbt\n      marketplace: agent-skills", updated)
+        assert_idempotent_count(updated, "dbt", 2)
+
+        inline_deps_map_src = (
+            "name: demo\n"
+            "marketplaces:\n"
+            "  - name: agent-skills\n"
+            "    source: t-silvers/agent-skills\n"
+            "dependencies: { mcp: [my-mcp], apm: [owner/repo/skill] }\n"
+        )
+        updated, changed = ensure_apm_catalog_entry(inline_deps_map_src, "dbt")
+        self.assertTrue(changed)
+        self.assertEqual(updated.count("dependencies:"), 1, msg=updated)
+        self.assertEqual(updated.count("apm:"), 1, msg=updated)
+        self.assertIn("  mcp: [my-mcp]\n", updated)
+        assert_idempotent_count(updated, "dbt", 2)
+
+        # 3. Nested sibling `dependencies.mcp.env.apm: []` must NEVER be matched ahead of `dependencies.apm:`.
+        nested_sibling_before_real = (
+            "name: demo\n"
+            "marketplaces:\n"
+            "  - name: agent-skills\n"
+            "    source: t-silvers/agent-skills\n"
+            "dependencies:\n"
+            "  mcp:\n"
+            "    env:\n"
+            "      apm: []\n"
+            "  apm:\n"
+            "    - name: astral\n"
+            "      marketplace: agent-skills\n"
+        )
+        updated, changed = ensure_apm_catalog_entry(nested_sibling_before_real, "dbt")
+        self.assertTrue(changed)
+        self.assertIn("      apm: []\n", updated)
+        self.assertEqual(
+            updated,
+            nested_sibling_before_real + "    - name: dbt\n      marketplace: agent-skills\n",
+        )
+        assert_idempotent_count(updated, "dbt", 2)
+
+        # 3b. Nested `dependencies.mcp.env.apm: []` with NO direct `dependencies.apm:` adds sibling at deps_child_indent.
+        nested_sibling_only_4sp = (
+            "name: demo\n"
+            "marketplaces:\n"
+            "  - name: agent-skills\n"
+            "    source: t-silvers/agent-skills\n"
+            "dependencies:\n"
+            "    mcp:\n"
+            "        env:\n"
+            "            apm: []\n"
+        )
+        updated, changed = ensure_apm_catalog_entry(nested_sibling_only_4sp, "dbt")
+        self.assertTrue(changed)
+        self.assertEqual(
+            updated,
+            nested_sibling_only_4sp
+            + "    apm:\n      - name: dbt\n        marketplace: agent-skills\n",
+        )
+        assert_idempotent_count(updated, "dbt", 1)
+
+        # 3c. Multiline flow under sibling `mcp:` containing `  apm: []` at indent 2 is skipped.
+        multiline_mcp_flow = (
+            "name: demo\n"
+            "marketplaces:\n"
+            "  - name: agent-skills\n"
+            "    source: t-silvers/agent-skills\n"
+            "dependencies:\n"
+            "  mcp: [\n"
+            "    {\n"
+            "  apm: []\n"
+            "    }\n"
+            "  ]\n"
+            "  apm:\n"
+            "    - name: astral\n"
+            "      marketplace: agent-skills\n"
+        )
+        updated, changed = ensure_apm_catalog_entry(multiline_mcp_flow, "dbt")
+        self.assertTrue(changed)
+        self.assertEqual(
+            updated,
+            multiline_mcp_flow + "    - name: dbt\n      marketplace: agent-skills\n",
+        )
+        assert_idempotent_count(updated, "dbt", 2)
+
+        # 4. Duplicate detection: reversed-key flow/block entries, inline comments, bare `-`, quoted keys/values.
+        duplicate_cases = [
+            (
+                "reversed_key_flow_item",
+                "name: demo\n"
+                "marketplaces:\n"
+                "  - name: agent-skills # personal catalog\n"
+                "    source: t-silvers/agent-skills\n"
+                "dependencies:\n"
+                "  apm:\n"
+                "    - { marketplace: agent-skills, name: dbt } # reversed\n",
+            ),
+            (
+                "reversed_key_inline_flow_list",
+                "name: demo\n"
+                "marketplaces: [{ source: t-silvers/agent-skills, name: agent-skills }]\n"
+                "dependencies:\n"
+                "  apm: [{ marketplace: 'agent-skills', name: \"dbt\" }]\n",
+            ),
+            (
+                "reversed_key_block_with_inline_comments",
+                "name: demo\n"
+                "marketplaces:\n"
+                "  - source: t-silvers/agent-skills\n"
+                "    name: agent-skills # catalog alias\n"
+                "dependencies:\n"
+                "  apm:\n"
+                "    - marketplace: agent-skills # alias\n"
+                "      name: dbt # bundle\n",
+            ),
+            (
+                "bare_dash_and_extra_key_block",
+                "name: demo\n"
+                "marketplaces:\n"
+                "  -\n"
+                "    name: agent-skills # comment\n"
+                "    source: t-silvers/agent-skills\n"
+                "dependencies:\n"
+                "  apm:\n"
+                "    -\n"
+                "      name: dbt # skill\n"
+                "      ref: main\n"
+                "      marketplace: agent-skills # catalog\n",
+            ),
+            (
+                "multiline_flow_mapping_item",
+                "name: demo\n"
+                "marketplaces:\n"
+                "  - name: agent-skills\n"
+                "    source: t-silvers/agent-skills\n"
+                "dependencies:\n"
+                "  apm:\n"
+                "    - {\n"
+                "        marketplace: agent-skills,\n"
+                "        name: dbt # comment\n"
+                "      }\n",
+            ),
+            (
+                "inline_deps_flow_map_already_present",
+                "name: demo\n"
+                "marketplaces:\n"
+                "  - name: agent-skills\n"
+                "    source: t-silvers/agent-skills\n"
+                "dependencies: { apm: [{ marketplace: agent-skills, name: dbt }] }\n",
+            ),
+        ]
+        for label, src in duplicate_cases:
+            with self.subTest(duplicate=label):
+                updated, changed = ensure_apm_catalog_entry(src, "dbt")
+                self.assertFalse(changed, msg=f"False duplicate miss for {label}:\n{updated}")
+                self.assertEqual(updated, src)
+
+        # 5. Fake matches in block scalars, devDependencies, or nested item mappings must NOT block insertion.
+        fake_match_src = (
+            "name: demo\n"
+            "description: |2-\n"
+            "  marketplaces:\n"
+            "    - name: agent-skills\n"
+            "      source: t-silvers/agent-skills\n"
+            "  dependencies:\n"
+            "    apm:\n"
+            "      - name: dbt\n"
+            "        marketplace: agent-skills\n"
+            "devDependencies:\n"
+            "  apm:\n"
+            "    - name: dbt\n"
+            "      marketplace: agent-skills\n"
+        )
+        updated, changed = ensure_apm_catalog_entry(fake_match_src, "dbt")
+        self.assertTrue(changed)
+        self.assertTrue(
+            updated.endswith(
+                "marketplaces:\n"
+                "  - name: agent-skills\n"
+                "    source: t-silvers/agent-skills\n"
+                "dependencies:\n"
+                "  apm:\n"
+                "    - name: dbt\n"
+                "      marketplace: agent-skills\n"
+            ),
+            msg=updated,
+        )
+        assert_idempotent_count(updated, "dbt", 2)  # 1 in devDependencies + 1 in dependencies
+
+    def test_parse_meta_bundle_manifest(self) -> None:
+        if str(SCRIPTS_DIR) not in sys.path:
+            sys.path.insert(0, str(SCRIPTS_DIR))
+        from skill_lint import parse_meta_bundle_manifest
+
+        valid_compact = (
+            "name: demo # bundle name\n"
+            "version: 0.1.0\n"
+            "description: |2-\n"
+            "  User's bundle description.\n"
+            "dependencies:\n"
+            "  apm:\n"
+            "  - name: astral-uv # uv\n"
+            "    marketplace: agent-skills\n"
+            "  - { marketplace: agent-skills, name: astral-ty }\n"
+        )
+        top_keys, deps, errors = parse_meta_bundle_manifest(valid_compact, label="demo/apm.yml")
+        self.assertEqual(errors, [])
+        self.assertEqual(top_keys["name"], "demo")
+        self.assertEqual(top_keys["description"], "User's bundle description.")
+        self.assertEqual(
+            deps,
+            [
+                {"name": "astral-uv", "marketplace": "agent-skills"},
+                {"marketplace": "agent-skills", "name": "astral-ty"},
+            ],
+        )
+
+        valid_inline = (
+            "name: demo\n"
+            "version: 0.1.0\n"
+            "description: Inline bundle.\n"
+            "dependencies:\n"
+            "  apm: [{ name: astral-uv, marketplace: agent-skills }]\n"
+        )
+        _, inline_deps, inline_errors = parse_meta_bundle_manifest(valid_inline)
+        self.assertEqual(inline_errors, [])
+        self.assertEqual(inline_deps, [{"name": "astral-uv", "marketplace": "agent-skills"}])
+
+        invalid = (
+            "name: bad\n"
+            "targets: [codex]\n"
+            "dependencies:\n"
+            "  mcp:\n"
+            "    - foo\n"
+            "  apm:\n"
+            "    - astral-uv\n"
+            "    - { broken }\n"
+        )
+        _, _, bad_errors = parse_meta_bundle_manifest(invalid, label="bad/apm.yml")
+        joined = "\n".join(bad_errors)
+        self.assertIn("disallowed top-level key 'targets'", joined)
+        self.assertIn("disallowed dependencies key 'mcp:'", joined)
+        self.assertIn("non-mapping dependency '- astral-uv'", joined)
+        self.assertIn("malformed inline entry '- { broken }'", joined)
 
     def test_detects_broken_harness_syntax_and_argument_hint(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

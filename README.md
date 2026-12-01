@@ -49,9 +49,9 @@ dependencies:
     # - { name: modal, marketplace: agent-skills }
 ```
 
-### Public base catalog vs. private packages & GUI plugins
+### Public-safe base catalog vs. private packages & GUI plugins
 
-- **Two-layer project installs (public + private):** `agent-skills` is strictly a public base layer—never publish private repository URLs, tokens, or sibling local paths in `plugins/` or `marketplace.json`. When a project also consumes private org or harness packages (such as private harness skills or Codex-only hooks), declare those separately in the consuming project's `apm.yml` via authenticated direct Git subdirectory pins (or pre-publish sibling local paths such as `../my-ops/packages/...`) with zero embedded tokens.
+- **Two-layer project installs (public-safe catalog + private packages):** `agent-skills` is strictly a public-safe base layer (even while the repository itself is currently private)—never publish private repository URLs, tokens, or sibling local paths in `plugins/` or `marketplace.json`. When a project also consumes private org or harness packages (such as private harness skills or Codex-only hooks), declare those separately in the consuming project's `apm.yml` via authenticated direct Git subdirectory pins (or pre-publish sibling local paths such as `../my-ops/packages/...`) with zero embedded tokens.
 - **GUI harness plugins vs. `agent-skills` catalog:** Reserve global GUI plugins (e.g., Antigravity Plugins Manager) for personal hosted or OAuth MCP integrations (`parallel` always on; `notion` toggled on demand). Manage all reusable domain skills and `plugins/` meta-bundles per project through `agent-skills` so `.agents/skills/` stays shared across Antigravity and Codex without bloating unrelated sessions.
 
 Install from your project root, then commit `apm.yml`, `apm.lock.yaml`, and `.gitignore`:

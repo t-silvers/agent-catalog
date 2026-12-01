@@ -20,7 +20,7 @@ Exception-only reference notes for upstream Agent Package Manager (APM) catalog 
   - **Verified hazards in `ludo-python-testing` (`testing/SKILL.md`):**
     1. Affirmatively prescribes `unittest.mock.patch` and `pytest-mock` (`mocker.patch(..., autospec=True)`, `MockerFixture`, lines 100–108), directly conflicting with repositories that ban `unittest.mock` via Ruff `TID251` (`[tool.ruff.lint.flake8-tidy-imports.banned-api]`) in favor of real collaborators, `monkeypatch`, or explicit I/O fakes (flagged by `skill:lint` as `banned-api-conflict`).
     2. Uses Claude Code-specific `paths:` frontmatter globs (lines 4–8) and embeds a broken cross-skill relative link `[tooling / test-pytest](../tooling/rules/test-pytest.md)` (line 118) whenever `ludo-python-tooling` is not co-installed (flagged by `skill:lint` as `broken-cross-skill-link`).
-    3. Overlaps across tooling/testing policy with first-party `astral-ruff`, `astral-ty`, `astral-uv`, and authored `test-and-ci-scoping`.
+    3. Overlaps across tooling/testing policy with first-party `astral-ty` and `astral-uv` (plus `astral-ruff`, later pruned in `v0.4.0` in favor of mechanical Ruff CLI enforcement) and authored `test-and-ci-scoping`.
 
 ## DuckDB skills (`duckdb/duckdb-skills`)
 
