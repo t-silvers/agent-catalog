@@ -23,7 +23,7 @@ Check whether the current Git root's `apm.yml` declares `name: agent-skills`:
 - **Inside `agent-skills`:** run the catalog `task` workflows directly.
 - **In a consumer project:**
   - **Never bypass the catalog** by adding unreviewed public GitHub skill URLs straight into a project's `apm.yml` or running `npx skills add` unless the user explicitly overrides this rule. Check the catalog first (`task -d "$AGENT_SKILLS_DIR" browse`), vet and catalog any new public or reusable skill in `agent-skills` first, then equip the project via `source: t-silvers/agent-skills` and `apm install`.
-  - **Single-repo domain skill:** author directly in that project only when the knowledge is specific to that single repository; graduate it into `agent-skills/skills/<name>/` later if reused across 2+ projects.
+  - **Single-repo domain skill:** author directly in that project only when the knowledge is specific to that single repository; graduate it into `agent-skills/skills/<name>/` via `task skill:promote SRC=<path>` later if reused across 2+ projects (use `apm export-patch` for edits to already-cataloged skills; follow `skill-manager` for routine consumer `apm.yml` equipping).
   - **Targeting the catalog from another repo:** use `task -d "$AGENT_SKILLS_DIR" ...` when accessible, or ask for the `agent-skills` checkout path. Never edit or review a deployed copy under `.agents/skills/`.
 
 ## Authoring Discipline

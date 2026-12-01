@@ -24,6 +24,7 @@ Personal APM catalog for authored and reviewed Agent Skills.
 Run through `mise exec --` if tools are not on `PATH`:
 
 - `task skill:check NAME=<name>` — Focused check for one skill (frontmatter, local links, `evals.json`).
+- `task skill:promote SRC=<path> [NAME=<name>]` — Graduate a repo-local skill cleanly into `skills/<name>/` and `evals/<name>/`, validating with `skills-ref`, `skill:check`, and `scan` (use native `apm export-patch` for edits to already-cataloged skills).
 - `task skill:lint [PROJECT=.] [MAX_SKILLS=5]` — Deterministic semantic lint of deployed `.agents/skills/` against target repo manifests (`pyproject.toml`, `uv.lock`, `fnox.toml`, `mise.toml`, `apm.yml`, `.agents/skill-overrides.md`).
 - `task format` — Format tracked YAML, JSON, and Markdown files with Biome.
 - `task check` — Full model-free gate (Biome, catalog, all skills, unit tests, `eval:worktree:check`, `skill-scanner`, `openspec validate --all --strict`, `apm audit --ci`).

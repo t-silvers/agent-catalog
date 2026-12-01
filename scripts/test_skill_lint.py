@@ -78,6 +78,32 @@ class SkillLintTest(unittest.TestCase):
             rc_strict, _ = _run_lint(repo, "--max-skills", "5", "--strict")
             self.assertEqual(rc_strict, 1)
 
+    def test_soft_cap_warning_notes_meta_bundle_expansion(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "apm.yml").write_text(
+                "name: demo\n"
+                "dependencies:\n"
+                "  apm:\n"
+                "    - { name: dbt, marketplace: agent-skills }\n"
+                "    - { name: dev-baseline, marketplace: agent-skills }\n",
+                encoding="utf-8",
+            )
+            for idx in range(7):
+                _write_skill(
+                    repo,
+                    f"bundle-skill-{idx}",
+                    f"---\nname: bundle-skill-{idx}\ndescription: Skill {idx}.\n---\n\n# Body\n",
+                )
+
+            rc, data = _run_lint(repo)
+            self.assertEqual(rc, 0)
+            self.assertEqual(data["counts"]["warnings"], 1)
+            msg = data["findings"][0]["message"]
+            self.assertIn("MAX_SKILLS=5", msg)
+            self.assertIn("2 entries expanded via meta-bundles to 7 deployed skills", msg)
+            self.assertIn("cherry-pick", msg)
+
     def test_detects_broken_harness_syntax_and_argument_hint(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

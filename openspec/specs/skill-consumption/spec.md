@@ -52,15 +52,6 @@ The library SHALL expose `task project:check`, `task project:inventory`, `task p
 - **WHEN** the maintainer runs `task project:check ROOTS=<dir>` or `task project:inventory ROOTS=<dir> GITHUB_OWNER=<owner> QUERY=<skill>`
 - **THEN** `project:check` runs read-only `apm update --dry-run` across both clean and dirty locked consumers (failing loudly on removed skills or broken lockfile provenance), and `project:inventory` lists local consumers and GitHub `apm.yml` matches without modifying any repository.
 
-### Requirement: Reusable read-only CI workflow for standalone consumers
-
-The library SHALL ship `.github/workflows/check-apm-skills.yml` as a strictly read-only (`permissions: contents: read`) reusable `workflow_call` workflow with zero hardcoded consumer names or write tokens, isolating `apm` installation from caller `mise.toml` files and accepting an optional read-only `apm_token` secret for private catalog fetches.
-
-#### Scenario: Standalone consumer opts in to read-only skill checks
-
-- **WHEN** a downstream repository invokes `t-silvers/agent-skills/.github/workflows/check-apm-skills.yml@<ref>` with `permissions: contents: read` (and optional read-only `secrets.apm_token` when the catalog is private)
-- **THEN** the workflow installs the configured `apm` version isolated from caller `mise.toml` config, validates `apm.lock.yaml` via `apm audit --ci` when enabled, runs read-only `apm update --dry-run`, writes the plan to `$GITHUB_STEP_SUMMARY`, and exits non-zero if a removed skill or lockfile error is detected without modifying repository files.
-
 ### Requirement: Publish pure meta-bundles under plugins/
 
 Curated skill groups SHALL live under `plugins/<bundle>/apm.yml` as public-only, hook-free, target-agnostic APM meta-bundles (no `SKILL.md`, no `.apm/` hooks/primitives, and no private repo URLs or sibling paths), referencing cataloged public skills solely via `{ name: <skill>, marketplace: agent-skills }` without duplicating SHAs. `catalog:check` SHALL validate local skills or pure meta-bundles offline, and `biome.json` SHALL include `plugins/*/apm.yml`.
@@ -114,12 +105,17 @@ After coordinated downstream consumer `apm.yml` trims confirm zero remaining ref
 
 ### Requirement: Deterministic semantic linting of deployed consumer skills
 
-The library SHALL ship stdlib Python CLI `scripts/skill_lint.py` wired to `task skill:lint` (`PROJECT=.`, `MAX_SKILLS=5`) checking deployed `.agents/skills/*/SKILL.md` against repo manifests for active-skill cap warnings, non-portable harness syntax, Ruff `TID251` banned-API conflicts, `pip`/`uv.lock` and plaintext-secret/`fnox` conflicts, self-contradictory `modal skills update` text, and compatibility frontmatter while honoring `.agents/skill-overrides.md` waivers.
+The library SHALL ship stdlib Python CLI `scripts/skill_lint.py` wired to `task skill:lint` (`PROJECT=.`, `MAX_SKILLS=5`) checking deployed `.agents/skills/*/SKILL.md` against repo manifests for active-skill cap and bundle-expansion warnings, non-portable harness syntax, Ruff `TID251` banned-API conflicts, `uv`/`fnox`/`modal` conflicts, and compatibility frontmatter while honoring `.agents/skill-overrides.md` waivers.
 
 #### Scenario: Linting a consumer repository with conflicting deployed skills
 
 - **WHEN** the maintainer runs `task skill:lint PROJECT=<repo>` against a `uv.lock` Python repository banning `unittest.mock` via Ruff `TID251` that deploys `ludo-python-testing`, `duckdb-query`, `untitled-data-dlt`, or more than `MAX_SKILLS` skills without waivers
 - **THEN** `scripts/skill_lint.py` reports the soft cap warning, non-portable slash/argument syntax errors, banned-API conflict, and `uv`/`pip` conflict read-only without mutating `<repo>` and exits non-zero
+
+#### Scenario: Reporting coarse bundle expansion in skill-count-cap warnings
+
+- **WHEN** a project's `apm.yml` declares fewer entries than the deployed skill count under `.agents/skills/` (for example, 2 bundles expanding to 7 skills against default `MAX_SKILLS=5`)
+- **THEN** `scripts/skill_lint.py` emits a `skill-count-cap` warning noting that `apm.yml` entries expanded via meta-bundles beyond `MAX_SKILLS=5` and recommending trimming bundles or cherry-picking individual skills
 
 #### Scenario: Honoring explicit waivers in .agents/skill-overrides.md
 
@@ -143,3 +139,26 @@ The catalog SHALL remove `openai-harness-engineer` from `skills/`, `evals/`, `ap
 
 - **WHEN** the maintainer runs `task agy:plugin:check` (or `task check`)
 - **THEN** `scripts/build_agy_plugin.py` compiles `.build/agy-plugins/agent-roles/` with `plugin.json`, root `hooks.json`, `rules/AGENTS.md`, glob rules (`lean`, `notebooks`, `reports`), all 5 verbatim role skills, and read-only native subagents (`critic`, `architect`), passing `agy plugin validate --strict` with zero errors or warnings
+
+### Requirement: Coarse public stack meta-bundles under plugins/
+
+`apm.yml` SHALL publish 9 additional pure, public-only, hook-free, target-agnostic meta-bundles under `plugins/<bundle>/apm.yml`—`dbt` (4), `dbt-platform` (5), `docker` (4), `docker-sandboxes` (3), `docker-agent` (3), `lean` (4), `mathlib` (5), `astral` (2), and `dev-baseline` (3)—each containing at most 5 skills referenced via `{ name, marketplace: agent-skills }`, while keeping niche and quarantined upstream skills (including `untitled-data-dlt*`) unbundled.
+
+#### Scenario: Install a coarse stack bundle without quarantined upstream skills
+
+- **WHEN** a consumer project declares `t-silvers/agent-skills` as `agent-skills` and adds `{ name: dbt, marketplace: agent-skills }` or `{ name: dev-baseline, marketplace: agent-skills }` in `apm.yml` and runs bare `apm install`
+- **THEN** APM resolves only the bundle's `<= 5` member skills from `marketplace.json` with zero hooks and without deploying unbundled or quarantined skills such as `untitled-data-dlt`
+
+#### Scenario: Validate all coarse stack bundles offline
+
+- **WHEN** the maintainer or CI runs `task check`
+- **THEN** `biome ci .` and `task catalog:check` validate every `plugins/*/apm.yml` offline, confirming each bundle declares only cataloged public skills via `marketplace: agent-skills` with no `SKILL.md` or `.apm/` directory
+
+### Requirement: Global skill-manager catalog entry without duplicate role loading
+
+`apm.yml` SHALL catalog `skill-manager` (`./skills/skill-manager`) for global control-plane installation (`~/.apm/apm.yml` with `apm install -g`) while keeping `roles` out of global APM installs so Antigravity's native `agent-roles` plugin and Codex `~/.agents/skills/` symlinks never double-load role skills.
+
+#### Scenario: Equip global control plane with skill-manager only
+
+- **WHEN** a workstation registers `t-silvers/agent-skills` in `~/.apm/marketplaces.json` and installs only `skill-manager` via `~/.apm/apm.yml` and `apm install -g`
+- **THEN** `skill-manager` is available globally to guide declarative project `apm.yml` authoring while `roles` remains unmanaged by global APM

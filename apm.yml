@@ -1,5 +1,5 @@
 name: agent-skills
-version: 0.3.1
+version: 0.4.0
 description: Personal APM catalog for authored and reviewed Agent Skills
 author: t-silvers
 license: UNLICENSED
@@ -21,6 +21,7 @@ devDependencies:
     - ./skills/my-skill-creator
     - ./skills/oss-community-docs
     - ./skills/simplifier
+    - ./skills/skill-manager
     - ./skills/taskfile-authoring
     - ./skills/technical-docs
     - ./skills/test-and-ci-scoping
@@ -66,6 +67,9 @@ marketplace:
     - name: simplifier
       description: Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.
       source: ./skills/simplifier
+    - name: skill-manager
+      description: Equip consumer repos declaratively via apm.yml, coarse meta-bundles, apm export-patch, and task skill:promote.
+      source: ./skills/skill-manager
     - name: taskfile-authoring
       description: Write, review, refactor, and lint Go Task Taskfile.yml workflows.
       source: ./skills/taskfile-authoring
@@ -78,12 +82,39 @@ marketplace:
     - name: verifier
       description: Execute deterministic verification checks and health ratchets, classifying pass, retryable domain failure, or exit-2 breach.
       source: ./skills/verifier
+    - name: astral
+      description: Astral Python toolchain skills (uv package/project management and ty static type checking).
+      source: ./plugins/astral
+    - name: dbt
+      description: Core dbt analytics engineering workflow skills (modeling, unit tests, CLI execution, documentation).
+      source: ./plugins/dbt
+    - name: dbt-platform
+      description: dbt platform and operations skills (semantic layer, MCP server, information schema, job triage, state).
+      source: ./plugins/dbt-platform
+    - name: dev-baseline
+      description: Everyday project engineering baseline skills (mise toolchains, Go Task Taskfiles, test and CI scoping).
+      source: ./plugins/dev-baseline
+    - name: docker
+      description: Core Docker authoring and safety skills (project foundations, build strategies, Compose patterns, destructive guardrails).
+      source: ./plugins/docker
+    - name: docker-agent
+      description: Docker Agent workflow skills (configuration, local execution, deployment).
+      source: ./plugins/docker-agent
+    - name: docker-sandboxes
+      description: Docker Sandboxes workflow skills (lifecycle, network credentials, sandbox kit v3).
+      source: ./plugins/docker-sandboxes
     - name: docs
       description: Curated documentation skills for personal and internal repositories (technical docs, legacy docs, AGENTS.md).
       source: ./plugins/docs
     - name: genomics
       description: Curated AlphaGenome and human genetics database skills from google-deepmind/science-skills.
       source: ./plugins/genomics
+    - name: lean
+      description: Core Lean 4 development skills (setup, theorem proving, minimal working examples, regression bisecting).
+      source: ./plugins/lean
+    - name: mathlib
+      description: Mathlib and upstream Lean contribution skills (build, PR workflow, review, Lean PRs, nightly testing).
+      source: ./plugins/mathlib
     - name: oss-docs
       description: Curated documentation and OSS community-health skills for public open-source repositories.
       source: ./plugins/oss-docs

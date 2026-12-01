@@ -29,7 +29,7 @@ flowchart LR
 
 ## Equip a project with skills
 
-In your target project's root, declare this GitHub repository as a marketplace under the alias `agent-skills` in `apm.yml` and list individual skills or curated `plugins/` meta-bundles (such as `docs`, `oss-docs`, `scientific-literature`, or `genomics`). APM reads the committed `marketplace.json`, resolves bundle members transitively, and locks exact Git revisions so `apm install --frozen` works on any machine or CI runner—even after you continue editing this library.
+In your target project's root, declare this GitHub repository as a marketplace under the alias `agent-skills` in `apm.yml` and list coarse `plugins/` meta-bundles (`dev-baseline`, `astral`, `dbt`, `dbt-platform`, `docker`, `docker-sandboxes`, `docker-agent`, `lean`, `mathlib`, `docs`, `oss-docs`, `scientific-literature`, `genomics`) or individual skills, then run bare `apm install`. Avoid positional `apm install <pkg>@agent-skills` (APM `v0.39.2` omits `marketplaces:` and writes raw or `file://` URLs into `apm.yml`). APM reads the committed `marketplace.json`, resolves bundle members transitively, and locks exact Git revisions so `apm install --frozen` works on any machine or CI runner—even after you continue editing this library.
 
 ```yaml
 name: my-project
@@ -40,14 +40,13 @@ marketplaces:
     source: t-silvers/agent-skills
 dependencies:
   apm:
-    - { name: taskfile-authoring, marketplace: agent-skills }
-    - { name: mise-usage, marketplace: agent-skills }
-    - { name: awesome-copilot-review-and-refactor, marketplace: agent-skills }
-    # Or install a curated domain meta-bundle in one line:
-    # - { name: docs, marketplace: agent-skills }
-    # - { name: oss-docs, marketplace: agent-skills }
-    # - { name: scientific-literature, marketplace: agent-skills }
-    # - { name: genomics, marketplace: agent-skills }
+    # Install coarse stack bundles (<= 5 skills each; keep total deployed skills lean):
+    - { name: dev-baseline, marketplace: agent-skills }
+    - { name: astral, marketplace: agent-skills }
+    # Other stack bundles: dbt, dbt-platform, docker, docker-sandboxes, docker-agent,
+    # lean, mathlib, docs, oss-docs, scientific-literature, genomics.
+    # Or cherry-pick individual skills:
+    # - { name: modal, marketplace: agent-skills }
 ```
 
 ### Public base catalog vs. private packages & GUI plugins
@@ -81,10 +80,12 @@ For previewing unreleased local edits in another project before pushing, point `
 
 ## Author a library skill
 
-1. Scaffold the runtime bundle (`skills/<name>/`) and eval dataset (`evals/<name>/`):
+1. Scaffold the runtime bundle (`skills/<name>/`) and eval dataset (`evals/<name>/`)—or graduate a proven repo-local skill directly with `task skill:promote SRC=<path>`:
 
    ```sh
    task new NAME=my-skill
+   # Or graduate an existing repo-local skill:
+   task skill:promote SRC=../my-project/.agents/skills/my-skill
    ```
 
 2. Edit `skills/my-skill/SKILL.md` (keep runtime bundles clean—only `SKILL.md`, `references/`, `scripts/`, `assets/`) and optionally add behavioral cases in `evals/my-skill/evals.json` (an empty `"evals": []` passes checks so new drafts are never blocked).

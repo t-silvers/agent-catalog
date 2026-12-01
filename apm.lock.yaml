@@ -1,5 +1,5 @@
 lockfile_version: '4'
-apm_version: 0.38.1
+apm_version: 0.39.2
 manifest_targets:
 - antigravity
 - codex
@@ -170,7 +170,7 @@ dependencies:
   - .agents/skills/my-skill-creator/references/using-scripts.md
   - .agents/skills/my-skill-creator/scripts/update.sh
   deployed_file_hashes:
-    .agents/skills/my-skill-creator/SKILL.md: sha256:69ae0c08a8967a4757b7f86ac3e8632b7cde6b7ebe7604da3c4bea49871f33d3
+    .agents/skills/my-skill-creator/SKILL.md: sha256:0fb2af632eb234b12dfef80bd3735e4edabfa9b821070ef63eb866158819d752
     .agents/skills/my-skill-creator/assets/promptfooconfig.yaml: sha256:b70dffce79c479160ae22ce3e6a3920542c238e3b60aa8b279717539ad408fa1
     .agents/skills/my-skill-creator/assets/update.sh: sha256:c1efd2acdf70ca14c2b3adcb77fccfeb4c8b4c4568c706ff41b09bf07ed9d1dd
     .agents/skills/my-skill-creator/references/best-practices.md: sha256:f176904160b69baf4dc1de4972303512ce1dfc0da9770df49485d0a764b6195b
@@ -183,7 +183,7 @@ dependencies:
     .agents/skills/my-skill-creator/scripts/update.sh: sha256:4f078722aa5abe9a3150b4e424fa37805e8e171a5daf57bdb37824b187a58ac9
   source: local
   local_path: ./skills/my-skill-creator
-  content_hash: sha256:5d33b63a5d0590ac457b65f154e3bf53f09dba8fed550c8786553af2340bdd01
+  content_hash: sha256:ec6d37282ac496bb07444d0965d5bdf9bb443d5ca75e9a5504b649534082aae6
   is_dev: true
 - repo_url: _local/oss-community-docs
   name: oss-community-docs
@@ -214,6 +214,19 @@ dependencies:
   source: local
   local_path: ./skills/simplifier
   content_hash: sha256:fa5827cb6952eafc1076e9af7d76d3cd8b495318bec064c46cf32985a99d0ac8
+  is_dev: true
+- repo_url: _local/skill-manager
+  name: skill-manager
+  version: unknown
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/skill-manager
+  - .agents/skills/skill-manager/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/skill-manager/SKILL.md: sha256:94fe4d14a792eebccf535cdc613139f3d97ef2a9e07c3c1afe08d7d1be502cad
+  source: local
+  local_path: ./skills/skill-manager
+  content_hash: sha256:722c413a5d8720227274da0e1e84316f850227adbe8596d810e3f44603f80544
   is_dev: true
 - repo_url: _local/taskfile-authoring
   name: taskfile-authoring
@@ -334,7 +347,7 @@ dependencies:
     .agents/skills/apm-usage/package-authoring.md: sha256:309b3be71607ecec02a3c2e5285c69406ea579fe53577d4d21719959166ab79a
     .agents/skills/apm-usage/troubleshooting.md: sha256:26eaafcebbffa717f8795a42786699b084532b3d9d045fd9f01316f530597a9f
     .agents/skills/apm-usage/workflow.md: sha256:25ae5d0195f37a3afd03cd11b4109557ad09301f7d728cfa1d7704e8433189b4
-    .codex/agents/apm-expert.toml: sha256:a58535be6e267e6f167fe3f2d7af7f295a3a981457246b1f4f33c4c028e31a77
+    .codex/agents/apm-expert.toml: sha256:790d4d7c5ca5f83d38ef1555e95d8411788818b21c4dacbe77e307cbcc69e74c
   content_hash: sha256:2032febd040cab2c1665e0389f061a93ee72c6a591d0f15b5de72eece9dd292c
   is_dev: true
   declared_license: Apache-2.0
@@ -804,7 +817,7 @@ deployments:
   owners:
   - ./skills/my-skill-creator
   active_owner: ./skills/my-skill-creator
-  content_hash: sha256:69ae0c08a8967a4757b7f86ac3e8632b7cde6b7ebe7604da3c4bea49871f33d3
+  content_hash: sha256:0fb2af632eb234b12dfef80bd3735e4edabfa9b821070ef63eb866158819d752
 - kind: project-relative
   target: antigravity
   value: .agents/skills/my-skill-creator/assets/promptfooconfig.yaml
@@ -949,6 +962,24 @@ deployments:
   - ./skills/simplifier
   active_owner: ./skills/simplifier
   content_hash: sha256:110edc868316b7d2d49ae49c6fadf00424d43b2c15209c2438f2f90a04b6e403
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/skill-manager
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/skill-manager
+  active_owner: ./skills/skill-manager
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/skill-manager/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/skill-manager
+  active_owner: ./skills/skill-manager
+  content_hash: sha256:94fe4d14a792eebccf535cdc613139f3d97ef2a9e07c3c1afe08d7d1be502cad
 - kind: project-relative
   target: antigravity
   value: .agents/skills/taskfile-authoring
@@ -1182,4 +1213,4 @@ deployments:
   owners:
   - microsoft/apm/packages/apm-guide
   active_owner: microsoft/apm/packages/apm-guide
-  content_hash: sha256:a58535be6e267e6f167fe3f2d7af7f295a3a981457246b1f4f33c4c028e31a77
+  content_hash: sha256:790d4d7c5ca5f83d38ef1555e95d8411788818b21c4dacbe77e307cbcc69e74c

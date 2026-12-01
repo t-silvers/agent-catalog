@@ -1,0 +1,11 @@
+name: docker-agent
+version: 0.1.0
+description: Docker Agent workflow skills (configuration, local execution, deployment).
+dependencies:
+  apm:
+    - name: docker-agent-config
+      marketplace: agent-skills
+    - name: docker-agent-run
+      marketplace: agent-skills
+    - name: docker-agent-deploy
+      marketplace: agent-skills

@@ -61,6 +61,11 @@
       "source": "./skills/simplifier"
     },
     {
+      "name": "skill-manager",
+      "description": "Equip consumer repos declaratively via apm.yml, coarse meta-bundles, apm export-patch, and task skill:promote.",
+      "source": "./skills/skill-manager"
+    },
+    {
       "name": "taskfile-authoring",
       "description": "Write, review, refactor, and lint Go Task Taskfile.yml workflows.",
       "source": "./skills/taskfile-authoring"
@@ -81,6 +86,48 @@
       "source": "./skills/verifier"
     },
     {
+      "name": "astral",
+      "description": "Astral Python toolchain skills (uv package/project management and ty static type checking).",
+      "version": "0.1.0",
+      "source": "./plugins/astral"
+    },
+    {
+      "name": "dbt",
+      "description": "Core dbt analytics engineering workflow skills (modeling, unit tests, CLI execution, documentation).",
+      "version": "0.1.0",
+      "source": "./plugins/dbt"
+    },
+    {
+      "name": "dbt-platform",
+      "description": "dbt platform and operations skills (semantic layer, MCP server, information schema, job triage, state).",
+      "version": "0.1.0",
+      "source": "./plugins/dbt-platform"
+    },
+    {
+      "name": "dev-baseline",
+      "description": "Everyday project engineering baseline skills (mise toolchains, Go Task Taskfiles, test and CI scoping).",
+      "version": "0.1.0",
+      "source": "./plugins/dev-baseline"
+    },
+    {
+      "name": "docker",
+      "description": "Core Docker authoring and safety skills (project foundations, build strategies, Compose patterns, destructive guardrails).",
+      "version": "0.1.0",
+      "source": "./plugins/docker"
+    },
+    {
+      "name": "docker-agent",
+      "description": "Docker Agent workflow skills (configuration, local execution, deployment).",
+      "version": "0.1.0",
+      "source": "./plugins/docker-agent"
+    },
+    {
+      "name": "docker-sandboxes",
+      "description": "Docker Sandboxes workflow skills (lifecycle, network credentials, sandbox kit v3).",
+      "version": "0.1.0",
+      "source": "./plugins/docker-sandboxes"
+    },
+    {
       "name": "docs",
       "description": "Curated documentation skills for personal and internal repositories (technical docs, legacy docs, AGENTS.md).",
       "version": "0.2.0",
@@ -91,6 +138,18 @@
       "description": "Curated AlphaGenome and human genetics database skills from google-deepmind/science-skills.",
       "version": "0.1.0",
       "source": "./plugins/genomics"
+    },
+    {
+      "name": "lean",
+      "description": "Core Lean 4 development skills (setup, theorem proving, minimal working examples, regression bisecting).",
+      "version": "0.1.0",
+      "source": "./plugins/lean"
+    },
+    {
+      "name": "mathlib",
+      "description": "Mathlib and upstream Lean contribution skills (build, PR workflow, review, Lean PRs, nightly testing).",
+      "version": "0.1.0",
+      "source": "./plugins/mathlib"
     },
     {
       "name": "oss-docs",

@@ -1,6 +1,6 @@
 [tools]
 antigravity-cli = "latest"
-apm = "0.38.1"
+apm = "0.39.2"
 biome = "latest"
 codex = "latest"
 gh = "latest"

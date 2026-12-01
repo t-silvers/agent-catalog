@@ -527,11 +527,24 @@ def _check_skill_count(
 ) -> list[Finding]:
     if len(skills) <= max_skills:
         return []
-    apm_note = (
-        f" (apm.yml declares {profile.apm_declared_count} entries)"
-        if profile.apm_declared_count is not None
-        else ""
-    )
+    if profile.apm_declared_count is not None and profile.apm_declared_count < len(skills):
+        apm_note = (
+            f" (apm.yml declares {profile.apm_declared_count} entries expanded via "
+            f"meta-bundles to {len(skills)} deployed skills)"
+        )
+        advice = (
+            "trim overlapping coarse meta-bundles or cherry-pick individual skills to reduce "
+            "context bloat."
+        )
+    else:
+        apm_note = (
+            f" (apm.yml declares {profile.apm_declared_count} entries)"
+            if profile.apm_declared_count is not None
+            else ""
+        )
+        advice = (
+            "trim low-value skills or overlapping coarse meta-bundles to reduce context bloat."
+        )
     return [
         Finding(
             rule="skill-count-cap",
@@ -540,7 +553,7 @@ def _check_skill_count(
             file=".agents/skills",
             message=(
                 f"{len(skills)} active deployed skills exceed soft cap MAX_SKILLS={max_skills}"
-                f"{apm_note}; trim low-value or conflicting skills to reduce context bloat."
+                f"{apm_note}; {advice}"
             ),
         )
     ]

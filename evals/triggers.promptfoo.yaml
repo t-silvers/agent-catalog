@@ -23,6 +23,7 @@ prompts:
       - my-skill-creator: Use when creating, updating, reviewing, or evaluating Agent Skills in the agent-skills catalog, or adding reviewed upstream skills to its APM marketplace. Do not use for unrelated project code outside skill authoring.
       - oss-community-docs: Use when creating or auditing public open-source community, governance, and repository health files (CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, SUPPORT.md, issue/PR templates, GOVERNANCE.md, SPDX license hygiene). Do not use for personal/private repo READMEs, product tutorials/references/runbooks, ADRs, AGENTS.md, or OpenSpec changes.
       - simplifier: Use after tests pass to simplify, deduplicate, and reduce structural complexity strictly within the current branch diff without changing observable behavior. Do not use for implementing new features, fixing failing tests, writing architectural specs, or issuing review verdicts.
+      - skill-manager: Use when equipping a consumer project with APM skills or meta-bundles from t-silvers/agent-skills, editing project apm.yml, running apm install/update/audit/export-patch, or graduating a repo-local skill into the catalog. Do not use for authoring, reviewing, or evaluating skills inside agent-skills itself.
       - taskfile-authoring: Use when writing, reviewing, refactoring, or linting Go Task Taskfiles (Taskfile.yml). Do not use for Make, Just, mise tasks, or migrating other task runners unless explicitly asked.
       - technical-docs: Use when writing, structuring, auditing, or rewriting user- or developer-facing technical documentation (README, quickstart, tutorial, how-to, concept, reference, troubleshooting, runbook, changelog, release notes). Do not use for OSS community/governance files (CONTRIBUTING, SECURITY, Code of Conduct), full legacy-codebase doc reconstruction campaigns, ADRs, AGENTS.md, or OpenSpec specs/changes.
       - test-and-ci-scoping: Use when auditing, profiling, scoping, or hardening test suites, verification tiers, or CI gates (fast-vs-integration splits, startup/import overhead, multi-agent concurrency caps, flaky worktree isolation, safe CI path filtering). Do not use for writing individual test assertions/fixtures/mocks, editing AGENTS.md maps, or authoring OpenSpec changes.
@@ -286,3 +287,17 @@ tests:
     assert:
       - type: equals
         value: my-skill-creator
+
+  - description: routes consumer apm.yml bundle equipping to skill-manager rather than my-skill-creator
+    vars:
+      request: Add the `dbt` and `astral` meta-bundles from `t-silvers/agent-skills` to this consumer project's `apm.yml`, install them declaratively, and verify with `apm audit --ci`.
+    assert:
+      - type: equals
+        value: skill-manager
+
+  - description: routes graduating a repo-local skill and exporting APM patches to skill-manager
+    vars:
+      request: Graduate our repo-local `.agents/skills/pipeline-ops/` skill into `agent-skills` via `task skill:promote` and export our local patch with `apm export-patch`.
+    assert:
+      - type: equals
+        value: skill-manager

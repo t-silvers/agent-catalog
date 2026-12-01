@@ -59,3 +59,17 @@ The library SHALL provide a `nono` (`v0.82.0`) worktree A/B harness under `evals
 
 - **WHEN** the maintainer runs `task eval:worktree:run` (using `--runner fake`, `--dry-run`, or an explicit on-demand coding CLI runner) and bare baseline already passes every positive fixture passed by Condition B (0% lift) with zero regressions
 - **THEN** the report records per-arm oracle pass/fail, wall time, and diff size (excluding `.agents/`), marks the skill `RETIRE_CANDIDATE` (`retire_candidate: true`) so the skill can be retired/demoted or its fixtures hardened, and exits non-zero whenever Condition B regresses on any positive or negative-control fixture.
+
+### Requirement: Graduate repo-local skills into the catalog via task skill:promote
+
+`Taskfile.yml` SHALL expose pure Go Task target `skill:promote` accepting `SRC=<path>` (and optional kebab-case `NAME`) that validates `<SRC>` with `skills-ref validate`, copies only clean runtime files (`SKILL.md` and optional `references/`, `scripts/`, `assets/`) into `skills/<name>/` without overwriting an existing skill, scaffolds `evals/<name>/evals.json` via `new:eval`, runs `skill:check` and `scan`, and prints follow-up catalog steps.
+
+#### Scenario: Promote a valid repo-local skill into agent-skills
+
+- **WHEN** the maintainer runs `task skill:promote SRC=/path/to/local-skill` against a directory containing a valid `SKILL.md`
+- **THEN** Task validates the source bundle, copies only clean runtime files into `skills/<name>/`, creates starter `evals/<name>/evals.json`, passes `task skill:check NAME=<name>` and `task scan`, and prints the `apm.yml` + `task catalog:build` next steps
+
+#### Scenario: Refuse to overwrite an existing catalog skill or promote missing SKILL.md
+
+- **WHEN** `task skill:promote` is called with a `SRC` lacking `SKILL.md` or a `NAME` that already exists under `skills/<name>/SKILL.md`
+- **THEN** Task fails in preconditions before modifying `skills/` or `evals/`

@@ -15,6 +15,7 @@ Run `task browse` from the library root to list all cataloged skills (authored a
 | [my-skill-creator](my-skill-creator/SKILL.md)         | Author, review, and evaluate skills in this catalog.                                                                                     |
 | [oss-community-docs](oss-community-docs/SKILL.md)     | Author and audit public open-source community, governance, and repository health files.                                                  |
 | [simplifier](simplifier/SKILL.md)                     | Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.                          |
+| [skill-manager](skill-manager/SKILL.md)               | Equip consumer repos declaratively via `apm.yml`, coarse meta-bundles, `apm export-patch`, and `task skill:promote`.                     |
 | [taskfile-authoring](taskfile-authoring/SKILL.md)     | Write, review, and lint Go Task `Taskfile.yml` workflows.                                                                                |
 | [technical-docs](technical-docs/SKILL.md)             | Author, structure, audit, and rewrite posture-aware technical docs (Diátaxis, TGDP, Google style).                                       |
 | [test-and-ci-scoping](test-and-ci-scoping/SKILL.md)   | Audit and harden test suites, check tiers, and CI gates.                                                                                 |

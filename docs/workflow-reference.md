@@ -36,7 +36,7 @@ task project:update PROJECT="../my-project"
 
 - **Local discovery:** `scripts/sync-consumers.py` matches consumer `apm.yml` files referencing either `source: <owner>/<catalog>` or `marketplace: <catalog-alias>` (covering projects relying on user-level `~/.apm/marketplaces.json`), and skips dirty Git worktrees during `project:update` by default (pass `-- --allow-dirty` to override). Keep machine-local `APM_CONSUMER_ROOTS` and any post-push read-only check wrapper (`task check` -> `git push` -> `task project:check`) in gitignored `Taskfile.local.yml`, which `Taskfile.yml` includes automatically when present. Never run mutating `project:update` automatically inside `git push`.
 - **Pre-removal blast-radius check:** Before removing or renaming a catalog skill, run `task project:inventory GITHUB_OWNER="<owner>" QUERY="<skill>"` (plus local `APM_CONSUMER_ROOTS`) to surface every consumer repo and nested bootstrap template that still references it.
-- **Optional read-only CI check for standalone consumers:** Prefer the public reusable workflow `t-silvers/github-actions/.github/workflows/reusable-apm-check.yml@v0.1.0` (`permissions: contents: read`, zero lockfile writes; `.github/workflows/check-apm-skills.yml` remains in this repository for backwards compatibility with `@v0.3.1`). While `t-silvers/agent-skills` is private, pass an optional read-only fine-grained PAT (`Contents: Read` on `agent-skills`) via `secrets.apm_token` (omit `secrets:` once the catalog is public):
+- **Optional read-only CI check for standalone consumers:** Use the public reusable workflow `t-silvers/github-actions/.github/workflows/reusable-apm-check.yml@v0.2.1` (SHA-pinned; `permissions: contents: read`, default APM `0.39.2`, zero lockfile writes). The legacy `.github/workflows/check-apm-skills.yml` workflow was retired in `v0.4.0`. While `t-silvers/agent-skills` is private, pass an optional read-only fine-grained PAT (`Contents: Read` on `agent-skills`) via `secrets.apm_token` (omit `secrets:` once the catalog is public):
 
 ```yaml
 name: Check APM Skills
@@ -48,7 +48,7 @@ permissions:
   contents: read
 jobs:
   check:
-    uses: t-silvers/github-actions/.github/workflows/reusable-apm-check.yml@v0.1.0
+    uses: t-silvers/github-actions/.github/workflows/reusable-apm-check.yml@9165c5a86d97b3248be3d267c52ca815032ab65d # v0.2.1
     secrets:
       apm_token: ${{ secrets.APM_SKILLS_TOKEN }} # optional; only needed while catalog is private
 ```
@@ -57,7 +57,9 @@ Keep two-layer repositories that mix private packages, sibling local paths, or e
 
 ## Personal vs project scopes
 
+- **Global control plane (`skill-manager` only):** Keep `~/.apm/marketplaces.json` pointing to `t-silvers/agent-skills` (not a local `file://` path) and restrict `~/.apm/apm.yml` strictly to `skill-manager` (bootstrapped opt-in via `task skills:bootstrap` in `agent-stack`). Never install `roles` or domain bundles globally via APM—Antigravity loads roles via its native `agent-roles` plugin (`task agy:plugin:install`) and Codex loads them via `~/.agents/skills/` symlinks.
 - **GUI plugins vs. APM catalog:** Keep personal hosted or OAuth MCP integrations in your GUI harness plugins—for example, keep zero-skill MCPs like `parallel` always enabled and toggle OAuth/skill-heavy plugins like `notion` on demand. Manage all reusable domain skills and `plugins/` meta-bundles per project via `agent-skills` so non-relevant skills do not bloat global context.
+- **Promoting local skills & exporting patches:** Use native `apm export-patch` to export edits made to cataloged skills in a consumer project; use `task skill:promote SRC=<path>` to graduate a proven repo-local skill into `skills/<name>/` and `evals/<name>/`.
 - **APM guide (`apm-usage` skill + Codex `apm-expert` agent):** For user-level use, declare `microsoft/apm/packages/apm-guide#v0.37.0` in `~/.apm/apm.yml` (or `$APM_HOME/apm.yml`) and run `apm install -g --target codex`. For project-level use, declare it in the project's `apm.yml` (this repo tracks it under `devDependencies.apm`).
 - **OpenSpec workflows:** Store your global profile in `~/.config/openspec/config.json` (`openspec config profile`). Run `openspec init --tools codex --scope global` for personal workflows, or use project scope in shared repos.
 - **Scope boundary:** APM policy governs packages installed through APM. Harnesses may still load global skills from `~/.agents/skills/` or `~/.codex/skills/`, and OS/sandbox permissions govern filesystem access.

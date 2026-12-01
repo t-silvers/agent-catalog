@@ -84,6 +84,41 @@ tasks:
         vars:
           NAME: '{{.NAME}}'
 
+  skill:promote:
+    desc: Graduate a repo-local skill into skills/<NAME>/ and evals/<NAME>/ (SRC; optional NAME)
+    requires:
+      vars: [SRC]
+    vars:
+      NAME: '{{.NAME | default (base (clean .SRC))}}'
+    preconditions:
+      - sh: test -f {{printf "%s/SKILL.md" .SRC | shellQuote}}
+        msg: 'Missing SKILL.md at {{.SRC}}/SKILL.md'
+      - sh: printf '%s' {{.NAME | shellQuote}} | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$'
+        msg: 'NAME ({{.NAME}}) must use lowercase letters, digits, and single hyphens.'
+      - sh: test ! -e {{printf "skills/%s/SKILL.md" .NAME | shellQuote}}
+        msg: 'skills/{{.NAME}}/SKILL.md already exists; use apm export-patch for edits to cataloged skills.'
+    cmds:
+      - skills-ref validate {{.SRC | shellQuote}}
+      - |
+        src={{.SRC | shellQuote}}
+        dest={{printf "skills/%s" .NAME | shellQuote}}
+        mkdir -p "$dest"
+        cp "$src/SKILL.md" "$dest/SKILL.md"
+        for sub in references scripts assets; do
+          if [ -d "$src/$sub" ]; then
+            cp -R "$src/$sub" "$dest/$sub"
+          fi
+        done
+      - task: new:eval
+        vars:
+          NAME: '{{.NAME}}'
+      - task: skill:check
+        vars:
+          NAME: '{{.NAME}}'
+      - task: scan
+      - |-
+        printf 'Promoted %s -> skills/%s/\nNext: register under marketplace.packages in apm.yml, then run:\n  task catalog:build && task format && task check\n' {{.SRC | shellQuote}} {{.NAME | shellQuote}}
+
   skill:lint:
     desc: Lint deployed .agents/skills/ semantically against target repo manifests (PROJECT=., MAX_SKILLS=5)
     vars:
