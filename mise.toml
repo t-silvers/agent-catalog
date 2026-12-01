@@ -10,7 +10,7 @@ pre-commit = "latest"
 python = "3.14"
 task = "latest"
 uv = "latest"
-"github:Fission-AI/OpenSpec" = "2"
+"github:Fission-AI/OpenSpec" = { version = "2", github_attestations = false }
 "npm:promptfoo" = "latest"
 "npm:skills" = "latest"
 "pypi:check-jsonschema" = "latest"
