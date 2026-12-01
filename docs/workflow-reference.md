@@ -6,13 +6,9 @@
 
 For normal project installs, declare `source: t-silvers/agent-skills` in the project's `apm.yml` so APM locks portable Git revisions from `marketplace.json`.
 
-To test unreleased local edits from this checkout before pushing, either point a temporary project's `marketplaces` entry at this checkout's `apm.yml` or register it in your user-level APM registry:
+To test unreleased local edits from this checkout before pushing, declare a temporary `marketplaces:` entry in a scratch project's `apm.yml` pointing at this checkout's local `./apm.yml` (or use a throwaway alias—never overwrite your global `agent-skills` alias in `~/.apm/marketplaces.json` with a local `file://` path).
 
-```sh
-apm marketplace add ./apm.yml --name agent-skills --offline
-```
-
-When a project omits `marketplaces`, APM falls back to your user-level registry. When a project declares `agent-skills` explicitly, that declaration takes precedence.
+When a project omits `marketplaces`, APM falls back to your user-level `~/.apm/marketplaces.json` (which should remain pointed at `t-silvers/agent-skills`). When a project declares `agent-skills` explicitly, that declaration takes precedence.
 
 ## Refreshing downstream consumer repos
 
@@ -36,7 +32,7 @@ task project:update PROJECT="../my-project"
 
 - **Local discovery:** `scripts/sync-consumers.py` matches consumer `apm.yml` files referencing either `source: <owner>/<catalog>` or `marketplace: <catalog-alias>` (covering projects relying on user-level `~/.apm/marketplaces.json`), and skips dirty Git worktrees during `project:update` by default (pass `-- --allow-dirty` to override). Keep machine-local `APM_CONSUMER_ROOTS` and any post-push read-only check wrapper (`task check` -> `git push` -> `task project:check`) in gitignored `Taskfile.local.yml`, which `Taskfile.yml` includes automatically when present. Never run mutating `project:update` automatically inside `git push`.
 - **Pre-removal blast-radius check:** Before removing or renaming a catalog skill, run `task project:inventory GITHUB_OWNER="<owner>" QUERY="<skill>"` (plus local `APM_CONSUMER_ROOTS`) to surface every consumer repo and nested bootstrap template that still references it.
-- **Optional read-only CI check for standalone consumers:** Use the public reusable workflow `t-silvers/github-actions/.github/workflows/reusable-apm-check.yml@v0.2.1` (SHA-pinned; `permissions: contents: read`, default APM `0.39.2`, zero lockfile writes). The legacy `.github/workflows/check-apm-skills.yml` workflow was retired in `v0.4.0`. While `t-silvers/agent-skills` is private, pass an optional read-only fine-grained PAT (`Contents: Read` on `agent-skills`) via `secrets.apm_token` (omit `secrets:` once the catalog is public):
+- **Optional read-only CI check for standalone consumers:** Use the public reusable workflow `t-silvers/github-actions/.github/workflows/reusable-apm-check.yml@v0.2.2` (SHA-pinned; `permissions: contents: read`, default APM `0.39.2`, zero lockfile writes). The legacy `.github/workflows/check-apm-skills.yml` workflow was retired in `v0.4.0`. While `t-silvers/agent-skills` is private, prefer a read-only GitHub App (`Contents: Read` on `agent-skills`) via `with.apm_app_repositories: 'agent-skills'` and `secrets.apm_app_client_id` + `secrets.apm_app_private_key` (with `secrets.apm_token` available only as an optional fallback; omit auth secrets once the catalog is public):
 
 ```yaml
 name: Check APM Skills
@@ -48,9 +44,14 @@ permissions:
   contents: read
 jobs:
   check:
-    uses: t-silvers/github-actions/.github/workflows/reusable-apm-check.yml@9165c5a86d97b3248be3d267c52ca815032ab65d # v0.2.1
+    uses: t-silvers/github-actions/.github/workflows/reusable-apm-check.yml@ddaec7689b5ba31db88ea852e7cc9262eec4d28b # v0.2.2
+    with:
+      apm_app_repositories: 'agent-skills'
     secrets:
-      apm_token: ${{ secrets.APM_SKILLS_TOKEN }} # optional; only needed while catalog is private
+      apm_app_client_id: ${{ secrets.APM_APP_CLIENT_ID }} # optional; preferred while catalog is private
+      apm_app_private_key: ${{ secrets.APM_APP_PRIVATE_KEY }}
+      # Optional fallback instead of GitHub App auth:
+      # apm_token: ${{ secrets.APM_SKILLS_TOKEN }}
 ```
 
 Keep two-layer repositories that mix private packages, sibling local paths, or executable/hook approvals on local `task project:check` / `task project:update` rather than public CI workflows.
@@ -60,13 +61,13 @@ Keep two-layer repositories that mix private packages, sibling local paths, or e
 - **Global control plane (`skill-manager` only):** Keep `~/.apm/marketplaces.json` pointing to `t-silvers/agent-skills` (not a local `file://` path) and restrict `~/.apm/apm.yml` strictly to `skill-manager` (bootstrapped opt-in via `task skills:bootstrap` in `agent-stack`). Never install `roles` or domain bundles globally via APM—Antigravity loads roles via its native `agent-roles` plugin (`task agy:plugin:install`) and Codex loads them via `~/.agents/skills/` symlinks.
 - **GUI plugins vs. APM catalog:** Keep personal hosted or OAuth MCP integrations in your GUI harness plugins—for example, keep zero-skill MCPs like `parallel` always enabled and toggle OAuth/skill-heavy plugins like `notion` on demand. Manage all reusable domain skills and `plugins/` meta-bundles per project via `agent-skills` so non-relevant skills do not bloat global context.
 - **Promoting local skills & exporting patches:** Use native `apm export-patch` to export edits made to cataloged skills in a consumer project; use `task skill:promote SRC=<path>` to graduate a proven repo-local skill into `skills/<name>/` and `evals/<name>/`.
-- **APM guide (`apm-usage` skill + Codex `apm-expert` agent):** For user-level use, declare `microsoft/apm/packages/apm-guide#v0.37.0` in `~/.apm/apm.yml` (or `$APM_HOME/apm.yml`) and run `apm install -g --target codex`. For project-level use, declare it in the project's `apm.yml` (this repo tracks it under `devDependencies.apm`).
+- **APM guide (`apm-usage` skill + Codex `apm-expert` agent):** Keep `microsoft/apm/packages/apm-guide#v0.39.2` project-scoped rather than installing it in `~/.apm/apm.yml` (which stays restricted to `skill-manager`). This repo tracks it under `devDependencies.apm`.
 - **OpenSpec workflows:** Store your global profile in `~/.config/openspec/config.json` (`openspec config profile`). Run `openspec init --tools codex --scope global` for personal workflows, or use project scope in shared repos.
 - **Scope boundary:** APM policy governs packages installed through APM. Harnesses may still load global skills from `~/.agents/skills/` or `~/.codex/skills/`, and OS/sandbox permissions govern filesystem access.
 
 ## Curated meta-bundles and two-layer installs
 
-- **Consumer `agent-skills` alias requirement:** Meta-bundles under `plugins/<bundle>/apm.yml` (such as `scientific-literature` and `genomics`) contain no `SKILL.md` or `.apm/` hooks and reference cataloged public skills via `marketplace: agent-skills` without duplicating commit SHAs. Any project installing a meta-bundle must register this catalog under the alias `agent-skills` (in its `apm.yml` `marketplaces:` block or via `apm marketplace add ... --name agent-skills`).
+- **Consumer `agent-skills` alias requirement:** Meta-bundles under `plugins/<bundle>/apm.yml` (such as `scientific-literature` and `genomics`) contain no `SKILL.md` or `.apm/` hooks and reference cataloged public skills via `marketplace: agent-skills` without duplicating commit SHAs. Any project installing a meta-bundle must declare this catalog under the alias `agent-skills` in its `apm.yml` `marketplaces:` block (`source: t-silvers/agent-skills`).
 - **Two-layer public + private installs:** Keep `plugins/` and `marketplace.json` strictly public and hook-free so multi-target `targets: [antigravity, codex]` installs materialize cleanly under `.agents/skills/`. Consume private org or harness packages (such as private harness skills or separate `targets: [codex]` hook packages) directly in the consuming project's `apm.yml` via authenticated Git subdirectory pins or pre-publish sibling local paths (`../<private-repo>/packages/...`) with zero embedded tokens.
 - **Upstream curation and runtime notes:** See [upstream-notes.md](upstream-notes.md) for intentional upstream exclusions, overlapping skill guidance, MCP boundaries, and runtime prerequisites (including `science-*` environment variables and Dagster/`dlt` notes).
 

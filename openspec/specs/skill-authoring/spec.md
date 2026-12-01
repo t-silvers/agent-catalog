@@ -62,14 +62,14 @@ The library SHALL provide a `nono` (`v0.82.0`) worktree A/B harness under `evals
 
 ### Requirement: Graduate repo-local skills into the catalog via task skill:promote
 
-`Taskfile.yml` SHALL expose pure Go Task target `skill:promote` accepting `SRC=<path>` (and optional kebab-case `NAME`) that validates `<SRC>` with `skills-ref validate`, copies only clean runtime files (`SKILL.md` and optional `references/`, `scripts/`, `assets/`) into `skills/<name>/` without overwriting an existing skill, scaffolds `evals/<name>/evals.json` via `new:eval`, runs `skill:check` and `scan`, and prints follow-up catalog steps.
+`Taskfile.yml` SHALL expose `skill:promote` (`SRC=<path>`, optional kebab-case `NAME`) that rejects existing `skills/<name>`, canonicalizes `SRC` vs `<repo>/skills` to reject self-copy, rejects symlinks and forbidden non-runtime artifacts (top-level or nested), stages clean runtime files into `$TMPDIR/<name>` (with cleanup trap) to run `skills-ref validate` before copying into `skills/<name>/`, scaffolds `evals/<name>/evals.json`, and rolls back atomically if `skill:check` or `scan` fails.
 
-#### Scenario: Promote a valid repo-local skill into agent-skills
+#### Scenario: Promote a valid repo-local skill into agent-skills (including NAME override)
 
-- **WHEN** the maintainer runs `task skill:promote SRC=/path/to/local-skill` against a directory containing a valid `SKILL.md`
-- **THEN** Task validates the source bundle, copies only clean runtime files into `skills/<name>/`, creates starter `evals/<name>/evals.json`, passes `task skill:check NAME=<name>` and `task scan`, and prints the `apm.yml` + `task catalog:build` next steps
+- **WHEN** the maintainer runs `task skill:promote SRC=/path/to/local-draft NAME=<name>` against a clean directory whose `SKILL.md` frontmatter `name` matches `<name>`
+- **THEN** Task stages only clean runtime files into `$TMPDIR/.../<name>`, validates the staged directory with `skills-ref validate` before writing to `skills/<name>/`, copies the validated bundle into `skills/<name>/`, creates starter `evals/<name>/evals.json`, passes `task skill:check NAME=<name>` and `task scan`, cleans up the staging directory, and prints the `apm.yml` + `task catalog:build` next steps
 
-#### Scenario: Refuse to overwrite an existing catalog skill or promote missing SKILL.md
+#### Scenario: Refuse existing target, self-copy, or forbidden non-runtime artifacts
 
-- **WHEN** `task skill:promote` is called with a `SRC` lacking `SKILL.md` or a `NAME` that already exists under `skills/<name>/SKILL.md`
-- **THEN** Task fails in preconditions before modifying `skills/` or `evals/`
+- **WHEN** `task skill:promote` is called with a `SRC` lacking `SKILL.md`, a `NAME` that already exists at `skills/<name>`, a `SRC` that resolves inside `<repo>/skills/`, or a `SRC` containing any forbidden non-runtime artifact (`apm.yml`, `.apm`, `evals`, `README.md`, `CHANGELOG.md`, `INSTALLATION_GUIDE.md`, `agents/openai.yaml`) at top level or nested inside `references/`/`scripts/`/`assets/`
+- **THEN** Task fails loudly before modifying `skills/` or `evals/` and cleans up any temporary staging directory

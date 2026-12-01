@@ -95,26 +95,19 @@ tasks:
         msg: 'Missing SKILL.md at {{.SRC}}/SKILL.md'
       - sh: printf '%s' {{.NAME | shellQuote}} | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$'
         msg: 'NAME ({{.NAME}}) must use lowercase letters, digits, and single hyphens.'
-      - sh: test ! -e {{printf "skills/%s/SKILL.md" .NAME | shellQuote}}
-        msg: 'skills/{{.NAME}}/SKILL.md already exists; use apm export-patch for edits to cataloged skills.'
+      - sh: test ! -e {{printf "skills/%s" .NAME | shellQuote}} && test ! -L {{printf "skills/%s" .NAME | shellQuote}}
+        msg: 'skills/{{.NAME}} already exists; use apm export-patch for edits to cataloged skills.'
     cmds:
-      - skills-ref validate {{.SRC | shellQuote}}
       - |
+        set -eu
         src={{.SRC | shellQuote}}
         name={{.NAME | shellQuote}}
         dest="skills/$name"
         eval_dir="evals/$name"
-        had_eval_dir=0
-        if [ -e "$eval_dir" ]; then
-          had_eval_dir=1
-        fi
-        cleanup() {
-          rm -rf "$dest"
-          if [ "$had_eval_dir" -eq 0 ]; then
-            rm -rf "$eval_dir"
-          fi
-        }
-        python3 - "$src" "$dest" "$name" <<'PY'
+        stage="$(mktemp -d "${TMPDIR:-/tmp}/skill-promote.XXXXXX")"
+        trap 'rm -rf "$stage"' EXIT
+        staged_skill="$stage/$name"
+        python3 - "$src" "$staged_skill" "$dest" "$name" <<'PY'
         import shutil
         import sys
         from pathlib import Path
@@ -122,12 +115,25 @@ tasks:
         sys.path.insert(0, "scripts")
         from skill_lint import parse_frontmatter
 
-        src = Path(sys.argv[1])
-        dest = Path(sys.argv[2])
-        name = sys.argv[3]
+        src = Path(sys.argv[1]).resolve()
+        staged = Path(sys.argv[2])
+        dest = Path(sys.argv[3])
+        name = sys.argv[4]
+        repo_skills = Path("skills").resolve()
+
+        if src == repo_skills or src.is_relative_to(repo_skills) or repo_skills.is_relative_to(src):
+            sys.exit(
+                f"Refusing self-copy: SRC ({src}) overlaps {repo_skills}; "
+                "use apm export-patch for edits to cataloged skills."
+            )
+        if dest.exists() or dest.is_symlink():
+            sys.exit(f"{dest} already exists; use apm export-patch for edits to cataloged skills.")
+
         skill_md = src / "SKILL.md"
         if skill_md.is_symlink():
             sys.exit(f"Refusing to promote symlinked SKILL.md: {skill_md}")
+        if not skill_md.is_file():
+            sys.exit(f"Missing SKILL.md at {skill_md}")
         fm, _ = parse_frontmatter(skill_md.read_text(encoding="utf-8"))
         fm_name = str(fm.get("name", "")).strip()
         if fm_name != name:
@@ -135,29 +141,80 @@ tasks:
                 f"Frontmatter name {fm_name!r} in {skill_md} does not match target NAME {name!r}; "
                 "update SKILL.md name or omit NAME."
             )
+
+        forbidden_names = {
+            "apm.yml",
+            ".apm",
+            "evals",
+            "readme.md",
+            "changelog.md",
+            "installation_guide.md",
+        }
+        forbidden_found: list[str] = []
+        for entry in sorted(src.iterdir()):
+            entry_lower = entry.name.lower()
+            if entry_lower in forbidden_names:
+                forbidden_found.append(entry.name)
+            elif entry_lower == "agents" and entry.is_dir():
+                for sub_entry in sorted(entry.iterdir()):
+                    if sub_entry.name.lower() == "openai.yaml":
+                        forbidden_found.append(f"{entry.name}/{sub_entry.name}")
+
         runtime_subs = ("references", "scripts", "assets")
         for sub in runtime_subs:
             sub_path = src / sub
             if sub_path.is_symlink():
                 sys.exit(f"Refusing to promote symlinked directory: {sub_path}")
-            if sub_path.is_dir():
-                for item in sorted(sub_path.rglob("*")):
-                    if item.is_symlink():
-                        sys.exit(f"Refusing to promote symlink inside skill bundle: {item}")
-        dest.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(skill_md, dest / "SKILL.md")
+            if not sub_path.exists():
+                continue
+            if not sub_path.is_dir():
+                sys.exit(f"Refusing to promote non-directory runtime path: {sub_path}")
+            for item in sorted(sub_path.rglob("*")):
+                if item.is_symlink():
+                    sys.exit(f"Refusing to promote symlink inside skill bundle: {item}")
+                rel = item.relative_to(src)
+                lower_parts = tuple(p.lower() for p in rel.parts)
+                if item.name.lower() in forbidden_names or (
+                    len(lower_parts) >= 2 and lower_parts[-2:] == ("agents", "openai.yaml")
+                ):
+                    forbidden_found.append(rel.as_posix())
+
+        if forbidden_found:
+            joined = ", ".join(sorted(set(forbidden_found)))
+            sys.exit(
+                f"Refusing to promote {src}: contains forbidden non-runtime artifact(s): {joined}"
+            )
+
+        staged.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(skill_md, staged / "SKILL.md")
         ignore = shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo", ".DS_Store")
         for sub in runtime_subs:
             sub_path = src / sub
             if sub_path.is_dir():
-                shutil.copytree(sub_path, dest / sub, symlinks=False, ignore=ignore)
+                shutil.copytree(sub_path, staged / sub, symlinks=False, ignore=ignore)
         PY
+        skills-ref validate "$staged_skill"
+        had_eval_dir=0
+        created_eval_json=0
+        if [ -e "$eval_dir" ]; then
+          had_eval_dir=1
+        fi
+        rollback() {
+          rm -rf "$dest"
+          if [ "$had_eval_dir" -eq 0 ]; then
+            rm -rf "$eval_dir"
+          elif [ "$created_eval_json" -eq 1 ]; then
+            rm -f "$eval_dir/evals.json"
+          fi
+        }
+        cp -Rp "$staged_skill" "$dest"
         if [ ! -f "$eval_dir/evals.json" ]; then
           mkdir -p "$eval_dir"
           printf '{\n  "skill_name": "%s",\n  "evals": []\n}\n' "$name" > "$eval_dir/evals.json"
+          created_eval_json=1
         fi
         if ! {{.TASK_EXE | shellQuote}} skill:check NAME="$name" || ! {{.TASK_EXE | shellQuote}} scan; then
-          cleanup
+          rollback
           exit 1
         fi
         printf 'Promoted %s -> skills/%s/\nNext: register under marketplace.packages in apm.yml, then run:\n  task catalog:build && task format && task check\n' "$src" "$name"

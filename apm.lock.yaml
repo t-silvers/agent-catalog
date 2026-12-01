@@ -223,10 +223,10 @@ dependencies:
   - .agents/skills/skill-manager
   - .agents/skills/skill-manager/SKILL.md
   deployed_file_hashes:
-    .agents/skills/skill-manager/SKILL.md: sha256:94fe4d14a792eebccf535cdc613139f3d97ef2a9e07c3c1afe08d7d1be502cad
+    .agents/skills/skill-manager/SKILL.md: sha256:a79a503ea3677d93af1dde1e61874f8f123e5248c5b173f8beee13cea7a40ebb
   source: local
   local_path: ./skills/skill-manager
-  content_hash: sha256:722c413a5d8720227274da0e1e84316f850227adbe8596d810e3f44603f80544
+  content_hash: sha256:e17d4cff9d3a5ee6259db38724c67b40500c6c07cd295f9a2408312912af990b
   is_dev: true
 - repo_url: _local/taskfile-authoring
   name: taskfile-authoring
@@ -317,8 +317,8 @@ dependencies:
 - repo_url: microsoft/apm
   name: apm-guide
   host: github.com
-  resolved_commit: c0c6e25dd6715ec4088cc389fa47d51f16158a88
-  resolved_ref: v0.37.0
+  resolved_commit: 7c7f799310c4333c4584c18a09e2c974c465d9a4
+  resolved_ref: v0.39.2
   version: 1.0.0
   virtual_path: packages/apm-guide
   is_virtual: true
@@ -339,16 +339,16 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/apm-usage/LICENSE: sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
     .agents/skills/apm-usage/SKILL.md: sha256:ea6d9154469f0a482f5dbfa84e7cee83683653fb62735f566cb51bcb44afade7
-    .agents/skills/apm-usage/authentication.md: sha256:246899d3666ace583ea9c8ff3ebf5e2f462681d3d654b36afade8d46d5b1f9da
-    .agents/skills/apm-usage/commands.md: sha256:f6f4c7e99395696d47a3a9e4cf6c3c67f0d2881ed1c3ca61feab96ec7afa6c6a
-    .agents/skills/apm-usage/dependencies.md: sha256:5cec305e36d69690a3e61957406d1c32dc412daba2d89a43567afcc736426eaa
-    .agents/skills/apm-usage/governance.md: sha256:53d2fb881c640d69c75f67732ea15ee38762064c0a321b0ea724e2b4b8d80acb
+    .agents/skills/apm-usage/authentication.md: sha256:8b6f6e4eb6ee7d8360beadf1a166a6225c53a1488274cc502623d281069e38ae
+    .agents/skills/apm-usage/commands.md: sha256:0d87c7735aca16aa8215b4a53a556c292145feef7356558922bdaa534dcf07ee
+    .agents/skills/apm-usage/dependencies.md: sha256:b1b687c45332fa73660af61d547dd4fb0e79ddb2d6ec03e0ed8c42f9f3f125f3
+    .agents/skills/apm-usage/governance.md: sha256:9ac6d8eefbb1a08372056ccd02ad12d28d5944bc5c958ca5b85e01ed8bdaaee7
     .agents/skills/apm-usage/installation.md: sha256:a8d33ceeb41626d809ed07e0cdd16ba74f0510b5842bab64b7f6dc3e3fdb1057
-    .agents/skills/apm-usage/package-authoring.md: sha256:309b3be71607ecec02a3c2e5285c69406ea579fe53577d4d21719959166ab79a
-    .agents/skills/apm-usage/troubleshooting.md: sha256:26eaafcebbffa717f8795a42786699b084532b3d9d045fd9f01316f530597a9f
-    .agents/skills/apm-usage/workflow.md: sha256:25ae5d0195f37a3afd03cd11b4109557ad09301f7d728cfa1d7704e8433189b4
+    .agents/skills/apm-usage/package-authoring.md: sha256:e6612788640aa234098a4c3a38aeb0859b5ce3a5984e7bc5f474f2893d817b98
+    .agents/skills/apm-usage/troubleshooting.md: sha256:8ccdb12268da67f484706f825f7b5ae8fdb9bc9960defdf4212093d480b36313
+    .agents/skills/apm-usage/workflow.md: sha256:3fd38f78fe8efdd085fe7d82b3f7117c3cb065bf1a722bfa82ee348b7f25cc23
     .codex/agents/apm-expert.toml: sha256:790d4d7c5ca5f83d38ef1555e95d8411788818b21c4dacbe77e307cbcc69e74c
-  content_hash: sha256:2032febd040cab2c1665e0389f061a93ee72c6a591d0f15b5de72eece9dd292c
+  content_hash: sha256:04f74e0cfa17e201e2c8566cfa3847580c5fcb83113ced16e7ae5cb822c23598
   is_dev: true
   declared_license: Apache-2.0
   carried_licenses:
@@ -421,7 +421,7 @@ deployments:
   owners:
   - microsoft/apm/packages/apm-guide
   active_owner: microsoft/apm/packages/apm-guide
-  content_hash: sha256:246899d3666ace583ea9c8ff3ebf5e2f462681d3d654b36afade8d46d5b1f9da
+  content_hash: sha256:8b6f6e4eb6ee7d8360beadf1a166a6225c53a1488274cc502623d281069e38ae
 - kind: project-relative
   target: antigravity
   value: .agents/skills/apm-usage/commands.md
@@ -430,7 +430,7 @@ deployments:
   owners:
   - microsoft/apm/packages/apm-guide
   active_owner: microsoft/apm/packages/apm-guide
-  content_hash: sha256:f6f4c7e99395696d47a3a9e4cf6c3c67f0d2881ed1c3ca61feab96ec7afa6c6a
+  content_hash: sha256:0d87c7735aca16aa8215b4a53a556c292145feef7356558922bdaa534dcf07ee
 - kind: project-relative
   target: antigravity
   value: .agents/skills/apm-usage/dependencies.md
@@ -439,7 +439,7 @@ deployments:
   owners:
   - microsoft/apm/packages/apm-guide
   active_owner: microsoft/apm/packages/apm-guide
-  content_hash: sha256:5cec305e36d69690a3e61957406d1c32dc412daba2d89a43567afcc736426eaa
+  content_hash: sha256:b1b687c45332fa73660af61d547dd4fb0e79ddb2d6ec03e0ed8c42f9f3f125f3
 - kind: project-relative
   target: antigravity
   value: .agents/skills/apm-usage/governance.md
@@ -448,7 +448,7 @@ deployments:
   owners:
   - microsoft/apm/packages/apm-guide
   active_owner: microsoft/apm/packages/apm-guide
-  content_hash: sha256:53d2fb881c640d69c75f67732ea15ee38762064c0a321b0ea724e2b4b8d80acb
+  content_hash: sha256:9ac6d8eefbb1a08372056ccd02ad12d28d5944bc5c958ca5b85e01ed8bdaaee7
 - kind: project-relative
   target: antigravity
   value: .agents/skills/apm-usage/installation.md
@@ -466,7 +466,7 @@ deployments:
   owners:
   - microsoft/apm/packages/apm-guide
   active_owner: microsoft/apm/packages/apm-guide
-  content_hash: sha256:309b3be71607ecec02a3c2e5285c69406ea579fe53577d4d21719959166ab79a
+  content_hash: sha256:e6612788640aa234098a4c3a38aeb0859b5ce3a5984e7bc5f474f2893d817b98
 - kind: project-relative
   target: antigravity
   value: .agents/skills/apm-usage/troubleshooting.md
@@ -475,7 +475,7 @@ deployments:
   owners:
   - microsoft/apm/packages/apm-guide
   active_owner: microsoft/apm/packages/apm-guide
-  content_hash: sha256:26eaafcebbffa717f8795a42786699b084532b3d9d045fd9f01316f530597a9f
+  content_hash: sha256:8ccdb12268da67f484706f825f7b5ae8fdb9bc9960defdf4212093d480b36313
 - kind: project-relative
   target: antigravity
   value: .agents/skills/apm-usage/workflow.md
@@ -484,7 +484,7 @@ deployments:
   owners:
   - microsoft/apm/packages/apm-guide
   active_owner: microsoft/apm/packages/apm-guide
-  content_hash: sha256:25ae5d0195f37a3afd03cd11b4109557ad09301f7d728cfa1d7704e8433189b4
+  content_hash: sha256:3fd38f78fe8efdd085fe7d82b3f7117c3cb065bf1a722bfa82ee348b7f25cc23
 - kind: project-relative
   target: antigravity
   value: .agents/skills/architect
@@ -979,7 +979,7 @@ deployments:
   owners:
   - ./skills/skill-manager
   active_owner: ./skills/skill-manager
-  content_hash: sha256:94fe4d14a792eebccf535cdc613139f3d97ef2a9e07c3c1afe08d7d1be502cad
+  content_hash: sha256:a79a503ea3677d93af1dde1e61874f8f123e5248c5b173f8beee13cea7a40ebb
 - kind: project-relative
   target: antigravity
   value: .agents/skills/taskfile-authoring

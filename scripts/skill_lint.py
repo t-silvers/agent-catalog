@@ -322,27 +322,35 @@ def _count_apm_dependencies(apm_path: Path) -> int | None:
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):
             continue
+        clean = _strip_yaml_comment(stripped)
         indent = len(line) - len(line.lstrip(" "))
         if indent == 0:
-            in_deps = stripped in {"dependencies:", "devDependencies:"}
+            in_deps = clean in {"dependencies:", "devDependencies:"}
             apm_indent = None
             item_indent = None
             continue
         if not in_deps:
             continue
-        if apm_indent is not None and indent <= apm_indent:
+        is_list_item = clean == "-" or stripped.startswith("- ")
+        if apm_indent is not None and (
+            indent < apm_indent
+            or (indent == apm_indent and not is_list_item)
+            or (item_indent is not None and indent < item_indent)
+        ):
             apm_indent = None
             item_indent = None
         if apm_indent is None:
-            if stripped == "apm:" or stripped.startswith("apm: "):
-                rest = stripped[4:].strip()
-                if rest and not rest.startswith("#"):
+            if clean == "apm:" or (
+                clean.startswith("apm:") and (clean[4].isspace() or clean[4] == "[")
+            ):
+                rest = clean[4:].strip()
+                if rest:
                     count += _count_inline_yaml_list(rest)
                 else:
                     apm_indent = indent
                     item_indent = None
             continue
-        if stripped.startswith("- "):
+        if is_list_item:
             if item_indent is None:
                 item_indent = indent
             if indent == item_indent:
@@ -592,7 +600,7 @@ def _check_skill_count(
 ) -> list[Finding]:
     if len(skills) <= max_skills:
         return []
-    if profile.apm_declared_count is not None and profile.apm_declared_count < len(skills):
+    if profile.apm_declared_count is not None and 0 < profile.apm_declared_count < len(skills):
         apm_note = (
             f" (apm.yml declares {profile.apm_declared_count} entries expanded via "
             f"meta-bundles to {len(skills)} deployed skills)"

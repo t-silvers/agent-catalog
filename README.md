@@ -76,7 +76,7 @@ task install NAME=awesome-copilot-review-and-refactor PROJECT=../my-project
 task uninstall NAME=awesome-copilot-review-and-refactor PROJECT=../my-project
 ```
 
-For previewing unreleased local edits in another project before pushing, point `source` at your local `./apm.yml` or register it explicitly (see [docs/workflow-reference.md](docs/workflow-reference.md#local-preview-and-registration)).
+For previewing unreleased local edits in a scratch project before pushing, point a temporary project `marketplaces:` entry at your local `./apm.yml` without modifying `~/.apm/marketplaces.json` (see [docs/workflow-reference.md](docs/workflow-reference.md#local-preview-and-registration)).
 
 ## Author a library skill
 

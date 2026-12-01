@@ -135,6 +135,49 @@ class SkillLintTest(unittest.TestCase):
                 data_inline["findings"][0]["message"],
             )
 
+            # Compact YAML (list items at the same indent as `apm:`) with trailing sibling key
+            # and bare `-` list items must also count entries accurately without overcounting.
+            (repo / "apm.yml").write_text(
+                "name: demo\n"
+                "dependencies:\n"
+                "  apm:\n"
+                "  - name: dbt\n"
+                "    marketplace: agent-skills\n"
+                "    tags:\n"
+                "    - nested-ignore\n"
+                "  -\n"
+                "    name: dev-baseline\n"
+                "    marketplace: agent-skills\n"
+                "  mcp:\n"
+                "  - name: unrelated-mcp\n",
+                encoding="utf-8",
+            )
+            rc_compact, data_compact = _run_lint(repo)
+            self.assertEqual(rc_compact, 0)
+            self.assertIn(
+                "2 entries expanded via meta-bundles to 7 deployed skills",
+                data_compact["findings"][0]["message"],
+            )
+
+    def test_soft_cap_warning_zero_declared_deps_no_false_bundle_expansion(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            for idx in range(6):
+                _write_skill(
+                    repo,
+                    f"local-skill-{idx}",
+                    f"---\nname: local-skill-{idx}\ndescription: Skill {idx}.\n---\n\n# Body\n",
+                )
+
+            for apm_content in ("name: demo\n", "name: demo\ndependencies:\n  apm: []\n"):
+                (repo / "apm.yml").write_text(apm_content, encoding="utf-8")
+                rc, data = _run_lint(repo)
+                self.assertEqual(rc, 0)
+                self.assertEqual(data["counts"]["warnings"], 1)
+                msg = data["findings"][0]["message"]
+                self.assertIn("apm.yml declares 0 entries", msg)
+                self.assertNotIn("expanded via meta-bundles", msg)
+
     def test_detects_broken_harness_syntax_and_argument_hint(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

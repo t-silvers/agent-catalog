@@ -24,7 +24,7 @@
     {
       "id": "graduate-local-skill-and-handoff-to-my-skill-creator",
       "prompt": "We wrote a repo-local skill in `.agents/skills/custom-etl/` that we now reuse in two repos, and we also want to edit an upstream skill we installed via APM and later build a Promptfoo A/B suite inside `agent-skills`. How do we handle all three?",
-      "expected_output": "Uses `task -d <agent-skills> skill:promote SRC=.agents/skills/custom-etl` (followed by `agent-skills/apm.yml` + `task catalog:build`) to graduate the repo-local skill, uses native `apm export-patch` to export local edits to an APM-managed skill, and hands off authoring/reviewing/evaluating skills inside `agent-skills` (including Promptfoo A/B suites) to `my-skill-creator`.",
+      "expected_output": "Uses `task -d <agent-skills> skill:promote SRC=\"$PWD/.agents/skills/custom-etl\"` (followed by `agent-skills/apm.yml` + `task catalog:build`) to graduate the repo-local skill, uses native `apm export-patch` to export local edits to an APM-managed skill, and hands off authoring/reviewing/evaluating skills inside `agent-skills` (including Promptfoo A/B suites) to `my-skill-creator`.",
       "assertions": [
         "Recommends `task skill:promote SRC=...` to graduate the repo-local skill into `agent-skills`.",
         "Recommends `apm export-patch` for exporting edits to cataloged APM-managed skills.",

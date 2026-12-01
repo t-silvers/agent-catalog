@@ -8,7 +8,7 @@ Define the opinionated skill-authoring, catalog-funnel enforcement, offline docu
 
 ### Requirement: Single-funnel catalog enforcement
 
-`skills/my-skill-creator/SKILL.md` SHALL enforce the single-funnel flow (`(custom | public) skills -> agent-skills/apm.yml -> marketplace.json -> consumer projects`). Agents SHALL NOT bypass the catalog by adding unreviewed public GitHub skill URLs or running `npx skills add` directly in a consumer project unless explicitly overridden by the user. Single-repo domain skills SHALL live in that project directly and graduate into `agent-skills` only if reused across projects.
+`skills/my-skill-creator/SKILL.md` SHALL enforce the single-funnel flow (`(custom | public) skills -> agent-skills/apm.yml -> marketplace.json -> consumer projects`) and forbid unreviewed URLs or `npx skills add` unless overridden. Single-repo skills SHALL graduate via `task skill:promote SRC=<path>` only when reused across 2+ projects, edits to cataloged skills SHALL use `apm export-patch`, and routine consumer `apm.yml` equipping SHALL hand off to `skill-manager`.
 
 #### Scenario: Consumer project asks to add a public upstream skill
 

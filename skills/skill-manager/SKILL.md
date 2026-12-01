@@ -20,9 +20,9 @@ Equip consumer repositories with vetted skills and meta-bundles from `t-silvers/
 
 ## Coarse Stack Bundles (`MAX_SKILLS=5`)
 
-Prefer coarse `plugins/` meta-bundles over listing skills one by one, while keeping total deployed `.agents/skills/` entries lean (check with `task -d <agent-skills> skill:lint PROJECT=.`, soft cap `MAX_SKILLS=5`):
+Prefer coarse `plugins/` meta-bundles over listing skills one by one, while keeping total deployed `.agents/skills/` entries lean (check with `task -d <agent-skills> skill:lint PROJECT="$PWD"`, soft cap `MAX_SKILLS=5`):
 
-- **Core & Python:** `dev-baseline` (`mise-usage`, `taskfile-authoring`, `test-and-ci-scoping`), `astral` (`astral-uv`, `astral-ty`), `docs` (3), `oss-docs` (4).
+- **Core & Python:** `dev-baseline` (for mise+Taskfile+CI repos: `mise-usage`, `taskfile-authoring`, `test-and-ci-scoping`), `astral` (`astral-uv`, `astral-ty`), `docs` (3), `oss-docs` (4).
 - **Data & Containers:** `dbt` (4), `dbt-platform` (5), `docker` (4), `docker-sandboxes` (3), `docker-agent` (3).
 - **Formal & Science:** `lean` (4), `mathlib` (5), `scientific-literature` (7), `genomics` (15).
 - **Opt-in specialists only:** Keep niche or quarantined skills (`untitled-data-dlt*`, `colima`, `dagster-expert`, `docker-docs`) unbundled and cherry-picked only when needed.
@@ -36,5 +36,5 @@ Prefer coarse `plugins/` meta-bundles over listing skills one by one, while keep
 ## Local Patches, Graduation & Handoffs
 
 - **Export edits to cataloged skills:** Run `apm export-patch` from the project root instead of maintaining ad-hoc edits inside `.agents/skills/`.
-- **Graduate a proven repo-local skill:** Run `task -d <agent-skills> skill:promote SRC=<path-to-local-skill>`, then add it to `agent-skills/apm.yml` and run `task catalog:build`.
+- **Graduate a proven repo-local skill:** Run `task -d <agent-skills> skill:promote SRC="$PWD/.agents/skills/<name>"` (pass an absolute path when using `task -d`), then add it to `agent-skills/apm.yml` and run `task catalog:build`.
 - **Author, review, evaluate, or vet upstream skills inside `agent-skills`:** Follow `my-skill-creator` when available; otherwise follow `agent-skills/README.md`.
