@@ -145,8 +145,8 @@ def parse_frontmatter(text: str) -> tuple[dict[str, object], int]:
             continue
 
         key, rest = line.split(":", 1)
-        key = key.strip()
-        val = rest.strip()
+        key = _strip_quotes(key.strip())
+        val = _strip_yaml_comment(rest).strip()
 
         if val in {">", "|", ">-", "|-"}:
             block: list[str] = []
@@ -180,13 +180,13 @@ def parse_frontmatter(text: str) -> tuple[dict[str, object], int]:
                 break
             indent = len(sub) - len(sub.lstrip(" "))
             if sub_stripped.startswith("- "):
-                nested_list.append(_strip_quotes(sub_stripped[2:]))
+                nested_list.append(_strip_quotes(_strip_yaml_comment(sub_stripped[2:])))
                 i += 1
                 continue
             if ":" in sub_stripped:
                 sub_key, sub_rest = sub_stripped.split(":", 1)
-                sub_key = sub_key.strip()
-                sub_val = sub_rest.strip()
+                sub_key = _strip_quotes(sub_key.strip())
+                sub_val = _strip_yaml_comment(sub_rest).strip()
                 if sub_val:
                     if sub_val.startswith("[") and sub_val.endswith("]"):
                         nested_map[sub_key] = _parse_list_value(sub_val)
@@ -206,7 +206,7 @@ def parse_frontmatter(text: str) -> tuple[dict[str, object], int]:
                         if deep_indent <= indent:
                             break
                         if deep_stripped.startswith("- "):
-                            sub_items.append(_strip_quotes(deep_stripped[2:]))
+                            sub_items.append(_strip_quotes(_strip_yaml_comment(deep_stripped[2:])))
                         i += 1
                     nested_map[sub_key] = sub_items
                 continue
@@ -276,18 +276,80 @@ def _strip_yaml_comment(raw: str) -> str:
     return raw.rstrip()
 
 
-def _count_inline_yaml_list(raw: str) -> int:
-    inner = _strip_yaml_comment(raw).strip()
-    if not (inner.startswith("[") and inner.endswith("]")):
-        return 0
+BLOCK_SCALAR_HEADER_RE = re.compile(r"^[|>][+-]?[1-9]?[+-]?$")
+
+
+def _update_flow_depth(text: str, depth: int) -> int:
+    in_quote: str | None = None
+    escaped = False
+    for ch in text:
+        if escaped:
+            escaped = False
+            continue
+        if in_quote:
+            if ch == "\\" and in_quote == '"':
+                escaped = True
+            elif ch == in_quote:
+                in_quote = None
+            continue
+        if ch in {"'", '"'}:
+            in_quote = ch
+        elif ch in "{[":
+            depth += 1
+        elif ch in "}]":
+            depth = max(0, depth - 1)
+    return depth
+
+
+def _is_yaml_list_item(clean: str) -> bool:
+    return clean == "-" or (len(clean) >= 2 and clean[0] == "-" and clean[1].isspace())
+
+
+def _split_yaml_mapping_key(clean: str) -> tuple[str, str] | None:
+    if not clean or _is_yaml_list_item(clean):
+        return None
+    if clean[0] in {"'", '"'}:
+        quote = clean[0]
+        escaped = False
+        for idx in range(1, len(clean)):
+            ch = clean[idx]
+            if escaped:
+                escaped = False
+                continue
+            if quote == '"' and ch == "\\":
+                escaped = True
+                continue
+            if ch == quote:
+                if quote == "'" and idx + 1 < len(clean) and clean[idx + 1] == "'":
+                    escaped = True
+                    continue
+                after = clean[idx + 1 :].lstrip()
+                if after.startswith(":") and (
+                    len(after) == 1 or after[1].isspace() or after[1] in "[{"
+                ):
+                    key = clean[1:idx].replace("''", "'") if quote == "'" else clean[1:idx]
+                    return key, after[1:].strip()
+                return None
+        return None
+    for idx, ch in enumerate(clean):
+        if ch == ":" and (idx + 1 == len(clean) or clean[idx + 1].isspace() or clean[idx + 1] in "[{"):
+            return clean[:idx].strip(), clean[idx + 1 :].strip()
+    return None
+
+
+def _extract_inline_mapping_value(raw: str, target_key: str) -> str | None:
+    inner = raw.strip()
+    if not (inner.startswith("{") and inner.endswith("}")):
+        return None
     inner = inner[1:-1].strip()
     if not inner:
-        return 0
-    count = 1
+        return None
+    entries: list[str] = []
+    start = 0
     depth = 0
     in_quote: str | None = None
     escaped = False
-    for ch in inner:
+    for idx, ch in enumerate(inner):
         if escaped:
             escaped = False
             continue
@@ -304,7 +366,57 @@ def _count_inline_yaml_list(raw: str) -> int:
         elif ch in "}]":
             depth = max(0, depth - 1)
         elif ch == "," and depth == 0:
-            count += 1
+            entries.append(inner[start:idx].strip())
+            start = idx + 1
+    entries.append(inner[start:].strip())
+    for entry in entries:
+        parsed = _split_yaml_mapping_key(entry)
+        if parsed and parsed[0] == target_key:
+            return parsed[1]
+    return None
+
+
+def _count_inline_yaml_list(raw: str) -> int:
+    inner = _strip_yaml_comment(raw).strip()
+    if not (inner.startswith("[") and inner.endswith("]")):
+        return 0
+    inner = inner[1:-1].strip()
+    if not inner:
+        return 0
+    count = 0
+    has_token = False
+    depth = 0
+    in_quote: str | None = None
+    escaped = False
+    for ch in inner:
+        if escaped:
+            escaped = False
+            has_token = True
+            continue
+        if in_quote:
+            if ch == "\\" and in_quote == '"':
+                escaped = True
+            elif ch == in_quote:
+                in_quote = None
+            has_token = True
+            continue
+        if ch in {"'", '"'}:
+            in_quote = ch
+            has_token = True
+        elif ch in "{[":
+            depth += 1
+            has_token = True
+        elif ch in "}]":
+            depth = max(0, depth - 1)
+            has_token = True
+        elif ch == "," and depth == 0:
+            if has_token:
+                count += 1
+                has_token = False
+        elif not ch.isspace():
+            has_token = True
+    if has_token:
+        count += 1
     return count
 
 
@@ -315,23 +427,87 @@ def _count_apm_dependencies(apm_path: Path) -> int | None:
         return None
 
     in_deps = False
+    deps_child_indent: int | None = None
     apm_indent: int | None = None
     item_indent: int | None = None
+    item_flow_depth = 0
+    block_scalar_indent: int | None = None
+    flow_kind: str | None = None  # "apm_list" | "deps_map"
+    flow_buf: list[str] = []
+    flow_depth = 0
     count = 0
+
     for line in lines:
         stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
+        if not stripped:
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if block_scalar_indent is not None:
+            if indent > block_scalar_indent:
+                continue
+            block_scalar_indent = None
+        if stripped.startswith("#"):
             continue
         clean = _strip_yaml_comment(stripped)
-        indent = len(line) - len(line.lstrip(" "))
+        if not clean:
+            continue
+
+        if flow_kind is not None:
+            flow_buf.append(clean)
+            flow_depth = _update_flow_depth(clean, flow_depth)
+            if flow_depth == 0:
+                joined = " ".join(flow_buf)
+                if flow_kind == "apm_list":
+                    count += _count_inline_yaml_list(joined)
+                elif flow_kind == "deps_map":
+                    apm_val = _extract_inline_mapping_value(joined, "apm")
+                    if apm_val:
+                        count += _count_inline_yaml_list(apm_val)
+                flow_kind = None
+                flow_buf = []
+            continue
+
+        if apm_indent is not None and item_flow_depth > 0:
+            item_flow_depth = _update_flow_depth(clean, item_flow_depth)
+            continue
+
         if indent == 0:
-            in_deps = clean in {"dependencies:", "devDependencies:"}
+            in_deps = False
+            deps_child_indent = None
             apm_indent = None
             item_indent = None
+            item_flow_depth = 0
+            parsed = _split_yaml_mapping_key(clean)
+            if parsed and parsed[0] in {"dependencies", "devDependencies"}:
+                rest = parsed[1]
+                if not rest:
+                    in_deps = True
+                elif rest.startswith("{"):
+                    depth = _update_flow_depth(rest, 0)
+                    if depth == 0:
+                        apm_val = _extract_inline_mapping_value(rest, "apm")
+                        if apm_val:
+                            count += _count_inline_yaml_list(apm_val)
+                    else:
+                        flow_kind = "deps_map"
+                        flow_buf = [rest]
+                        flow_depth = depth
+                elif BLOCK_SCALAR_HEADER_RE.match(rest):
+                    block_scalar_indent = indent
+            elif parsed and BLOCK_SCALAR_HEADER_RE.match(parsed[1]):
+                block_scalar_indent = indent
             continue
+
         if not in_deps:
+            parsed = _split_yaml_mapping_key(clean)
+            if parsed and BLOCK_SCALAR_HEADER_RE.match(parsed[1]):
+                block_scalar_indent = indent
             continue
-        is_list_item = clean == "-" or stripped.startswith("- ")
+
+        if deps_child_indent is None:
+            deps_child_indent = indent
+
+        is_list_item = _is_yaml_list_item(clean)
         if apm_indent is not None and (
             indent < apm_indent
             or (indent == apm_indent and not is_list_item)
@@ -339,22 +515,54 @@ def _count_apm_dependencies(apm_path: Path) -> int | None:
         ):
             apm_indent = None
             item_indent = None
+            item_flow_depth = 0
+
         if apm_indent is None:
-            if clean == "apm:" or (
-                clean.startswith("apm:") and (clean[4].isspace() or clean[4] == "[")
-            ):
-                rest = clean[4:].strip()
-                if rest:
-                    count += _count_inline_yaml_list(rest)
-                else:
-                    apm_indent = indent
-                    item_indent = None
+            if indent == deps_child_indent:
+                parsed = _split_yaml_mapping_key(clean)
+                if parsed and parsed[0] == "apm":
+                    rest = parsed[1]
+                    if not rest:
+                        apm_indent = indent
+                        item_indent = None
+                        item_flow_depth = 0
+                    elif rest.startswith("["):
+                        depth = _update_flow_depth(rest, 0)
+                        if depth == 0:
+                            count += _count_inline_yaml_list(rest)
+                        else:
+                            flow_kind = "apm_list"
+                            flow_buf = [rest]
+                            flow_depth = depth
+                    elif BLOCK_SCALAR_HEADER_RE.match(rest):
+                        block_scalar_indent = indent
+                    continue
+            parsed = _split_yaml_mapping_key(clean)
+            if parsed and BLOCK_SCALAR_HEADER_RE.match(parsed[1]):
+                block_scalar_indent = indent
             continue
+
         if is_list_item:
             if item_indent is None:
                 item_indent = indent
             if indent == item_indent:
                 count += 1
+            after_dash = clean[1:].strip()
+            if after_dash:
+                if BLOCK_SCALAR_HEADER_RE.match(after_dash):
+                    block_scalar_indent = indent
+                else:
+                    parsed = _split_yaml_mapping_key(after_dash)
+                    if parsed and BLOCK_SCALAR_HEADER_RE.match(parsed[1]):
+                        block_scalar_indent = indent
+                    else:
+                        item_flow_depth = _update_flow_depth(after_dash, 0)
+        else:
+            parsed = _split_yaml_mapping_key(clean)
+            if parsed and BLOCK_SCALAR_HEADER_RE.match(parsed[1]):
+                block_scalar_indent = indent
+            else:
+                item_flow_depth = _update_flow_depth(clean, 0)
     return count
 
 

@@ -178,6 +178,64 @@ class SkillLintTest(unittest.TestCase):
                 self.assertIn("apm.yml declares 0 entries", msg)
                 self.assertNotIn("expanded via meta-bundles", msg)
 
+    def test_count_apm_dependencies_yaml_edge_cases(self) -> None:
+        if str(SCRIPTS_DIR) not in sys.path:
+            sys.path.insert(0, str(SCRIPTS_DIR))
+        from skill_lint import _count_apm_dependencies, parse_frontmatter
+
+        cases = [
+            ("inline_trailing_comma", "dependencies:\n  apm: [foo, bar,]\n", 2),
+            (
+                "multiline_flow_seq",
+                "dependencies:\n  apm: [ # comment\n    foo, # 1\n    bar, # 2\n  ]\n",
+                2,
+            ),
+            (
+                "nested_apm_under_mcp_ignored",
+                "dependencies:\n  mcp:\n    - name: my-mcp\n      apm:\n        - fake\n",
+                0,
+            ),
+            (
+                "nested_inline_apm_under_mcp_ignored",
+                "dependencies:\n  mcp:\n    env:\n      apm: [fake1, fake2]\n  apm:\n    - real\n",
+                1,
+            ),
+            (
+                "compact_multiline_flow_mapping",
+                "dependencies:\n  apm:\n  - {\n    name: foo,\n    marketplace: agent-skills\n  }\n  - name: bar\n",
+                2,
+            ),
+            (
+                "quoted_keys_and_dash_tab",
+                '"dependencies":\n  "apm":\n  -\tname: foo\n  -\tname: bar\n',
+                2,
+            ),
+            (
+                "inline_dependencies_flow_map",
+                "dependencies: { apm: [foo, bar,], mcp: [baz] }\n",
+                2,
+            ),
+            (
+                "block_scalar_fake_deps_ignored",
+                "description: |\n  dependencies:\n    apm:\n      - fake\ndependencies:\n  apm:\n  - name: real\n    desc: |\n      - not-an-item\n",
+                1,
+            ),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            apm_path = Path(tmp) / "apm.yml"
+            for label, content, expected in cases:
+                with self.subTest(label=label):
+                    apm_path.write_text(content, encoding="utf-8")
+                    self.assertEqual(_count_apm_dependencies(apm_path), expected)
+
+        fm, _ = parse_frontmatter(
+            '---\nname: comment-skill # inline comment\ndescription: "Keep # inside quotes" # outer\n'
+            'metadata:\n  version: "0.4.2" # comment\n---\n\n# Body\n'
+        )
+        self.assertEqual(fm["name"], "comment-skill")
+        self.assertEqual(fm["description"], "Keep # inside quotes")
+        self.assertEqual(fm["metadata"], {"version": "0.4.2"})
+
     def test_detects_broken_harness_syntax_and_argument_hint(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

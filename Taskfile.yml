@@ -104,10 +104,31 @@ tasks:
         name={{.NAME | shellQuote}}
         dest="skills/$name"
         eval_dir="evals/$name"
-        stage="$(mktemp -d "${TMPDIR:-/tmp}/skill-promote.XXXXXX")"
-        trap 'rm -rf "$stage"' EXIT
+        tmpdir="${TMPDIR:-/tmp}"
+        tmpdir="${tmpdir%/}"
+        stage="$(mktemp -d "${tmpdir:-/tmp}/skill-promote.XXXXXX")"
+        wrote_dest=0
+        had_eval_dir=0
+        created_eval_json=0
+        committed=0
+        cleanup() {
+          rm -rf "$stage"
+          if [ "$committed" -eq 0 ]; then
+            if [ "$wrote_dest" -eq 1 ]; then
+              rm -rf "$dest"
+            fi
+            if [ "$created_eval_json" -eq 1 ]; then
+              if [ "$had_eval_dir" -eq 0 ]; then
+                rm -rf "$eval_dir"
+              else
+                rm -f "$eval_dir/evals.json"
+              fi
+            fi
+          fi
+        }
+        trap cleanup EXIT
         staged_skill="$stage/$name"
-        python3 - "$src" "$staged_skill" "$dest" "$name" <<'PY'
+        python3 - "$src" "$staged_skill" "$dest" "$eval_dir" "$name" <<'PY'
         import shutil
         import sys
         from pathlib import Path
@@ -118,7 +139,8 @@ tasks:
         src = Path(sys.argv[1]).resolve()
         staged = Path(sys.argv[2])
         dest = Path(sys.argv[3])
-        name = sys.argv[4]
+        eval_dir = Path(sys.argv[4])
+        name = sys.argv[5]
         repo_skills = Path("skills").resolve()
 
         if src == repo_skills or src.is_relative_to(repo_skills) or repo_skills.is_relative_to(src):
@@ -128,11 +150,22 @@ tasks:
             )
         if dest.exists() or dest.is_symlink():
             sys.exit(f"{dest} already exists; use apm export-patch for edits to cataloged skills.")
+        if eval_dir.is_symlink():
+            sys.exit(f"Refusing to promote: {eval_dir} is a symlink.")
+        if eval_dir.exists() and not eval_dir.is_dir():
+            sys.exit(f"Refusing to promote: {eval_dir} exists and is not a directory.")
+        eval_json = eval_dir / "evals.json"
+        if eval_json.is_symlink():
+            sys.exit(f"Refusing to promote: {eval_json} is a symlink.")
+        if eval_json.exists() and not eval_json.is_file():
+            sys.exit(f"Refusing to promote: {eval_json} exists and is not a regular file.")
 
+        top_entries = sorted(src.iterdir())
+        top_names = {entry.name for entry in top_entries}
         skill_md = src / "SKILL.md"
         if skill_md.is_symlink():
             sys.exit(f"Refusing to promote symlinked SKILL.md: {skill_md}")
-        if not skill_md.is_file():
+        if "SKILL.md" not in top_names or not skill_md.is_file():
             sys.exit(f"Missing SKILL.md at {skill_md}")
         fm, _ = parse_frontmatter(skill_md.read_text(encoding="utf-8"))
         fm_name = str(fm.get("name", "")).strip()
@@ -150,9 +183,15 @@ tasks:
             "changelog.md",
             "installation_guide.md",
         }
+        runtime_subs = ("references", "scripts", "assets")
         forbidden_found: list[str] = []
-        for entry in sorted(src.iterdir()):
+        for entry in top_entries:
             entry_lower = entry.name.lower()
+            if entry_lower in runtime_subs and entry.name != entry_lower:
+                sys.exit(
+                    f"Refusing to promote case-mismatched runtime directory {entry.name!r} "
+                    f"(expected {entry_lower!r})."
+                )
             if entry_lower in forbidden_names:
                 forbidden_found.append(entry.name)
             elif entry_lower == "agents" and entry.is_dir():
@@ -160,7 +199,6 @@ tasks:
                     if sub_entry.name.lower() == "openai.yaml":
                         forbidden_found.append(f"{entry.name}/{sub_entry.name}")
 
-        runtime_subs = ("references", "scripts", "assets")
         for sub in runtime_subs:
             sub_path = src / sub
             if sub_path.is_symlink():
@@ -194,29 +232,19 @@ tasks:
                 shutil.copytree(sub_path, staged / sub, symlinks=False, ignore=ignore)
         PY
         skills-ref validate "$staged_skill"
-        had_eval_dir=0
-        created_eval_json=0
         if [ -e "$eval_dir" ]; then
           had_eval_dir=1
         fi
-        rollback() {
-          rm -rf "$dest"
-          if [ "$had_eval_dir" -eq 0 ]; then
-            rm -rf "$eval_dir"
-          elif [ "$created_eval_json" -eq 1 ]; then
-            rm -f "$eval_dir/evals.json"
-          fi
-        }
+        wrote_dest=1
         cp -Rp "$staged_skill" "$dest"
-        if [ ! -f "$eval_dir/evals.json" ]; then
+        if [ ! -e "$eval_dir/evals.json" ] && [ ! -L "$eval_dir/evals.json" ]; then
+          created_eval_json=1
           mkdir -p "$eval_dir"
           printf '{\n  "skill_name": "%s",\n  "evals": []\n}\n' "$name" > "$eval_dir/evals.json"
-          created_eval_json=1
         fi
-        if ! {{.TASK_EXE | shellQuote}} skill:check NAME="$name" || ! {{.TASK_EXE | shellQuote}} scan; then
-          rollback
-          exit 1
-        fi
+        {{.TASK_EXE | shellQuote}} skill:check NAME="$name"
+        {{.TASK_EXE | shellQuote}} scan
+        committed=1
         printf 'Promoted %s -> skills/%s/\nNext: register under marketplace.packages in apm.yml, then run:\n  task catalog:build && task format && task check\n' "$src" "$name"
 
   skill:lint:
