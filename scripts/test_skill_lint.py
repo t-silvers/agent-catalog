@@ -260,6 +260,21 @@ class SkillLintTest(unittest.TestCase):
                 "dependencies:\n  { apm: [a, b] }\ndevDependencies:\n  apm:\n    [c, d,]\n",
                 4,
             ),
+            (
+                "plain_scalar_colon_bracket_does_not_leak_flow_depth",
+                "name: demo\ndescription: uses foo:[bar and https://example.com:{port\ndependencies:\n  apm:\n    - real\n",
+                1,
+            ),
+            (
+                "bare_dash_followed_by_flow_mapping",
+                "dependencies:\n  apm:\n    -\n      { name: foo, marketplace: agent-skills }\n    -\n      {\n        marketplace: agent-skills,\n        name: bar\n      }\n",
+                2,
+            ),
+            (
+                "document_markers_start_and_end",
+                "---\nname: demo\ndependencies:\n  apm:\n    - real\n...\n",
+                1,
+            ),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             apm_path = Path(tmp) / "apm.yml"
@@ -281,7 +296,7 @@ class SkillLintTest(unittest.TestCase):
             sys.path.insert(0, str(SCRIPTS_DIR))
         from skill_lint import _strip_yaml_comment, parse_frontmatter
 
-        # Bare apostrophes and quotes inside plain scalars must NOT suppress comment stripping.
+        # Bare apostrophes, quotes, and `:[` / `:{` inside plain scalars must NOT suppress comment stripping.
         self.assertEqual(
             _strip_yaml_comment("description: User's tool # strip me"),
             "description: User's tool",
@@ -293,6 +308,10 @@ class SkillLintTest(unittest.TestCase):
         self.assertEqual(
             _strip_yaml_comment("description: Use [x # strip me"),
             "description: Use [x",
+        )
+        self.assertEqual(
+            _strip_yaml_comment("description: foo:['bar # strip me"),
+            "description: foo:['bar",
         )
         self.assertEqual(
             _strip_yaml_comment("description: Keep#hash # strip me"),
@@ -312,16 +331,60 @@ class SkillLintTest(unittest.TestCase):
             '{"name":"a # b","marketplace":"agent-skills"}',
         )
 
-        # Frontmatter must strip comments after bare apostrophes and handle BLOCK_SCALAR_HEADER_RE variants.
+        # Frontmatter must strip comments, unescape quotes, and handle compact/flow/indented-`---` forms.
         fm_apostrophe, _ = parse_frontmatter(
             "---\n"
             "name: apostrophe-skill\n"
             "description: User's tool # strip me\n"
             "summary: 'User''s # quoted' # outer\n"
+            'quoted: "Say \\"hi\\" # keep" # outer\n'
+            'trailing_bs: "trailing\\\\" # outer\n'
+            "plain_colon_bracket: foo:['bar # strip me\n"
             "---\n\n# Body\n"
         )
         self.assertEqual(fm_apostrophe["description"], "User's tool")
         self.assertEqual(fm_apostrophe["summary"], "User's # quoted")
+        self.assertEqual(fm_apostrophe["quoted"], 'Say "hi" # keep')
+        self.assertEqual(fm_apostrophe["trailing_bs"], "trailing\\")
+        self.assertEqual(fm_apostrophe["plain_colon_bracket"], "foo:['bar")
+
+        fm_compact_and_flow, _ = parse_frontmatter(
+            "---\n"
+            "name: compact-skill\n"
+            "requires_tools:\n"
+            "- cargo\n"
+            "- rust\n"
+            "metadata:\n"
+            "  requires_tools:\n"
+            "  - python\n"
+            "  - uv\n"
+            "  author: me\n"
+            "extra: {\n"
+            "  k: v,\n"
+            "  name: wrong\n"
+            "}\n"
+            "---\n\n# Body\n"
+        )
+        self.assertEqual(fm_compact_and_flow["name"], "compact-skill")
+        self.assertEqual(fm_compact_and_flow["requires_tools"], ["cargo", "rust"])
+        self.assertEqual(
+            fm_compact_and_flow["metadata"],
+            {"requires_tools": ["python", "uv"], "author": "me"},
+        )
+        self.assertEqual(fm_compact_and_flow["extra"], {"k": "v", "name": "wrong"})
+
+        fm_flow_meta, _ = parse_frontmatter(
+            "---\n"
+            "name: flow-meta\n"
+            "description: |\n"
+            "  line 1\n"
+            "  ---\n"
+            "  line 2\n"
+            "metadata: { requires_tools: [python, uv] }\n"
+            "---\n\n# Body\n"
+        )
+        self.assertEqual(fm_flow_meta["description"], "line 1 --- line 2")
+        self.assertEqual(fm_flow_meta["metadata"], {"requires_tools": ["python", "uv"]})
 
         for header in ("|2-", "|+", ">2+", ">-2", "|", ">", "|-", ">-"):
             with self.subTest(header=header):
@@ -571,12 +634,102 @@ class SkillLintTest(unittest.TestCase):
                 "    source: t-silvers/agent-skills\n"
                 "dependencies: { apm: [{ marketplace: agent-skills, name: dbt }] }\n",
             ),
+            (
+                "bare_dash_followed_by_single_line_flow_map",
+                "name: demo\n"
+                "marketplaces:\n"
+                "  - name: agent-skills\n"
+                "    source: t-silvers/agent-skills\n"
+                "dependencies:\n"
+                "  apm:\n"
+                "    -\n"
+                "      { marketplace: agent-skills, name: dbt }\n",
+            ),
+            (
+                "bare_dash_followed_by_multiline_flow_map",
+                "name: demo\n"
+                "marketplaces:\n"
+                "  - name: agent-skills\n"
+                "    source: t-silvers/agent-skills\n"
+                "dependencies:\n"
+                "  apm:\n"
+                "    -\n"
+                "      {\n"
+                "        marketplace: agent-skills,\n"
+                "        name: dbt\n"
+                "      }\n",
+            ),
         ]
         for label, src in duplicate_cases:
             with self.subTest(duplicate=label):
                 updated, changed = ensure_apm_catalog_entry(src, "dbt")
                 self.assertFalse(changed, msg=f"False duplicate miss for {label}:\n{updated}")
                 self.assertEqual(updated, src)
+
+        # 4b. Plain scalar `:[` above sections, YAML `...` doc-end marker, and quoted keys in flow `dependencies`.
+        colon_bracket_src = (
+            "name: demo\n"
+            "description: uses foo:[bar syntax\n"
+            "marketplaces:\n"
+            "  - name: agent-skills\n"
+            "    source: t-silvers/agent-skills\n"
+            "dependencies:\n"
+            "  apm:\n"
+            "    - name: astral\n"
+            "      marketplace: agent-skills\n"
+        )
+        updated, changed = ensure_apm_catalog_entry(colon_bracket_src, "dbt")
+        self.assertTrue(changed)
+        self.assertEqual(updated.count("marketplaces:"), 1, msg=updated)
+        self.assertEqual(updated.count("dependencies:"), 1, msg=updated)
+        assert_idempotent_count(updated, "dbt", 2)
+
+        doc_end_src = "---\nname: demo\n...\n"
+        updated, changed = ensure_apm_catalog_entry(doc_end_src, "dbt")
+        self.assertTrue(changed)
+        self.assertTrue(updated.endswith("...\n"), msg=updated)
+        self.assertLess(updated.index("dependencies:"), updated.index("..."), msg=updated)
+        assert_idempotent_count(updated, "dbt", 1)
+
+        quoted_flow_deps_src = (
+            "name: demo\n"
+            "marketplaces:\n"
+            "  - name: agent-skills\n"
+            "    source: t-silvers/agent-skills\n"
+            'dependencies: { "my: mcp": [x], "a # b": [y], apm: [owner/repo] }\n'
+        )
+        updated, changed = ensure_apm_catalog_entry(quoted_flow_deps_src, "dbt")
+        self.assertTrue(changed)
+        self.assertIn('  "my: mcp": [x]\n', updated)
+        self.assertIn('  "a # b": [y]\n', updated)
+        assert_idempotent_count(updated, "dbt", 2)
+
+        # 4c. Malformed or unclosed flow containers and unsupported scalar sections fail closed.
+        for bad_label, bad_src in (
+            (
+                "unclosed_flow_apm",
+                "name: demo\nmarketplaces:\n  - name: agent-skills\n    source: t-silvers/agent-skills\n"
+                "dependencies:\n  apm: [\n    owner/repo/skill\n",
+            ),
+            (
+                "unbalanced_flow_apm",
+                "name: demo\nmarketplaces:\n  - name: agent-skills\n    source: t-silvers/agent-skills\n"
+                "dependencies:\n  apm: [a], [b]\n",
+            ),
+            (
+                "unclosed_flow_deps",
+                "name: demo\nmarketplaces:\n  - name: agent-skills\n    source: t-silvers/agent-skills\n"
+                "dependencies: {\n  apm: [owner/repo]\n",
+            ),
+            (
+                "scalar_deps",
+                "name: demo\nmarketplaces:\n  - name: agent-skills\n    source: t-silvers/agent-skills\n"
+                "dependencies: invalid\n",
+            ),
+        ):
+            with self.subTest(malformed=bad_label):
+                with self.assertRaises(ValueError):
+                    ensure_apm_catalog_entry(bad_src, "dbt")
 
         # 5. Fake matches in block scalars, devDependencies, or nested item mappings must NOT block insertion.
         fake_match_src = (
@@ -665,6 +818,81 @@ class SkillLintTest(unittest.TestCase):
         self.assertIn("disallowed dependencies key 'mcp:'", joined)
         self.assertIn("non-mapping dependency '- astral-uv'", joined)
         self.assertIn("malformed inline entry '- { broken }'", joined)
+
+        # Bare `-` + flow mapping, next-line flow `dependencies:`, `---`/`...`, and `:[` plain scalars are valid.
+        valid_extended = (
+            "---\n"
+            "name: demo\n"
+            "version: 0.1.0\n"
+            "description: uses foo:[bar syntax\n"
+            "dependencies:\n"
+            "  apm:\n"
+            "    -\n"
+            "      { marketplace: agent-skills, name: astral-uv }\n"
+            "    -\n"
+            "      {\n"
+            "        name: astral-ty,\n"
+            "        marketplace: agent-skills\n"
+            "      }\n"
+            "...\n"
+        )
+        _, ext_deps, ext_errors = parse_meta_bundle_manifest(valid_extended)
+        self.assertEqual(ext_errors, [])
+        self.assertEqual(
+            ext_deps,
+            [
+                {"marketplace": "agent-skills", "name": "astral-uv"},
+                {"name": "astral-ty", "marketplace": "agent-skills"},
+            ],
+        )
+
+        valid_next_line_flow_deps = (
+            "name: demo\n"
+            "version: 0.1.0\n"
+            "description: Next-line flow deps.\n"
+            "dependencies:\n"
+            "  { apm: [{ name: astral-uv, marketplace: agent-skills }] }\n"
+        )
+        _, nlf_deps, nlf_errors = parse_meta_bundle_manifest(valid_next_line_flow_deps)
+        self.assertEqual(nlf_errors, [])
+        self.assertEqual(nlf_deps, [{"name": "astral-uv", "marketplace": "agent-skills"}])
+
+        # Unclosed flow containers, unbalanced flow lists, and indented lines after inline `apm:` must fail closed.
+        for bad_label, bad_src in (
+            (
+                "unclosed_flow_item",
+                "name: bad\nversion: 0.1.0\ndescription: x\ndependencies:\n  apm:\n"
+                "    - name: astral-uv\n      marketplace: agent-skills\n    - { name: broken\n",
+            ),
+            (
+                "unclosed_flow_apm",
+                "name: bad\nversion: 0.1.0\ndescription: x\ndependencies:\n  apm: [\n"
+                "    { name: astral-uv, marketplace: agent-skills }\n",
+            ),
+            (
+                "unbalanced_flow_apm",
+                "name: bad\nversion: 0.1.0\ndescription: x\ndependencies:\n"
+                "  apm: [{ name: astral-uv, marketplace: agent-skills }], [{ name: astral-ty, marketplace: agent-skills }]\n",
+            ),
+            (
+                "indented_after_inline_apm",
+                "name: bad\nversion: 0.1.0\ndescription: x\ndependencies:\n"
+                "  apm: [{ name: astral-uv, marketplace: agent-skills }]\n    evil: true\n",
+            ),
+        ):
+            with self.subTest(bad_meta_bundle=bad_label):
+                _, _, errs = parse_meta_bundle_manifest(bad_src, label=f"{bad_label}/apm.yml")
+                self.assertTrue(errs, msg=f"Expected parse errors for {bad_label}")
+
+        # Compact disallowed sibling emits one error while still parsing subsequent `apm:`.
+        _, cs_deps, cs_errors = parse_meta_bundle_manifest(
+            "name: bad\nversion: 0.1.0\ndescription: x\ndependencies:\n"
+            "  mcp:\n  - foo\n  - bar\n  apm:\n  - name: astral-uv\n    marketplace: agent-skills\n",
+            label="cs/apm.yml",
+        )
+        self.assertEqual(len(cs_errors), 1, msg=cs_errors)
+        self.assertIn("disallowed dependencies key 'mcp:'", cs_errors[0])
+        self.assertEqual(cs_deps, [{"name": "astral-uv", "marketplace": "agent-skills"}])
 
     def test_detects_broken_harness_syntax_and_argument_hint(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

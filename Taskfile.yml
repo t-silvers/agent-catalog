@@ -509,7 +509,10 @@ tasks:
             sys.exit(f"Unknown catalog entry {name!r}; run 'task browse' in agent-skills to list valid names.")
 
         apm_path = Path("apm.yml")
-        updated, changed = ensure_apm_catalog_entry(apm_path.read_text(encoding="utf-8"), name)
+        try:
+            updated, changed = ensure_apm_catalog_entry(apm_path.read_text(encoding="utf-8"), name)
+        except ValueError as err:
+            sys.exit(f"Cannot safely update {apm_path}: {err}")
         if changed:
             apm_path.write_text(updated, encoding="utf-8")
         PY

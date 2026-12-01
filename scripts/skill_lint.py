@@ -57,7 +57,25 @@ WAIVER_COMMENT_RE = re.compile(
 DEP_NAME_RE = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 BLOCK_SCALAR_HEADER_RE = re.compile(r"^[|>](?:[+-][1-9]?|[1-9][+-]?)?$")
 YAML_NULL_VALUES = frozenset({"", "~", "null", "Null", "NULL"})
+YAML_SAFE_BARE_KEY_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
+YAML_RESERVED_SCALARS = frozenset({"true", "false", "null", "yes", "no", "on", "off", "~"})
 META_BUNDLE_ALLOWED_TOP_KEYS = frozenset({"name", "version", "description", "dependencies"})
+_DOUBLE_QUOTE_ESCAPES = {
+    "\\": "\\",
+    '"': '"',
+    "/": "/",
+    "0": "\0",
+    "a": "\a",
+    "b": "\b",
+    "t": "\t",
+    "\t": "\t",
+    "n": "\n",
+    "v": "\v",
+    "f": "\f",
+    "r": "\r",
+    "e": "\x1b",
+    " ": " ",
+}
 
 
 @dataclass(frozen=True)
@@ -92,14 +110,69 @@ class SkillDoc:
     raw_text: str
 
 
+def _unescape_double_quoted(inner: str) -> str:
+    out: list[str] = []
+    i = 0
+    n = len(inner)
+    while i < n:
+        ch = inner[i]
+        if ch == "\\" and i + 1 < n:
+            nxt = inner[i + 1]
+            if nxt in _DOUBLE_QUOTE_ESCAPES:
+                out.append(_DOUBLE_QUOTE_ESCAPES[nxt])
+                i += 2
+                continue
+            hex_len = {"x": 2, "u": 4, "U": 8}.get(nxt)
+            if hex_len and i + 2 + hex_len <= n:
+                hex_part = inner[i + 2 : i + 2 + hex_len]
+                try:
+                    out.append(chr(int(hex_part, 16)))
+                    i += 2 + hex_len
+                    continue
+                except ValueError:
+                    pass
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def _strip_quotes(raw: str) -> str:
     val = raw.strip()
-    if len(val) >= 2 and val[0] == val[-1] and val[0] in {"'", '"'}:
-        inner = val[1:-1]
-        if val[0] == "'":
-            return inner.replace("''", "'")
-        return inner
-    return val
+    if len(val) < 2 or val[0] != val[-1] or val[0] not in {"'", '"'}:
+        return val
+    quote = val[0]
+    n = len(val)
+    if quote == "'":
+        idx = 1
+        while idx < n - 1:
+            if val[idx] == "'":
+                if idx + 1 < n - 1 and val[idx + 1] == "'":
+                    idx += 2
+                    continue
+                return val
+            idx += 1
+        return val[1:-1].replace("''", "'")
+
+    escaped = False
+    for idx in range(1, n - 1):
+        ch = val[idx]
+        if escaped:
+            escaped = False
+            continue
+        if ch == "\\":
+            escaped = True
+            continue
+        if ch == '"':
+            return val
+    if escaped:
+        return val
+    return _unescape_double_quoted(val[1:-1])
+
+
+def _format_yaml_key(key: str) -> str:
+    if YAML_SAFE_BARE_KEY_RE.match(key) and key.lower() not in YAML_RESERVED_SCALARS:
+        return key
+    return json.dumps(key)
 
 
 def _parse_list_value(raw: str) -> list[str]:
@@ -117,18 +190,42 @@ def _parse_list_value(raw: str) -> list[str]:
     return [cleaned] if cleaned else []
 
 
+def _parse_frontmatter_flow_value(
+    fm_lines: list[str],
+    start_idx: int,
+    initial_val: str,
+    initial_depth: int,
+) -> tuple[object, int]:
+    joined, end_idx = _collect_flow_container(fm_lines, start_idx, initial_val, initial_depth)
+    if joined.startswith("[") and joined.endswith("]"):
+        items = _parse_inline_yaml_list(joined)
+        if items is not None:
+            return [_strip_quotes(item) for item in items if _strip_quotes(item)], end_idx + 1
+    elif joined.startswith("{") and joined.endswith("}"):
+        parsed_map = _parse_inline_yaml_mapping(joined)
+        if parsed_map is not None:
+            result: dict[str, object] = {}
+            for mk, mv in parsed_map.items():
+                if mv.startswith("[") and mv.endswith("]"):
+                    result[mk] = _parse_list_value(mv)
+                else:
+                    result[mk] = _strip_quotes(mv)
+            return result, end_idx + 1
+    return _strip_quotes(joined), end_idx + 1
+
+
 def parse_frontmatter(text: str) -> tuple[dict[str, object], int]:
     """Parse flat + 1-level nested YAML frontmatter using stdlib only.
 
     Returns (frontmatter_dict, body_start_1based_line).
     """
     lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
+    if not lines or lines[0].rstrip() != "---":
         return {}, 1
 
     end_idx: int | None = None
     for idx in range(1, len(lines)):
-        if lines[idx].strip() == "---":
+        if lines[idx].rstrip() in {"---", "..."}:
             end_idx = idx
             break
     if end_idx is None:
@@ -168,29 +265,17 @@ def parse_frontmatter(text: str) -> tuple[dict[str, object], int]:
             continue
 
         if val:
-            if val.startswith("["):
-                flow_buf = [val]
-                i += 1
-                while flow_depth > 0 and i < len(fm_lines):
-                    cont = fm_lines[i].strip()
-                    if cont and not cont.startswith("#"):
-                        cont_clean, flow_depth = _scan_yaml_line(cont, flow_depth=flow_depth)
-                        if cont_clean:
-                            flow_buf.append(cont_clean)
-                    i += 1
-                joined = " ".join(flow_buf)
-                if joined.startswith("[") and joined.endswith("]"):
-                    data[key] = _parse_list_value(joined)
-                else:
-                    data[key] = _strip_quotes(joined)
+            if val.startswith(("[", "{")):
+                data[key], i = _parse_frontmatter_flow_value(fm_lines, i, val, flow_depth)
                 continue
             data[key] = _strip_quotes(val)
             i += 1
             continue
 
-        # Empty value: collect nested block list or nested mapping (e.g. metadata:)
+        # Empty value: collect nested block list, next-line flow container, or nested mapping (e.g. metadata:)
         nested_list: list[str] = []
         nested_map: dict[str, object] = {}
+        next_line_flow_val: object | None = None
         i += 1
         while i < len(fm_lines):
             sub = fm_lines[i]
@@ -198,14 +283,24 @@ def parse_frontmatter(text: str) -> tuple[dict[str, object], int]:
             if not sub_stripped or sub_stripped.startswith("#"):
                 i += 1
                 continue
-            if sub[0] not in {" ", "\t"}:
-                break
-            indent = len(sub) - len(sub.lstrip(" "))
             sub_clean, sub_flow_depth = _scan_yaml_line(sub_stripped)
             if not sub_clean:
                 i += 1
                 continue
-            if _is_yaml_list_item(sub_clean):
+            is_sub_item = _is_yaml_list_item(sub_clean)
+            if sub[0] not in {" ", "\t"}:
+                if not nested_map and is_sub_item:
+                    nested_list.append(_strip_quotes(sub_clean[1:]))
+                    i += 1
+                    continue
+                break
+            indent = len(sub) - len(sub.lstrip(" "))
+            if not nested_list and not nested_map and sub_clean.startswith(("[", "{")):
+                next_line_flow_val, i = _parse_frontmatter_flow_value(
+                    fm_lines, i, sub_clean, sub_flow_depth
+                )
+                break
+            if is_sub_item:
                 nested_list.append(_strip_quotes(sub_clean[1:]))
                 i += 1
                 continue
@@ -229,28 +324,16 @@ def parse_frontmatter(text: str) -> tuple[dict[str, object], int]:
                     nested_map[sub_key] = " ".join(sub_block)
                     continue
                 if sub_val:
-                    if sub_val.startswith("["):
-                        sub_flow_buf = [sub_val]
-                        i += 1
-                        while sub_flow_depth > 0 and i < len(fm_lines):
-                            cont = fm_lines[i].strip()
-                            if cont and not cont.startswith("#"):
-                                cont_clean, sub_flow_depth = _scan_yaml_line(
-                                    cont, flow_depth=sub_flow_depth
-                                )
-                                if cont_clean:
-                                    sub_flow_buf.append(cont_clean)
-                            i += 1
-                        joined = " ".join(sub_flow_buf)
-                        if joined.startswith("[") and joined.endswith("]"):
-                            nested_map[sub_key] = _parse_list_value(joined)
-                        else:
-                            nested_map[sub_key] = _strip_quotes(joined)
+                    if sub_val.startswith(("[", "{")):
+                        nested_map[sub_key], i = _parse_frontmatter_flow_value(
+                            fm_lines, i, sub_val, sub_flow_depth
+                        )
                         continue
                     nested_map[sub_key] = _strip_quotes(sub_val)
                     i += 1
                 else:
                     sub_items: list[str] = []
+                    sub_item_indent: int | None = None
                     i += 1
                     while i < len(fm_lines):
                         deep = fm_lines[i]
@@ -259,17 +342,32 @@ def parse_frontmatter(text: str) -> tuple[dict[str, object], int]:
                             i += 1
                             continue
                         deep_indent = len(deep) - len(deep.lstrip(" "))
-                        if deep_indent <= indent:
-                            break
                         deep_clean = _strip_yaml_comment(deep_stripped)
-                        if _is_yaml_list_item(deep_clean):
+                        is_deep_item = _is_yaml_list_item(deep_clean)
+                        if (
+                            deep_indent < indent
+                            or (deep_indent == indent and not is_deep_item)
+                            or (sub_item_indent is not None and deep_indent < sub_item_indent)
+                            or (
+                                sub_item_indent is not None
+                                and deep_indent == sub_item_indent
+                                and not is_deep_item
+                            )
+                            or (sub_item_indent is None and not is_deep_item)
+                        ):
+                            break
+                        if is_deep_item and (sub_item_indent is None or deep_indent == sub_item_indent):
+                            if sub_item_indent is None:
+                                sub_item_indent = deep_indent
                             sub_items.append(_strip_quotes(deep_clean[1:]))
                         i += 1
                     nested_map[sub_key] = sub_items
                 continue
             i += 1
 
-        if nested_list:
+        if next_line_flow_val is not None:
+            data[key] = next_line_flow_val
+        elif nested_list:
             data[key] = nested_list
         elif nested_map:
             data[key] = nested_map
@@ -324,6 +422,7 @@ def _scan_yaml_line(raw: str, *, flow_depth: int = 0) -> tuple[str, int]:
     escaped = False
     can_start_quote = True
     just_closed_quote = False
+    seen_block_colon = False
     depth = flow_depth
     n = len(raw)
 
@@ -373,13 +472,15 @@ def _scan_yaml_line(raw: str, *, flow_depth: int = 0) -> tuple[str, int]:
 
         if ch == ":":
             next_ch = raw[idx + 1] if idx + 1 < n else ""
-            if (
+            is_mapping_colon = (
                 just_closed_quote
                 or not next_ch
                 or next_ch.isspace()
-                or next_ch in "{["
                 or (depth > 0 and next_ch in ",}]")
-            ):
+            )
+            if is_mapping_colon and (depth > 0 or not seen_block_colon):
+                if depth == 0:
+                    seen_block_colon = True
                 can_start_quote = True
                 just_closed_quote = False
                 continue
@@ -387,6 +488,7 @@ def _scan_yaml_line(raw: str, *, flow_depth: int = 0) -> tuple[str, int]:
         if (
             ch in "-?"
             and depth == 0
+            and not seen_block_colon
             and can_start_quote
             and (idx + 1 == n or raw[idx + 1].isspace())
         ):
@@ -431,31 +533,37 @@ def _split_yaml_mapping_key(clean: str) -> tuple[str, str] | None:
                     continue
                 after = clean[idx + 1 :].lstrip()
                 if after.startswith(":"):
-                    key = clean[1:idx].replace("''", "'") if quote == "'" else clean[1:idx]
+                    raw_key = clean[1:idx]
+                    key = (
+                        raw_key.replace("''", "'")
+                        if quote == "'"
+                        else _unescape_double_quoted(raw_key)
+                    )
                     return key, after[1:].strip()
                 return None
         return None
     for idx, ch in enumerate(clean):
-        if ch == ":" and (idx + 1 == len(clean) or clean[idx + 1].isspace() or clean[idx + 1] in "[{"):
+        if ch == ":" and (idx + 1 == len(clean) or clean[idx + 1].isspace()):
             return clean[:idx].strip(), clean[idx + 1 :].strip()
     return None
 
 
-def _split_yaml_flow_items(inner: str) -> list[str]:
-    """Split the body of a YAML flow sequence or mapping on top-level commas."""
-    text = inner.strip()
-    if not text:
-        return []
+def _split_yaml_flow_container(raw: str, open_ch: str, close_ch: str) -> list[str] | None:
+    """Validate balanced `[...]` / `{...}` flow delimiters and split top-level comma items."""
+    inner = _strip_yaml_comment(raw).strip()
+    if len(inner) < 2 or inner[0] != open_ch or inner[-1] != close_ch:
+        return None
     items: list[str] = []
-    start = 0
-    depth = 0
+    stack: list[str] = []
+    matching = {"}": "{", "]": "["}
+    start = 1
     in_quote: str | None = None
     escaped = False
     can_start_quote = True
     just_closed_quote = False
-    n = len(text)
+    n = len(inner)
 
-    for idx, ch in enumerate(text):
+    for idx, ch in enumerate(inner):
         if escaped:
             escaped = False
             continue
@@ -463,80 +571,69 @@ def _split_yaml_flow_items(inner: str) -> list[str]:
             if in_quote == '"' and ch == "\\":
                 escaped = True
             elif ch == in_quote:
-                if in_quote == "'" and idx + 1 < n and text[idx + 1] == "'":
+                if in_quote == "'" and idx + 1 < n and inner[idx + 1] == "'":
                     escaped = True
                 else:
                     in_quote = None
                     just_closed_quote = True
             continue
-
         if ch.isspace():
             continue
-
         if ch in {"'", '"'} and can_start_quote:
             in_quote = ch
             can_start_quote = False
             just_closed_quote = False
             continue
-
         if ch in "{[":
-            depth += 1
+            stack.append(ch)
             can_start_quote = True
             just_closed_quote = False
             continue
-
         if ch in "}]":
-            depth = max(0, depth - 1)
+            if not stack or stack[-1] != matching[ch]:
+                return None
+            stack.pop()
+            if not stack:
+                if idx != n - 1:
+                    return None
+                tail = inner[start:idx].strip()
+                if tail:
+                    items.append(tail)
+                return items
             can_start_quote = False
             just_closed_quote = False
             continue
-
-        if ch == "," and depth == 0:
-            item = text[start:idx].strip()
-            if item:
-                items.append(item)
-            start = idx + 1
-            can_start_quote = True
-            just_closed_quote = False
-            continue
-
         if ch == ",":
+            if len(stack) == 1:
+                item = inner[start:idx].strip()
+                if item:
+                    items.append(item)
+                start = idx + 1
             can_start_quote = True
             just_closed_quote = False
             continue
-
         if ch == ":":
-            next_ch = text[idx + 1] if idx + 1 < n else ""
-            if just_closed_quote or not next_ch or next_ch.isspace() or next_ch in "{[,}]":
+            next_ch = inner[idx + 1] if idx + 1 < n else ""
+            if just_closed_quote or not next_ch or next_ch.isspace() or next_ch in ",}]":
                 can_start_quote = True
                 just_closed_quote = False
                 continue
-
         can_start_quote = False
         just_closed_quote = False
 
-    tail = text[start:].strip()
-    if tail:
-        items.append(tail)
-    return items
+    return None
 
 
 def _parse_inline_yaml_list(raw: str) -> list[str] | None:
-    inner = _strip_yaml_comment(raw).strip()
-    if not (inner.startswith("[") and inner.endswith("]")):
-        return None
-    return _split_yaml_flow_items(inner[1:-1])
+    return _split_yaml_flow_container(raw, "[", "]")
 
 
 def _parse_inline_yaml_mapping(raw: str) -> dict[str, str] | None:
-    inner = _strip_yaml_comment(raw).strip()
-    if not (inner.startswith("{") and inner.endswith("}")):
+    entries = _split_yaml_flow_container(raw, "{", "}")
+    if entries is None:
         return None
-    body = inner[1:-1].strip()
-    if not body:
-        return {}
     result: dict[str, str] = {}
-    for entry in _split_yaml_flow_items(body):
+    for entry in entries:
         parsed = _split_yaml_mapping_key(entry)
         if not parsed:
             return None
@@ -606,8 +703,8 @@ class _YamlBlockMapping:
     next_line_flow: tuple[int, str, int] | None
 
 
-def _iter_top_level_keys(lines: list[str]) -> list[tuple[int, str, str]]:
-    """Return `(line_idx, key, rest)` for every top-level YAML mapping key in `lines`."""
+def _scan_top_level(lines: list[str]) -> tuple[list[tuple[int, str, str]], int]:
+    """Return `(top_level_keys, doc_end_idx)` for the first YAML document in `lines`."""
     found: list[tuple[int, str, str]] = []
     block_scalar_indent: int | None = None
     flow_depth = 0
@@ -629,6 +726,10 @@ def _iter_top_level_keys(lines: list[str]) -> list[tuple[int, str, str]]:
             flow_depth = next_flow_depth
             continue
         if indent == 0:
+            if clean == "...":
+                return found, idx
+            if clean == "---":
+                continue
             parsed = _split_yaml_mapping_key(clean)
             if parsed:
                 found.append((idx, parsed[0], parsed[1]))
@@ -637,7 +738,12 @@ def _iter_top_level_keys(lines: list[str]) -> list[tuple[int, str, str]]:
             block_scalar_indent = bs_indent
         else:
             flow_depth = next_flow_depth
-    return found
+    return found, len(lines)
+
+
+def _iter_top_level_keys(lines: list[str]) -> list[tuple[int, str, str]]:
+    """Return `(line_idx, key, rest)` for every top-level YAML mapping key in `lines`."""
+    return _scan_top_level(lines)[0]
 
 
 def _find_top_level_key(lines: list[str], target_key: str) -> tuple[int, str] | None:
@@ -751,6 +857,7 @@ class _YamlSeqSection:
     header_indent: int
     header_rest: str
     is_flow: bool
+    flow_valid: bool
     flow_end_idx: int | None
     flow_items: list[str]
     block_item_indent: int | None
@@ -779,12 +886,14 @@ def _parse_yaml_sequence_section(
     if header_rest.startswith("["):
         _, init_depth = _scan_yaml_line(header_rest, flow_depth=0)
         joined, end_idx = _collect_flow_container(lines, header_idx, header_rest, init_depth)
-        raw_items = _parse_inline_yaml_list(joined) or []
+        parsed_items = _parse_inline_yaml_list(joined)
+        raw_items = parsed_items or []
         return _YamlSeqSection(
             header_idx=header_idx,
             header_indent=header_indent,
             header_rest=header_rest,
             is_flow=True,
+            flow_valid=parsed_items is not None,
             flow_end_idx=end_idx,
             flow_items=raw_items,
             block_item_indent=None,
@@ -792,12 +901,13 @@ def _parse_yaml_sequence_section(
             entries=_parse_flow_sequence_entries(raw_items),
         )
 
-    if header_rest not in YAML_NULL_VALUES or header_rest != "":
+    if header_rest != "":
         return _YamlSeqSection(
             header_idx=header_idx,
             header_indent=header_indent,
             header_rest=header_rest,
             is_flow=False,
+            flow_valid=True,
             flow_end_idx=None,
             flow_items=[],
             block_item_indent=None,
@@ -862,12 +972,14 @@ def _parse_yaml_sequence_section(
 
         if block_item_indent is None and indent > header_indent and clean.startswith("["):
             joined, end_idx = _collect_flow_container(lines, idx, clean, next_depth)
-            raw_items = _parse_inline_yaml_list(joined) or []
+            parsed_items = _parse_inline_yaml_list(joined)
+            raw_items = parsed_items or []
             return _YamlSeqSection(
                 header_idx=header_idx,
                 header_indent=header_indent,
                 header_rest=header_rest,
                 is_flow=True,
+                flow_valid=parsed_items is not None,
                 flow_end_idx=end_idx,
                 flow_items=raw_items,
                 block_item_indent=None,
@@ -933,6 +1045,25 @@ def _parse_yaml_sequence_section(
             if cur_key_indent is None and not is_list_item:
                 cur_key_indent = indent
             if cur_key_indent is not None and indent == cur_key_indent and not is_list_item:
+                if not cur_map and clean.startswith("{"):
+                    cur_map = None
+                    cur_key_indent = None
+                    if next_depth == 0:
+                        parsed_map = _parse_inline_yaml_mapping(clean)
+                        if parsed_map is not None:
+                            entries.append({k: _strip_quotes(v) for k, v in parsed_map.items()})
+                        else:
+                            entries.append(_strip_quotes(clean))
+                    else:
+                        item_flow_buf = [clean]
+                        item_flow_depth = next_depth
+                    continue
+                if not cur_map and BLOCK_SCALAR_HEADER_RE.match(clean):
+                    cur_map = None
+                    cur_key_indent = None
+                    block_scalar_indent = indent
+                    entries.append("")
+                    continue
                 parsed = _split_yaml_mapping_key(clean)
                 if parsed:
                     k, v = parsed
@@ -961,6 +1092,7 @@ def _parse_yaml_sequence_section(
         header_indent=header_indent,
         header_rest=header_rest,
         is_flow=False,
+        flow_valid=True,
         flow_end_idx=None,
         flow_items=[],
         block_item_indent=block_item_indent,
@@ -985,6 +1117,8 @@ def _append_to_yaml_sequence(
     pairs: list[tuple[str, str]],
 ) -> None:
     if section.is_flow and section.flow_end_idx is not None:
+        if not section.flow_valid:
+            raise ValueError(f"malformed or unclosed inline flow list for {header_key!r}")
         item_indent = section.header_indent + 2
         replacement = [f"{' ' * section.header_indent}{header_key}:"]
         for raw_item in section.flow_items:
@@ -993,7 +1127,11 @@ def _append_to_yaml_sequence(
         lines[section.header_idx : section.flow_end_idx + 1] = replacement
         return
 
-    if section.header_rest in YAML_NULL_VALUES and section.header_rest != "":
+    if section.header_rest not in YAML_NULL_VALUES:
+        raise ValueError(
+            f"unsupported non-sequence value {section.header_rest!r} for {header_key!r}"
+        )
+    if section.header_rest != "":
         lines[section.header_idx] = f"{' ' * section.header_indent}{header_key}:"
     item_indent = (
         section.block_item_indent
@@ -1034,15 +1172,23 @@ def _expand_flow_dependencies_map(
     apm_pairs: list[tuple[str, str]],
 ) -> bool:
     joined, end_idx = _collect_flow_container(lines, flow_start_idx, initial_text, initial_depth)
-    dep_map = _parse_inline_yaml_mapping(joined) or {}
+    dep_map = _parse_inline_yaml_mapping(joined)
+    if dep_map is None:
+        raise ValueError("malformed or unclosed inline flow mapping for 'dependencies'")
     apm_raw = dep_map.get("apm", "")
-    existing_raw_items = _parse_inline_yaml_list(apm_raw) or []
+    if apm_raw in YAML_NULL_VALUES:
+        existing_raw_items: list[str] = []
+    else:
+        parsed_items = _parse_inline_yaml_list(apm_raw)
+        if parsed_items is None:
+            raise ValueError(f"unsupported or malformed inline 'dependencies.apm' value: {apm_raw!r}")
+        existing_raw_items = parsed_items
     if _has_apm_entry(_parse_flow_sequence_entries(existing_raw_items), name, marketplace):
         return False
     replacement = ["dependencies:"]
     for k, v in dep_map.items():
         if k != "apm":
-            replacement.append(f"  {k}: {v}")
+            replacement.append(f"  {_format_yaml_key(k)}: {v}")
     replacement.append("  apm:")
     for raw_item in existing_raw_items:
         replacement.append(f"    - {raw_item}")
@@ -1073,11 +1219,8 @@ def ensure_apm_catalog_entry(
     if mkt_found is None:
         mkt_block = ["marketplaces:"] + _format_block_mapping_item(2, mkt_pairs)
         dep_found = _find_top_level_key(lines, "dependencies")
-        if dep_found is not None:
-            dep_idx = dep_found[0]
-            lines[dep_idx:dep_idx] = mkt_block
-        else:
-            lines.extend(mkt_block)
+        insert_at = dep_found[0] if dep_found is not None else _scan_top_level(lines)[1]
+        lines[insert_at:insert_at] = mkt_block
         changed = True
     else:
         mkt_idx, mkt_rest = mkt_found
@@ -1090,7 +1233,12 @@ def ensure_apm_catalog_entry(
     apm_pairs = [("name", name), ("marketplace", marketplace)]
     dep_found = _find_top_level_key(lines, "dependencies")
     if dep_found is None:
-        lines.extend(["dependencies:", "  apm:"] + _format_block_mapping_item(4, apm_pairs))
+        insert_at = _scan_top_level(lines)[1]
+        lines[insert_at:insert_at] = [
+            "dependencies:",
+            "  apm:",
+            *_format_block_mapping_item(4, apm_pairs),
+        ]
         changed = True
     else:
         dep_idx, dep_rest = dep_found
@@ -1136,6 +1284,8 @@ def ensure_apm_catalog_entry(
                         *_format_block_mapping_item(apm_indent + 2, apm_pairs),
                     ]
                     changed = True
+        else:
+            raise ValueError(f"unsupported non-mapping value {dep_rest!r} for 'dependencies'")
 
     if not changed:
         return text, False
@@ -1158,6 +1308,7 @@ def parse_meta_bundle_manifest(
 
     in_deps = False
     deps_child_indent: int | None = None
+    in_disallowed_dep_sibling = False
     apm_indent: int | None = None
     item_indent: int | None = None
     cur: dict[str, str] | None = None
@@ -1257,8 +1408,13 @@ def parse_meta_bundle_manifest(
             flush_cur()
             in_deps = False
             deps_child_indent = None
+            in_disallowed_dep_sibling = False
             apm_indent = None
             item_indent = None
+            if clean == "---":
+                continue
+            if clean == "...":
+                break
             parsed = _split_yaml_mapping_key(clean)
             if not parsed:
                 errors.append(f"{label}:{lineno}: malformed top-level line")
@@ -1300,6 +1456,17 @@ def parse_meta_bundle_manifest(
                 ignored_flow_depth = next_depth
             continue
 
+        if deps_child_indent is None and clean.startswith("{"):
+            if next_depth == 0:
+                consume_inline_deps_map(clean, lineno)
+            else:
+                flow_kind = "deps_map"
+                flow_start_lineno = lineno
+                flow_buf = [clean]
+                flow_depth = next_depth
+            in_deps = False
+            continue
+
         if deps_child_indent is None:
             deps_child_indent = indent
 
@@ -1316,8 +1483,17 @@ def parse_meta_bundle_manifest(
 
         if apm_indent is None:
             if indent == deps_child_indent:
+                if is_list_item and in_disallowed_dep_sibling:
+                    bs_indent = _block_scalar_base_indent(line, indent, clean)
+                    if bs_indent is not None:
+                        block_scalar_key = None
+                        block_scalar_indent = bs_indent
+                    else:
+                        ignored_flow_depth = next_depth
+                    continue
                 parsed = _split_yaml_mapping_key(clean)
                 if parsed and parsed[0] == "apm":
+                    in_disallowed_dep_sibling = False
                     rest = parsed[1]
                     if not rest:
                         apm_indent = indent
@@ -1334,7 +1510,10 @@ def parse_meta_bundle_manifest(
                         errors.append(f"{label}:{lineno}: unexpected apm value {rest!r}")
                         ignored_flow_depth = next_depth
                     continue
+                in_disallowed_dep_sibling = True
                 errors.append(f"{label}:{lineno}: disallowed dependencies key {clean!r}")
+            elif not in_disallowed_dep_sibling:
+                errors.append(f"{label}:{lineno}: unexpected line {clean!r}")
             bs_indent = _block_scalar_base_indent(line, indent, clean)
             if bs_indent is not None:
                 block_scalar_key = None
@@ -1401,6 +1580,21 @@ def parse_meta_bundle_manifest(
             if cur_key_indent is None:
                 cur_key_indent = indent
             if indent == cur_key_indent:
+                if not cur and clean.startswith("{"):
+                    cur = None
+                    cur_key_indent = None
+                    if next_depth == 0:
+                        parsed_map = _parse_inline_yaml_mapping(clean)
+                        if parsed_map is None:
+                            errors.append(f"{label}:{lineno}: malformed inline entry {clean!r}")
+                        else:
+                            deps.append({k: _strip_quotes(v) for k, v in parsed_map.items()})
+                    else:
+                        flow_kind = "item_map"
+                        flow_start_lineno = lineno
+                        flow_buf = [clean]
+                        flow_depth = next_depth
+                    continue
                 parsed = _split_yaml_mapping_key(clean)
                 if parsed:
                     ek, ev = parsed
@@ -1412,12 +1606,19 @@ def parse_meta_bundle_manifest(
                     else:
                         ignored_flow_depth = next_depth
                     continue
+                if not cur:
+                    cur = None
+                    cur_key_indent = None
 
         errors.append(f"{label}:{lineno}: unexpected line {clean!r}")
         ignored_flow_depth = next_depth
 
     flush_block_scalar()
     flush_cur()
+    if flow_kind is not None:
+        errors.append(f"{label}:{flow_start_lineno}: unclosed flow container")
+    elif ignored_flow_depth > 0:
+        errors.append(f"{label}:{len(lines)}: unclosed flow container")
     return top_keys, deps, errors
 
 
