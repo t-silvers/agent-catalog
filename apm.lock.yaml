@@ -27,10 +27,10 @@ dependencies:
   - .agents/skills/architect
   - .agents/skills/architect/SKILL.md
   deployed_file_hashes:
-    .agents/skills/architect/SKILL.md: sha256:92ea521626948d2e758dc45d86d5c938dea6de175151f148b7516f97e8703aae
+    .agents/skills/architect/SKILL.md: sha256:a1ff8b51e748784f94bfe69b1b7d6c396d5e464c2538605bdc140617b173ed68
   source: local
   local_path: ./skills/architect
-  content_hash: sha256:c3df3edcf6174984992b6c9a6883a42452cad2b050b8c3e6a82d26450ec0b9ee
+  content_hash: sha256:c110658924c5bec2078135ed23f784b006bddb8391b30b6d21849e0420b51147
   is_dev: true
 - repo_url: _local/blind-funnel-review
   name: blind-funnel-review
@@ -72,10 +72,10 @@ dependencies:
   - .agents/skills/critic
   - .agents/skills/critic/SKILL.md
   deployed_file_hashes:
-    .agents/skills/critic/SKILL.md: sha256:a3b7fb0db45a84f4930d5d1bebd7a1afb644a0b1a4eacfee545db27ca95a9a5e
+    .agents/skills/critic/SKILL.md: sha256:ae8437375d0880bc0021633ceb13542f027d70986d9397ccc4233e653cbafa82
   source: local
   local_path: ./skills/critic
-  content_hash: sha256:7a10a9ee93a783a13702d3ed21bc10f97f6f43b418be02c57fd89f6c03406e28
+  content_hash: sha256:cd036dfea36a44c4f5303a1473e465acf8900b4502ad7a7c5d34ec17b2d6743f
   is_dev: true
 - repo_url: _local/legacy-codebase-docs
   name: legacy-codebase-docs
@@ -515,7 +515,7 @@ deployments:
   owners:
   - ./skills/architect
   active_owner: ./skills/architect
-  content_hash: sha256:92ea521626948d2e758dc45d86d5c938dea6de175151f148b7516f97e8703aae
+  content_hash: sha256:a1ff8b51e748784f94bfe69b1b7d6c396d5e464c2538605bdc140617b173ed68
 - kind: project-relative
   target: antigravity
   value: .agents/skills/blind-funnel-review
@@ -596,7 +596,7 @@ deployments:
   owners:
   - ./skills/critic
   active_owner: ./skills/critic
-  content_hash: sha256:a3b7fb0db45a84f4930d5d1bebd7a1afb644a0b1a4eacfee545db27ca95a9a5e
+  content_hash: sha256:ae8437375d0880bc0021633ceb13542f027d70986d9397ccc4233e653cbafa82
 - kind: project-relative
   target: antigravity
   value: .agents/skills/legacy-codebase-docs

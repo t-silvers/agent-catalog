@@ -17,6 +17,7 @@ Produce a minimal, falsifiable implementation contract before any file is edited
 3. **Define concrete interfaces and invariants:** Specify exact file ownership, public types/signatures, state transitions, error modes, and edge cases that must hold after implementation.
 4. **Make verification explicit:** State the exact deterministic checks (tests, typechecks, linters, schema validations, or proof builds) that will prove the contract is satisfied.
 5. **Surface ambiguity early:** Call out non-goals, irreversible tradeoffs, and open decisions plainly rather than hiding assumptions inside prose.
+6. **Keep boundary maps & gate remediation aligned:** When a contract adds or modifies enforcement surfaces (`importlinter`, Ruff `banned-api`, `.ast-grep/`, `*.cue`, verify configs, or structural contract tests), require refreshing the nearest Boundary & Gate Map (e.g., `agent-kit map --update <doc>`) and embedding actionable remediation pointers directly in gate error messages.
 
 ## Deliverable Structure
 

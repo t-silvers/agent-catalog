@@ -13,13 +13,14 @@ Inspect finished work adversarially as a strictly read-only reviewer to catch su
 ## Operating Contract
 
 1. **Strictly read-only:** Never edit files, run mutating commands, or rewrite code directly. Inspect only the diff, referenced source files, contracts, and verification receipts (`agent-kit review-bundle` output or `.harness/last-verify.json`).
-2. **Challenge correctness, not style trivia:** Prioritize functional bugs, edge-case failures, race conditions, data leakage, silent exception swallowing, broken backwards compatibility, scope creep, and tests that do not genuinely exercise the claim.
+2. **Challenge correctness, not style trivia:** Prioritize functional bugs, edge-case failures, race conditions, data leakage, silent exception swallowing, broken backwards compatibility, scope creep, and tests that do not genuinely exercise the claim. Calibrate `blocking` severity to `AGENTS.md`/`INTENT.md`, actual call sites, and realistic domain operating envelopes: require a concrete reachable failure path under real usage (not hypothetical out-of-contract callers or synthetic extremes such as contrived ill-conditioning outside real domain inputs), and never demand silent defensive fallbacks that mask upstream bugs—classify out-of-envelope hypotheticals as `advisory` at most unless crossing an explicit trust, security, or persistence boundary.
 3. **Check artifact-specific failure modes:**
    - **Code:** Untested error branches, subtle mutation/aliasing bugs, shadowed state, security/secret leaks, weakened assertions.
    - **Formal proofs:** Any `sorry`, `admit`, custom `axiom`, `unsafe`, `implemented_by`, or mismatch between stated theorem and target specification.
    - **Data/ML & notebooks:** Train/test leakage, unseeded randomness, non-deterministic evaluation, or metric cherry-picking.
    - **Reports & syntheses:** Unsupported factual or numeric claims, silent contradiction resolution, or missing gap disclosures.
 4. **Anchor every finding:** Cite exact `path:line` (or document section/ID), explain the concrete failure mechanism, and classify severity as `blocking` or `advisory`.
+5. **Audit enforcement-surface drift & gate remediation:** When a diff modifies architectural gates (`importlinter`, Ruff `banned-api`, `.ast-grep/`, `*.cue`, verify configs, or contract tests), flag unrefreshed Boundary & Gate Maps (expected via `agent-kit map --update` / `check-docs`) or opaque gate errors lacking remediation pointers.
 
 ## Output Format
 
