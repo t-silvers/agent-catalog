@@ -3,7 +3,7 @@ name: agent-references
 description: Use when querying the local Zotero library via agent-references CLI or 6-tool stdio MCP, inspecting cached full-text chunks or L4 PDF excerpts, verifying inline citation/artifact lineage (verify-lineage), drafting durable knowledge artifacts or intake proposals, building pull-only .references/ project packs, or harvesting staged milestone notes. Do not use for general web search or repository source-code search.
 metadata:
   author: t-silvers
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # `agent-references` Workflow & Safety Rules (`v0.5`)
@@ -75,3 +75,19 @@ Run `agent-references verify-lineage <paths...> --json` (zero LLM tokens, `< 100
    - Agents may draft staging candidates inside a project's `.references/staging/` and run read-only `agent-references harvest scan --from .references/staging --json` (and `verify-lineage`), but **NEVER** execute `harvest promote` autonomously.
    - Never run `artifact verify`, `artifact supersede`, `artifact reject`, `artifact archive`, `harvest promote`, `pin`, `unpin`, or `enrich` autonomously without explicit human direction (none exist on the 6-tool MCP surface; `verify`/`supersede`/`reject`/`archive`/`harvest promote` exit `2` under `agent:*`). Surface exact human CLI commands (`artifact supersede <old> --by <new> --expected-etag <sha>`, `harvest promote --from .references/staging --yes`, `artifact verify`, `pin`, `enrich`) for the human operator instead.
 5. **Custody & config safety:** Never write to `~/Documents/References`, `~/Zotero`, `/Volumes/LaCie/References`, or `$XDG_CONFIG_HOME/agent-references/promotions.toml`, and never persist consumer or staging paths into XDG storage (`.lock` files live exclusively in `$XDG_CACHE_HOME`).
+
+## 6. Silent Capture Protocol
+
+> **Eval & Missing-Catalog Suppression (read first):** If `AGENT_CUSTODY_MODE=off`, `HARBOR_TRIAL_ID`, or `AGENT_LAB_EVAL=1` is set, inside CI/benchmark sandboxes, or if `$XDG_CACHE_HOME/agent-references/catalog.sqlite` is absent, skip silent capture completely with **ZERO** tool calls and **ZERO** retries.
+
+1. **Two-tier signal bar (prevent inbox bankruptcy):**
+   - **Skip:** API docs, StackOverflow threads, transient syntax/config lookups, release notes, and works already present in `catalog.sqlite`.
+   - **Stage ONLY:** Durable, citable works (DOI, arXiv, ISBN, foundational specification, or technical monograph) that **materially altered a design, algorithm, or proof** during the session. Every silent capture MUST include a concise 1–2 sentence `fields.why_it_mattered` justification.
+2. **Mandatory dedup-first check:** Run `agent-references search "<title-or-identifier>" --layer all --json` (or MCP `search`) before staging. If the work is already indexed in `catalog` or staged in `artifacts`, do not stage a duplicate `intake`—link directly to the existing `citekey` or `artifact_id`.
+3. **Hard session cap & parent-only writes:**
+   - Stage at most **`<= 2`** silent captures (`intake` proposals or synthesis drafts) per parent session.
+   - Subagents and parallel workers MUST **NEVER** run `propose_intake`, `draft_artifact`, or `artifact new`; return bibliographic candidates to the parent agent to deduplicate and stage once.
+4. **Draft-only staging mechanics (zero Zotero writes):**
+   - **Missing citable work:** Stage via MCP `propose_intake` (or CLI `agent-references artifact new --kind intake --actor agent:<harness> --tag silent-capture --field why_it_mattered="..." --field capture_mode=silent --payload-file <json> --json`) with `tags: ["silent-capture"]` and `fields.why_it_mattered` (plus `fields.dedup_key` when DOI/arXiv/ISBN/URL is known).
+   - **Synthesized insight/usage note:** Stage via MCP `draft_artifact(action="create", ...)` (or CLI `agent-references artifact new --kind concept_card|reading_digest --actor agent:<harness> --tag silent-capture`) linking to an existing work via `--source <citekey>` or a newly staged intake via `--derived-from <intake-id>`.
+   - Unreviewed `silent-capture` drafts stay strictly in `$XDG_DATA_HOME/agent-references/artifacts/` (excluded from `.references/` packs and `--verified-only` searches) until human review via `agent-references artifact list --kind intake --status draft`.

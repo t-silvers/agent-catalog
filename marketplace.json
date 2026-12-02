@@ -56,6 +56,11 @@
       "source": "./skills/oss-community-docs"
     },
     {
+      "name": "out-of-scope-findings",
+      "description": "Stay scoped while staging or filing qualifying out-of-scope defects via agent-kit findings or GitHub issues with eval-sandbox suppression.",
+      "source": "./skills/out-of-scope-findings"
+    },
+    {
       "name": "simplifier",
       "description": "Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.",
       "source": "./skills/simplifier"
@@ -105,8 +110,8 @@
     },
     {
       "name": "dev-baseline",
-      "description": "Everyday project engineering baseline skills (mise toolchains, Go Task Taskfiles, test and CI scoping).",
-      "version": "0.1.0",
+      "description": "Everyday project engineering baseline skills (mise toolchains, Go Task Taskfiles, test and CI scoping, out-of-scope findings).",
+      "version": "0.2.0",
       "source": "./plugins/dev-baseline"
     },
     {

@@ -20,6 +20,7 @@ devDependencies:
     - ./skills/modal
     - ./skills/my-skill-creator
     - ./skills/oss-community-docs
+    - ./skills/out-of-scope-findings
     - ./skills/simplifier
     - ./skills/skill-manager
     - ./skills/taskfile-authoring
@@ -64,6 +65,9 @@ marketplace:
     - name: oss-community-docs
       description: Author and audit public open-source community, governance, and repository health files.
       source: ./skills/oss-community-docs
+    - name: out-of-scope-findings
+      description: Stay scoped while staging or filing qualifying out-of-scope defects via agent-kit findings or GitHub issues with eval-sandbox suppression.
+      source: ./skills/out-of-scope-findings
     - name: simplifier
       description: Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.
       source: ./skills/simplifier
@@ -92,7 +96,7 @@ marketplace:
       description: dbt platform and operations skills (semantic layer, MCP server, information schema, job triage, state).
       source: ./plugins/dbt-platform
     - name: dev-baseline
-      description: Everyday project engineering baseline skills (mise toolchains, Go Task Taskfiles, test and CI scoping).
+      description: Everyday project engineering baseline skills (mise toolchains, Go Task Taskfiles, test and CI scoping, out-of-scope findings).
       source: ./plugins/dev-baseline
     - name: docker
       description: Core Docker authoring and safety skills (project foundations, build strategies, Compose patterns, destructive guardrails).

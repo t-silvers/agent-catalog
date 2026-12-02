@@ -13,11 +13,11 @@ dependencies:
   - .agents/skills/agent-references/SKILL.md
   - .agents/skills/agent-references/references/cli-and-mcp.md
   deployed_file_hashes:
-    .agents/skills/agent-references/SKILL.md: sha256:50294348334548b872fceba6049801609d3e032f0a1833a09a9f23ca71354e7c
+    .agents/skills/agent-references/SKILL.md: sha256:4b35809fe029b0bc68de5b828c8c6435a773693edeb19c0f62ae364fe7f27c76
     .agents/skills/agent-references/references/cli-and-mcp.md: sha256:1423d09b5deeb049cba867618a44d9e447b8cdf235516a674c4dfacc18393f5a
   source: local
   local_path: ./skills/agent-references
-  content_hash: sha256:f91905781e6a887f74243ef6d326c03a764a8006d8250172ad132d6b4432c992
+  content_hash: sha256:f73885301fd7ecc7f637d4a78443d4c7b723030cf45e657b1db041c676379a39
   is_dev: true
 - repo_url: _local/architect
   name: architect
@@ -202,6 +202,19 @@ dependencies:
   local_path: ./skills/oss-community-docs
   content_hash: sha256:8333c3bf5e753438fd08f2c3984b3541d2a943777fd7aa083f6368e9521475f5
   is_dev: true
+- repo_url: _local/out-of-scope-findings
+  name: out-of-scope-findings
+  version: unknown
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/out-of-scope-findings
+  - .agents/skills/out-of-scope-findings/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/out-of-scope-findings/SKILL.md: sha256:63569104aa45fa6871d7831b8c918e87d28f3e52e04ddc8731e61292577d17ea
+  source: local
+  local_path: ./skills/out-of-scope-findings
+  content_hash: sha256:386b20a5ab81027bd82700704754c93d7eef769d1ebea26195348320fafc24c5
+  is_dev: true
 - repo_url: _local/simplifier
   name: simplifier
   version: unknown
@@ -376,7 +389,7 @@ deployments:
   owners:
   - ./skills/agent-references
   active_owner: ./skills/agent-references
-  content_hash: sha256:50294348334548b872fceba6049801609d3e032f0a1833a09a9f23ca71354e7c
+  content_hash: sha256:4b35809fe029b0bc68de5b828c8c6435a773693edeb19c0f62ae364fe7f27c76
 - kind: project-relative
   target: antigravity
   value: .agents/skills/agent-references/references/cli-and-mcp.md
@@ -944,6 +957,24 @@ deployments:
   - ./skills/oss-community-docs
   active_owner: ./skills/oss-community-docs
   content_hash: sha256:150f4e7cff65a1a219a4ddaa842a99c3d761204af5aabfabf533e976f2392f98
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/out-of-scope-findings
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/out-of-scope-findings
+  active_owner: ./skills/out-of-scope-findings
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/out-of-scope-findings/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/out-of-scope-findings
+  active_owner: ./skills/out-of-scope-findings
+  content_hash: sha256:63569104aa45fa6871d7831b8c918e87d28f3e52e04ddc8731e61292577d17ea
 - kind: project-relative
   target: antigravity
   value: .agents/skills/simplifier
