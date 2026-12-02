@@ -27,10 +27,10 @@ dependencies:
   - .agents/skills/architect
   - .agents/skills/architect/SKILL.md
   deployed_file_hashes:
-    .agents/skills/architect/SKILL.md: sha256:a1ff8b51e748784f94bfe69b1b7d6c396d5e464c2538605bdc140617b173ed68
+    .agents/skills/architect/SKILL.md: sha256:4089a2be9710b0bf1530baf40cc6113ace44e614da07a3abfaec2af9cad5b874
   source: local
   local_path: ./skills/architect
-  content_hash: sha256:c110658924c5bec2078135ed23f784b006bddb8391b30b6d21849e0420b51147
+  content_hash: sha256:7ccc27cf5186b6893334aaba89ab7e0e28445693121724644cc4d75f2bbc58b0
   is_dev: true
 - repo_url: _local/blind-funnel-review
   name: blind-funnel-review
@@ -59,10 +59,10 @@ dependencies:
   - .agents/skills/builder
   - .agents/skills/builder/SKILL.md
   deployed_file_hashes:
-    .agents/skills/builder/SKILL.md: sha256:6bf17a97476570e51438a34a275e41dbf43725b708e6e81708208e8e0899538b
+    .agents/skills/builder/SKILL.md: sha256:049dc49c783355ec7fd533ecf9d51b6660498115b4e429204e88a07a39e30310
   source: local
   local_path: ./skills/builder
-  content_hash: sha256:9caf76ef5c818fdc4dede96103b149683caaf67861788d725f79536213590efc
+  content_hash: sha256:445938b999321c45c9f426d0fe8774d4ba5aa213a24af660cf2f9510f5fe0828
   is_dev: true
 - repo_url: _local/critic
   name: critic
@@ -515,7 +515,7 @@ deployments:
   owners:
   - ./skills/architect
   active_owner: ./skills/architect
-  content_hash: sha256:a1ff8b51e748784f94bfe69b1b7d6c396d5e464c2538605bdc140617b173ed68
+  content_hash: sha256:4089a2be9710b0bf1530baf40cc6113ace44e614da07a3abfaec2af9cad5b874
 - kind: project-relative
   target: antigravity
   value: .agents/skills/blind-funnel-review
@@ -578,7 +578,7 @@ deployments:
   owners:
   - ./skills/builder
   active_owner: ./skills/builder
-  content_hash: sha256:6bf17a97476570e51438a34a275e41dbf43725b708e6e81708208e8e0899538b
+  content_hash: sha256:049dc49c783355ec7fd533ecf9d51b6660498115b4e429204e88a07a39e30310
 - kind: project-relative
   target: antigravity
   value: .agents/skills/critic
