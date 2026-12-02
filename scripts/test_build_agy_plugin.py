@@ -12,6 +12,7 @@ from scripts.build_agy_plugin import (
     GLOB_RULES,
     REPO_ROOT,
     ROLE_SKILLS,
+    _split_frontmatter,
     build_plugin,
     validate_plugin,
 )
@@ -36,10 +37,22 @@ class BuildAgyPluginTests(unittest.TestCase):
             self.assertEqual(len(stop_handlers), 1)
             self.assertIn("agent-kit hook stop --client agy", stop_handlers[0]["command"])
 
-            # Always-on rule: plain markdown without frontmatter
+            # Always-on routing rule: plain markdown without frontmatter, verbatim & portable
+            routing_src = (REPO_ROOT / "rules" / "role-routing.md").read_text(encoding="utf-8")
             agents_rule = (out / "rules" / "AGENTS.md").read_text(encoding="utf-8")
             self.assertFalse(agents_rule.startswith("---"))
+            self.assertEqual(agents_rule, routing_src)
             self.assertLessEqual(len(agents_rule.splitlines()), 25)
+            for agy_only in ("/boost", "TimerCondition"):
+                self.assertNotIn(agy_only, routing_src)
+
+            # Always-on AGY orchestration rule: plain markdown source compiled with trigger: always_on
+            orch_src = (REPO_ROOT / "rules" / "agy-orchestration.md").read_text(encoding="utf-8")
+            self.assertFalse(orch_src.startswith("---"))
+            orch_rule = (out / "rules" / "orchestration.md").read_text(encoding="utf-8")
+            expected_prefix = "---\ntrigger: always_on\n---\n\n"
+            self.assertTrue(orch_rule.startswith(expected_prefix))
+            self.assertEqual(orch_rule[len(expected_prefix) :], orch_src.rstrip() + "\n")
 
             # Glob-translated rules
             for name in GLOB_RULES:
@@ -54,7 +67,10 @@ class BuildAgyPluginTests(unittest.TestCase):
                 dst = (out / "skills" / role / "SKILL.md").read_text(encoding="utf-8")
                 self.assertEqual(src, dst)
 
-            # Native read-only subagents: critic strictly read_file-only, architect read-only
+            # Native tool-restricted subagents:
+            # - critic strictly read_file-only
+            # - architect read_file + search_web
+            # - verifier read_file + run_command (no edit/write)
             critic_md = (out / "agents" / "critic.md").read_text(encoding="utf-8")
             self.assertIn("name: critic", critic_md)
             self.assertIn("subagent: true", critic_md)
@@ -70,6 +86,19 @@ class BuildAgyPluginTests(unittest.TestCase):
             self.assertIn("tools: [read_file, search_web]", architect_md)
             for forbidden in ("edit_file", "write_file", "run_command"):
                 self.assertNotIn(forbidden, architect_md)
+
+            verifier_md = (out / "agents" / "verifier.md").read_text(encoding="utf-8")
+            self.assertIn("name: verifier", verifier_md)
+            self.assertIn("subagent: true", verifier_md)
+            self.assertIn("mainAgent: false", verifier_md)
+            self.assertIn("tools: [read_file, run_command]", verifier_md)
+            for forbidden in ("edit_file", "write_file"):
+                self.assertNotIn(forbidden, verifier_md)
+            _, verifier_skill_body = _split_frontmatter(
+                (REPO_ROOT / "skills" / "verifier" / "SKILL.md").read_text(encoding="utf-8")
+            )
+            _, verifier_agent_body = _split_frontmatter(verifier_md)
+            self.assertEqual(verifier_agent_body, verifier_skill_body.rstrip() + "\n")
 
             if shutil.which("agy"):
                 self.assertEqual(validate_plugin(out), 0)

@@ -133,12 +133,12 @@ The catalog SHALL remove `openai-harness-engineer` from `skills/`, `evals/`, `ap
 
 ### Requirement: Portable role skills, artifact rules, dual-target Stop hooks, and native AGY plugin compilation
 
-`apm.yml` SHALL catalog the 5 canonical role skills (`architect`, `builder`, `simplifier`, `critic`, `verifier`) and pure meta-bundle `plugins/roles/apm.yml`, while pruning `astral-ruff` (enforced mechanically by Ruff CLI). Separate `rules/` and dual-target `hooks/` (`hooks/codex/`, `hooks/agy/hooks.json`) SHALL feed `scripts/build_agy_plugin.py` to emit a strictly valid native AGY plugin (`critic` `read_file`-only, `architect` read-only).
+`apm.yml` SHALL catalog the 5 canonical role skills (`architect`, `builder`, `simplifier`, `critic`, `verifier`) and pure meta-bundle `plugins/roles/apm.yml`, while pruning `astral-ruff`. Separate `rules/` (`role-routing.md` portable, `agy-orchestration.md` AGY-only, and artifact glob rules) and dual-target `hooks/` SHALL feed `scripts/build_agy_plugin.py` to emit a strictly valid native AGY plugin with tool-restricted subagents (`critic`, `architect`, `verifier`).
 
 #### Scenario: Compile and strictly validate native Antigravity role plugin offline
 
 - **WHEN** the maintainer runs `task agy:plugin:check` (or `task check`)
-- **THEN** `scripts/build_agy_plugin.py` compiles `.build/agy-plugins/agent-roles/` with `plugin.json`, root `hooks.json`, `rules/AGENTS.md`, glob rules (`lean`, `notebooks`, `reports`), all 5 verbatim role skills, and read-only native subagents (`critic`, `architect`), passing `agy plugin validate --strict` with zero errors or warnings
+- **THEN** `scripts/build_agy_plugin.py` compiles `.build/agy-plugins/agent-roles/` with `plugin.json`, root `hooks.json`, `rules/AGENTS.md` (verbatim from `role-routing.md`), `rules/orchestration.md` (`trigger: always_on` from `agy-orchestration.md`), glob rules (`lean`, `notebooks`, `reports`), all 5 verbatim role skills, and tool-restricted native subagents (`critic` `read_file`-only, `architect` `read_file` + `search_web`, `verifier` `read_file` + `run_command` with no edit/write), passing `agy plugin validate --strict` with zero errors or warnings
 
 ### Requirement: Coarse public stack meta-bundles under plugins/
 

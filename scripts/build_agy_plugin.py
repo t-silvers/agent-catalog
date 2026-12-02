@@ -16,9 +16,10 @@ DEFAULT_OUT = REPO_ROOT / ".build" / "agy-plugins" / "agent-roles"
 ROLE_SKILLS: tuple[str, ...] = ("architect", "builder", "simplifier", "critic", "verifier")
 GLOB_RULES: tuple[str, ...] = ("lean", "notebooks", "reports")
 
-# Native read-only AGY subagent tool grants (per approved architecture):
+# Native harness-enforced AGY subagent tool grants:
 # - critic: strictly read_file-only
 # - architect: read_file + read-only search (never write/edit/run_command)
+# - verifier: read_file + run_command (no-edit execution; cannot edit_file/write_file)
 NATIVE_SUBAGENT_SPECS: dict[str, dict[str, object]] = {
     "critic": {
         "description": (
@@ -34,6 +35,13 @@ NATIVE_SUBAGENT_SPECS: dict[str, dict[str, object]] = {
         ),
         "tools": ["read_file", "search_web"],
     },
+    "verifier": {
+        "description": (
+            "No-edit deterministic verification runner that executes tests, linters, and "
+            "code-health ratchets and classifies 0/1/2 receipts without modifying source files."
+        ),
+        "tools": ["read_file", "run_command"],
+    },
 }
 
 PLUGIN_MANIFEST: dict[str, object] = {
@@ -41,8 +49,9 @@ PLUGIN_MANIFEST: dict[str, object] = {
     "displayName": "Agent Roles & Fast Guardrails",
     "version": "0.1.0",
     "description": (
-        "Portable architect, builder, simplifier, critic, and verifier roles with read-only "
-        "subagents, artifact-class glob rules, and a <200ms agent-kit Stop hook."
+        "Portable architect, builder, simplifier, critic, and verifier roles with tool-restricted "
+        "native subagents (architect, critic, verifier), orchestration and artifact-class rules, "
+        "and a <200ms agent-kit Stop hook."
     ),
     "author": "t-silvers",
     "suggestedPrompts": [
@@ -101,6 +110,11 @@ def _render_subagent_md(role: str, skill_md_text: str) -> str:
     return header + body.rstrip() + "\n"
 
 
+def _render_always_on_rule_md(text: str) -> str:
+    _, body = _split_frontmatter(text)
+    return f"---\ntrigger: always_on\n---\n\n{body.rstrip()}\n"
+
+
 def _render_glob_rule_md(instructions_text: str, source_name: str) -> str:
     meta, body = _split_frontmatter(instructions_text)
     apply_to = meta.get("applyTo", "").strip()
@@ -131,7 +145,7 @@ def build_plugin(repo_root: Path = REPO_ROOT, out_dir: Path = DEFAULT_OUT) -> Pa
     hooks_data = json.loads(hooks_src.read_text(encoding="utf-8"))
     (out / "hooks.json").write_text(json.dumps(hooks_data, indent=2) + "\n", encoding="utf-8")
 
-    # 3. Always-on rule (rules/AGENTS.md, plain markdown with no frontmatter) + glob rules
+    # 3. Always-on rules (rules/AGENTS.md plain markdown; rules/orchestration.md with trigger: always_on) + glob rules
     rules_dir = out / "rules"
     rules_dir.mkdir(parents=True, exist_ok=True)
     routing_src = repo_root / "rules" / "role-routing.md"
@@ -139,6 +153,13 @@ def build_plugin(repo_root: Path = REPO_ROOT, out_dir: Path = DEFAULT_OUT) -> Pa
         raise FileNotFoundError(f"Missing routing rule: {routing_src}")
     (rules_dir / "AGENTS.md").write_text(
         routing_src.read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    orchestration_src = repo_root / "rules" / "agy-orchestration.md"
+    if not orchestration_src.is_file():
+        raise FileNotFoundError(f"Missing orchestration rule: {orchestration_src}")
+    (rules_dir / "orchestration.md").write_text(
+        _render_always_on_rule_md(orchestration_src.read_text(encoding="utf-8")),
         encoding="utf-8",
     )
     for name in GLOB_RULES:
@@ -157,7 +178,7 @@ def build_plugin(repo_root: Path = REPO_ROOT, out_dir: Path = DEFAULT_OUT) -> Pa
             raise FileNotFoundError(f"Missing role skill: {src_dir / 'SKILL.md'}")
         shutil.copytree(src_dir, skills_dir / role)
 
-    # 5. Native read-only AGY subagents (critic, architect)
+    # 5. Native tool-restricted AGY subagents (critic, architect, verifier)
     agents_dir = out / "agents"
     agents_dir.mkdir(parents=True, exist_ok=True)
     for role in NATIVE_SUBAGENT_SPECS:

@@ -8,6 +8,7 @@
       "hooks/codex/.apm/hooks/*.json",
       "hooks/agy/hooks.json",
       "rules/role-routing.md",
+      "rules/agy-orchestration.md",
       ".github/workflows/*.yml",
       ".pre-commit-config.yaml",
       "biome.json",
