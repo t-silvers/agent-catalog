@@ -29,7 +29,7 @@ Prefer coarse `plugins/` meta-bundles over listing skills one by one, while keep
 
 ## Global Scope & Zero Duplicate Roles
 
-- Keep `~/.apm/apm.yml` restricted strictly to `skill-manager` (bootstrap via `task skills:bootstrap` in `agent-stack`).
+- Keep `~/.apm/apm.yml` restricted strictly to day-0 global control-plane skills (`skill-manager` and `project-kickoff`; bootstrap via `task skills:bootstrap` in `agent-stack`).
 - **Never install `roles` or domain bundles globally via APM:** Antigravity loads roles via its native `agent-roles` plugin and Codex loads them via `~/.agents/skills/` symlinks; personal OAuth/hosted MCPs stay in GUI harness plugins.
 - Treat `~/.apm/` and `~/.config/` as read-only unless the user explicitly consents before any global edit.
 

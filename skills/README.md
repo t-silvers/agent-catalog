@@ -15,6 +15,7 @@ Run `task browse` from the library root to list all cataloged skills (authored a
 | [my-skill-creator](my-skill-creator/SKILL.md)           | Author, review, and evaluate skills in this catalog.                                                                                     |
 | [oss-community-docs](oss-community-docs/SKILL.md)       | Author and audit public open-source community, governance, and repository health files.                                                  |
 | [out-of-scope-findings](out-of-scope-findings/SKILL.md) | Stay scoped while staging or filing qualifying out-of-scope defects via `agent-kit` findings or `gh issue` with eval suppression.        |
+| [project-kickoff](project-kickoff/SKILL.md)             | Bridge `agent-kit kickoff` and read-only `notes/` into canonical docs, brownfield 3-bucket triage, and Gear-matched planning.            |
 | [simplifier](simplifier/SKILL.md)                       | Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.                          |
 | [skill-manager](skill-manager/SKILL.md)                 | Equip consumer repos declaratively via `apm.yml`, coarse meta-bundles, `apm export-patch`, and `task skill:promote`.                     |
 | [taskfile-authoring](taskfile-authoring/SKILL.md)       | Write, review, and lint Go Task `Taskfile.yml` workflows.                                                                                |

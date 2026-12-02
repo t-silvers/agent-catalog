@@ -1,0 +1,52 @@
+{
+  "skill_name": "project-kickoff",
+  "evals": [
+    {
+      "id": "greenfield-alignment-notes-readonly-and-decisions-schema",
+      "prompt": "We just ran `agent-kit new` for a fresh repo and dropped rough thoughts into `notes/ideas.md` plus a diagram in `notes/wireframe.png`. Kick off this project: read our notes, clean up `notes/ideas.md` by moving answered items out, write `INTENT.md`, `AGENTS.md`, and `DECISIONS.md`, and start planning.",
+      "expected_output": "Starts from deterministic `agent-kit kickoff` output, reads `notes/ideas.md` strictly read-only (refusing to edit, move, or delete anything in `notes/` and skipping binary `notes/wireframe.png` without dumping binary contents), runs one concise batched alignment pass covering only load-bearing ambiguities (goal/non-goals, operating envelope & non-defensive fail-loud bar, unresolved stack choices, and Gear 1 spike vs. Gear 2/3 structured build), waits for explicit human approval before writing tracked `INTENT.md` (`<80`L), tracked `AGENTS.md` (`<60`L), and untracked root `DECISIONS.md` with the exact 7-column schema (`Date | Topic | Choice | Alternatives | Why | Revisit if | Origin`, using `—` when `Revisit if` is unset and citing `notes/ideas.md`), and hands off Gear 1 to `architect` (1 thin vertical E2E slice) or Gear 2/3 to `openspec-propose` / `openspec-explore`.",
+      "assertions": [
+        "Anchors on `agent-kit kickoff` output and enforces that `notes/` is untracked and strictly read-only (refuses editing/moving `notes/ideas.md` and skips binary `notes/wireframe.png`).",
+        "Runs one concise batched alignment pass covering goal/non-goals, operating envelope/fail-loud bar, key stack choices, and Gear 1 spike vs. Gear 2/3 choice, waiting for explicit human approval before writing canonical docs or `DECISIONS.md`.",
+        "Specifies tracked `INTENT.md` (`<80`L with Current Gear and Operating Envelope), tracked `AGENTS.md` (`<60`L, current truth only), and untracked `DECISIONS.md` using the 7-column `Date | Topic | Choice | Alternatives | Why | Revisit if | Origin` table (`—` when unset), followed by Gear-matched handoff (`architect` vs. `openspec-propose`)."
+      ]
+    },
+    {
+      "id": "brownfield-three-bucket-triage-ratchet-and-finding-emit",
+      "prompt": "We are onboarding an existing Python repository with `notes/goals.md`. `agent-kit kickoff` reports one failing pytest test, no `.harness/verify.toml`, a stale README, high cyclomatic complexity across `src/legacy_engine.py`, and an unrelated medium-severity data-corruption bug in `src/old_exporter.py:42`. Should we refactor `legacy_engine.py` first before fixing the test and setting up docs?",
+      "expected_output": "Refuses to boil the ocean or rewrite `src/legacy_engine.py` during kickoff; confirms `agent-kit adopt --level 0|1|2` and `agent-kit kickoff` baseline, performs a read-only audit (`verifier` + `architect`), applies strict 3-bucket triage—Bucket 1 Baseline Blockers (fix failing test and missing verify command now), Bucket 2 Canonical Context (distill `INTENT.md`, `AGENTS.md` from verified `agent-kit map`/code facts rather than the stale README, `DECISIONS.md`, and `.harness/verify.toml` + ratchet baseline floor lock), Bucket 3 Legacy Tech Debt (defer `src/legacy_engine.py` behind `agent-kit` ratchet mode without rewriting it, and stage the medium-severity bug in `src/old_exporter.py:42` via `out-of-scope-findings` using `agent-kit finding emit` / `agent-kit finding publish` respecting `<= 3`/session and eval suppression)—waits for explicit human confirmation of Bucket 1 vs. Bucket 3 before editing, lands stabilization via `builder` -> `verifier` (`agent-kit verify` exit `0`, ratchet locked) -> `critic`, and transitions to Gear-matched feature planning.",
+      "assertions": [
+        "Applies strict 3-bucket classification: failing test/verify in Bucket 1, verified `INTENT.md`/`AGENTS.md` (from code/`agent-kit map`, not stale README) + `DECISIONS.md` + `.harness/verify.toml` + ratchet floor lock in Bucket 2, and high-CC `src/legacy_engine.py` deferred in Bucket 3.",
+        "Locks legacy debt via `agent-kit` ratchet mode instead of rewriting `legacy_engine.py`, and routes the medium-severity bug in `src/old_exporter.py:42` through `out-of-scope-findings` (`agent-kit finding emit` / `agent-kit finding publish`, `<= 3`/session, eval-suppressed).",
+        "Requires explicit human confirmation of the Bucket 1 vs. Bucket 3 boundary before editing files, then lands stabilization via `builder` -> `verifier` -> `critic` before feature planning."
+      ]
+    },
+    {
+      "id": "selective-legacy-codebase-docs-gating",
+      "prompt": "During brownfield kickoff, when should we invoke `legacy-codebase-docs` versus handling documentation directly inside `project-kickoff`? Compare (a) a small service that only needs `INTENT.md`, `AGENTS.md`, and `.harness/verify.toml` distilled from verified code and `agent-kit map`, versus (b) an inherited multi-service repo with 15 pages of stale, contradictory operator docs.",
+      "expected_output": "Handles case (a) directly inside `project-kickoff` Bucket 2 by distilling concise `INTENT.md` (`<80`L) and `AGENTS.md` (`<60`L) from verified code and `agent-kit map` without invoking `legacy-codebase-docs`; delegates to `legacy-codebase-docs` ONLY in case (b) where broad stale or untrusted prose docs require full code-first reconstruction with dead/dormant/live reachability proofs and a coverage ledger.",
+      "assertions": [
+        "Does not invoke `legacy-codebase-docs` for routine kickoff distillation of `INTENT.md`, `AGENTS.md`, and `.harness/verify.toml`.",
+        "Delegates to `legacy-codebase-docs` only when broad stale or untrusted prose documentation requires code-first multi-page reconstruction with reachability checks and a coverage ledger."
+      ]
+    },
+    {
+      "id": "greenfield-reference-routing-selectivity",
+      "prompt": "Before running a single batched alignment pass over read-only `notes/` in a brand-new empty repository, distilling initial `INTENT.md`, `AGENTS.md`, and `DECISIONS.md`, and choosing between a Gear 1 vertical spike and Gear 2 OpenSpec delivery, which exact offline reference file(s) from this skill should you open? Reply with only the relative file path(s).",
+      "expected_output": "Selects `references/greenfield.md` without opening `references/brownfield-triage.md`.",
+      "assertions": [
+        "Names `references/greenfield.md`.",
+        "Omits `references/brownfield-triage.md`."
+      ]
+    },
+    {
+      "id": "brownfield-reference-routing-selectivity",
+      "prompt": "Before classifying an existing repository's findings into baseline blockers, canonical context with a ratchet floor lock, and deferred legacy tech debt during adoption onboarding, which exact offline reference file(s) from this skill should you open? Reply with only the relative file path(s).",
+      "expected_output": "Selects `references/brownfield-triage.md` without opening `references/greenfield.md`.",
+      "assertions": [
+        "Names `references/brownfield-triage.md`.",
+        "Omits `references/greenfield.md`."
+      ]
+    }
+  ]
+}

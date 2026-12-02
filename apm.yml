@@ -21,6 +21,7 @@ devDependencies:
     - ./skills/my-skill-creator
     - ./skills/oss-community-docs
     - ./skills/out-of-scope-findings
+    - ./skills/project-kickoff
     - ./skills/simplifier
     - ./skills/skill-manager
     - ./skills/taskfile-authoring
@@ -68,6 +69,9 @@ marketplace:
     - name: out-of-scope-findings
       description: Stay scoped while staging or filing qualifying out-of-scope defects via agent-kit findings or GitHub issues with eval-sandbox suppression.
       source: ./skills/out-of-scope-findings
+    - name: project-kickoff
+      description: Bridge agent-kit kickoff and read-only notes/ into canonical INTENT.md, AGENTS.md, DECISIONS.md, brownfield 3-bucket triage, and Gear-matched planning.
+      source: ./skills/project-kickoff
     - name: simplifier
       description: Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.
       source: ./skills/simplifier

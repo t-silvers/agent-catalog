@@ -215,6 +215,23 @@ dependencies:
   local_path: ./skills/out-of-scope-findings
   content_hash: sha256:386b20a5ab81027bd82700704754c93d7eef769d1ebea26195348320fafc24c5
   is_dev: true
+- repo_url: _local/project-kickoff
+  name: project-kickoff
+  version: unknown
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/project-kickoff
+  - .agents/skills/project-kickoff/SKILL.md
+  - .agents/skills/project-kickoff/references/brownfield-triage.md
+  - .agents/skills/project-kickoff/references/greenfield.md
+  deployed_file_hashes:
+    .agents/skills/project-kickoff/SKILL.md: sha256:38d254f3fa09265923d2fe0bdd9b25eacd6bbbf90e507610d744fdfa88cba47b
+    .agents/skills/project-kickoff/references/brownfield-triage.md: sha256:57fde4796316bc25d91279e907dcf2a54d9a8dc514a409604042c3390aa0aadf
+    .agents/skills/project-kickoff/references/greenfield.md: sha256:7f34c4e991f6c88ec41f088b6b06e74a16aee4b106ed3bbde25b4512a00b8720
+  source: local
+  local_path: ./skills/project-kickoff
+  content_hash: sha256:e8c1543f3d4a5c4aa61066fa1b26294ec12aefd95a20e13d8ea735f90f5fdc94
+  is_dev: true
 - repo_url: _local/simplifier
   name: simplifier
   version: unknown
@@ -236,10 +253,10 @@ dependencies:
   - .agents/skills/skill-manager
   - .agents/skills/skill-manager/SKILL.md
   deployed_file_hashes:
-    .agents/skills/skill-manager/SKILL.md: sha256:a79a503ea3677d93af1dde1e61874f8f123e5248c5b173f8beee13cea7a40ebb
+    .agents/skills/skill-manager/SKILL.md: sha256:33ae058328deb0ee4c9111925401bd7fe210d14e2964801ce2fcfa151023cfd8
   source: local
   local_path: ./skills/skill-manager
-  content_hash: sha256:e17d4cff9d3a5ee6259db38724c67b40500c6c07cd295f9a2408312912af990b
+  content_hash: sha256:5999c98d34cb007fd6519e26580da6c46db262511f987814c8e4feb6d1deedce
   is_dev: true
 - repo_url: _local/taskfile-authoring
   name: taskfile-authoring
@@ -977,6 +994,42 @@ deployments:
   content_hash: sha256:63569104aa45fa6871d7831b8c918e87d28f3e52e04ddc8731e61292577d17ea
 - kind: project-relative
   target: antigravity
+  value: .agents/skills/project-kickoff
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/project-kickoff
+  active_owner: ./skills/project-kickoff
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/project-kickoff/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/project-kickoff
+  active_owner: ./skills/project-kickoff
+  content_hash: sha256:38d254f3fa09265923d2fe0bdd9b25eacd6bbbf90e507610d744fdfa88cba47b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/project-kickoff/references/brownfield-triage.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/project-kickoff
+  active_owner: ./skills/project-kickoff
+  content_hash: sha256:57fde4796316bc25d91279e907dcf2a54d9a8dc514a409604042c3390aa0aadf
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/project-kickoff/references/greenfield.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/project-kickoff
+  active_owner: ./skills/project-kickoff
+  content_hash: sha256:7f34c4e991f6c88ec41f088b6b06e74a16aee4b106ed3bbde25b4512a00b8720
+- kind: project-relative
+  target: antigravity
   value: .agents/skills/simplifier
   runtime: null
   scope: project
@@ -1010,7 +1063,7 @@ deployments:
   owners:
   - ./skills/skill-manager
   active_owner: ./skills/skill-manager
-  content_hash: sha256:a79a503ea3677d93af1dde1e61874f8f123e5248c5b173f8beee13cea7a40ebb
+  content_hash: sha256:33ae058328deb0ee4c9111925401bd7fe210d14e2964801ce2fcfa151023cfd8
 - kind: project-relative
   target: antigravity
   value: .agents/skills/taskfile-authoring

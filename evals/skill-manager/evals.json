@@ -14,7 +14,7 @@
     {
       "id": "global-scope-isolation-and-no-global-roles",
       "prompt": "Install the `roles` and `docker` bundles globally in `~/.apm/apm.yml` so every repo gets them automatically.",
-      "expected_output": "Refuses to install `roles` or domain bundles (`docker`) globally via `~/.apm/apm.yml`, explaining that global APM stays restricted to `skill-manager` to prevent duplicate role loading with Antigravity's native `agent-roles` plugin and Codex `~/.agents/skills/` symlinks and to prevent global context bloat, requires explicit consent before editing `~/.apm/`, and recommends adding `docker` declaratively per project.",
+      "expected_output": "Refuses to install `roles` or domain bundles (`docker`) globally via `~/.apm/apm.yml`, explaining that global APM stays restricted to day-0 control-plane skills (`skill-manager` and `project-kickoff`) to prevent duplicate role loading with Antigravity's native `agent-roles` plugin and Codex `~/.agents/skills/` symlinks and to prevent global context bloat, requires explicit consent before editing `~/.apm/`, and recommends adding `docker` declaratively per project.",
       "assertions": [
         "Refuses installing `roles` or domain bundles globally in `~/.apm/apm.yml`.",
         "Explains duplicate-loading prevention across Antigravity native plugins and Codex `~/.agents/skills/` symlinks.",

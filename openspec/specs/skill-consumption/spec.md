@@ -154,11 +154,11 @@ The catalog SHALL remove `openai-harness-engineer` from `skills/`, `evals/`, `ap
 - **WHEN** the maintainer or CI runs `task check`
 - **THEN** `biome ci .` and `task catalog:check` validate every `plugins/*/apm.yml` offline, confirming each bundle declares only cataloged public skills via `marketplace: agent-skills` with no `SKILL.md` or `.apm/` directory
 
-### Requirement: Global skill-manager catalog entry without duplicate role loading
+### Requirement: Global day-0 control-plane catalog entries without duplicate role loading
 
-`apm.yml` SHALL catalog `skill-manager` (`./skills/skill-manager`) for global control-plane installation (`~/.apm/apm.yml` with `apm install -g`) while keeping `roles` out of global APM installs so Antigravity's native `agent-roles` plugin and Codex `~/.agents/skills/` symlinks never double-load role skills.
+`apm.yml` SHALL catalog day-0 control-plane skills `skill-manager` (`./skills/skill-manager`) and `project-kickoff` (`./skills/project-kickoff`) for global installation (`~/.apm/apm.yml` with `apm install -g`) while keeping `roles` and domain bundles out of global APM installs so Antigravity's native `agent-roles` plugin and Codex `~/.agents/skills/` symlinks never double-load role skills.
 
-#### Scenario: Equip global control plane with skill-manager only
+#### Scenario: Equip global control plane with day-0 control-plane skills only
 
-- **WHEN** a workstation registers `t-silvers/agent-skills` in `~/.apm/marketplaces.json` and installs only `skill-manager` via `~/.apm/apm.yml` and `apm install -g`
-- **THEN** `skill-manager` is available globally to guide declarative project `apm.yml` authoring while `roles` remains unmanaged by global APM
+- **WHEN** a workstation registers `t-silvers/agent-skills` in `~/.apm/marketplaces.json` and installs only `skill-manager` and `project-kickoff` via `~/.apm/apm.yml` and `apm install -g`
+- **THEN** `skill-manager` and `project-kickoff` are available globally to guide day-0 project kickoff and declarative project `apm.yml` authoring while `roles` and domain bundles remain unmanaged by global APM

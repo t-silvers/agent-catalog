@@ -22,4 +22,4 @@ Define the compact, harness-neutral global control-plane skill (`skill-manager`)
 #### Scenario: Protect global scope and hand off catalog authoring to my-skill-creator
 
 - **WHEN** a user asks to install `roles` globally via APM or asks to author or review a skill inside `agent-skills`
-- **THEN** `skill-manager` keeps global `~/.apm/apm.yml` restricted to `skill-manager` (avoiding duplicate role loading with Antigravity plugins and Codex symlinks) and hands off catalog skill authoring/review/upstream vetting cleanly to `my-skill-creator`
+- **THEN** `skill-manager` keeps global `~/.apm/apm.yml` restricted to day-0 control-plane skills (`skill-manager` and `project-kickoff`, avoiding duplicate role loading with Antigravity plugins and Codex symlinks) and hands off catalog skill authoring/review/upstream vetting cleanly to `my-skill-creator`
