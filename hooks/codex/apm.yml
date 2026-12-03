@@ -1,5 +1,0 @@
-name: agent-kit-stop-codex
-version: 0.1.0
-description: Opt-in <200ms Codex Stop hook invoking agent-kit hook stop (graceful no-op when agent-kit is absent).
-targets:
-  - codex

@@ -8,92 +8,82 @@
     {
       "name": "agent-references",
       "description": "Query local Zotero offline via agent-references CLI/MCP, packs, fail-fast fidelity, verify-lineage, drafts, and milestone harvest.",
-      "source": "./skills/agent-references"
+      "source": "./.apm/skills/agent-references"
     },
     {
       "name": "architect",
       "description": "Decompose an open-ended feature, system boundary, module interface, or migration into a read-only implementation contract before editing code.",
-      "source": "./skills/architect"
+      "source": "./.apm/skills/architect"
     },
     {
       "name": "blind-funnel-review",
       "description": "Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.",
-      "source": "./skills/blind-funnel-review"
+      "source": "./.apm/skills/blind-funnel-review"
     },
     {
       "name": "builder",
       "description": "Implement a specified feature, bugfix, or migration across source code and tests against an agreed contract without escape hatches.",
-      "source": "./skills/builder"
+      "source": "./.apm/skills/builder"
     },
     {
       "name": "critic",
       "description": "Perform independent, strictly read-only adversarial review of diffs, formal proofs, notebooks, or reports with line-anchored blocking findings.",
-      "source": "./skills/critic"
+      "source": "./.apm/skills/critic"
     },
     {
       "name": "legacy-codebase-docs",
       "description": "Survey and reconstruct missing or stale codebase docs using code-first evidence and a coverage ledger.",
-      "source": "./skills/legacy-codebase-docs"
+      "source": "./.apm/skills/legacy-codebase-docs"
     },
     {
       "name": "mise-usage",
       "description": "Configure tools, versions, and environment variables with mise-en-place.",
-      "source": "./skills/mise-usage"
+      "source": "./.apm/skills/mise-usage"
     },
     {
       "name": "modal",
       "description": "Build, run, and debug cloud compute, GPUs, and sandboxes on Modal.",
-      "source": "./skills/modal"
+      "source": "./.apm/skills/modal"
     },
     {
       "name": "my-skill-creator",
-      "description": "Create, update, review, and evaluate skills in the agent-skills catalog.",
-      "source": "./skills/my-skill-creator"
+      "description": "Create, update, and review skills in the agent-skills catalog.",
+      "source": "./.apm/skills/my-skill-creator"
     },
     {
       "name": "oss-community-docs",
       "description": "Author and audit public open-source community, governance, and repository health files.",
-      "source": "./skills/oss-community-docs"
-    },
-    {
-      "name": "out-of-scope-findings",
-      "description": "Stay scoped while staging or filing qualifying out-of-scope defects via agent-kit findings or GitHub issues with eval-sandbox suppression.",
-      "source": "./skills/out-of-scope-findings"
-    },
-    {
-      "name": "project-kickoff",
-      "description": "Bridge agent-kit kickoff and read-only notes/ into canonical INTENT.md, AGENTS.md, DECISIONS.md, brownfield 3-bucket triage, and Gear-matched planning.",
-      "source": "./skills/project-kickoff"
+      "source": "./.apm/skills/oss-community-docs"
     },
     {
       "name": "simplifier",
       "description": "Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.",
-      "source": "./skills/simplifier"
+      "source": "./.apm/skills/simplifier"
     },
     {
       "name": "skill-manager",
-      "description": "Equip consumer repos declaratively via apm.yml, coarse meta-bundles, apm export-patch, and task skill:promote.",
-      "source": "./skills/skill-manager"
+      "description": "Equip consumer repos declaratively via apm.yml, coarse meta-bundles, and apm export-patch.",
+      "source": "./.apm/skills/skill-manager"
     },
     {
       "name": "taskfile-authoring",
       "description": "Write, review, refactor, and lint Go Task Taskfile.yml workflows.",
-      "source": "./skills/taskfile-authoring"
+      "source": "./.apm/skills/taskfile-authoring"
     },
     {
       "name": "technical-docs",
       "description": "Author, structure, audit, and rewrite posture-aware technical docs with Diátaxis, TGDP, and Google style.",
-      "source": "./skills/technical-docs"
+      "source": "./.apm/skills/technical-docs"
     },
     {
       "name": "test-and-ci-scoping",
       "description": "Audit and harden test suites, check tiers, and CI gates for multi-agent workflows.",
-      "source": "./skills/test-and-ci-scoping"
+      "source": "./.apm/skills/test-and-ci-scoping"
     },
     {
       "name": "verifier",
       "description": "Execute deterministic verification checks and health ratchets, classifying pass, retryable domain failure, or exit-2 breach.",
-      "source": "./skills/verifier"
+      "source": "./.apm/skills/verifier"
     },
     {
       "name": "astral",
@@ -115,8 +105,8 @@
     },
     {
       "name": "dev-baseline",
-      "description": "Everyday project engineering baseline skills (mise toolchains, Go Task Taskfiles, test and CI scoping, out-of-scope findings).",
-      "version": "0.2.0",
+      "description": "Everyday project engineering baseline skills (mise toolchains, Go Task Taskfiles, test and CI scoping).",
+      "version": "0.3.0",
       "source": "./plugins/dev-baseline"
     },
     {

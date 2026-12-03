@@ -5,13 +5,11 @@
 .agents/**
 .apm-local/**
 .codex/**
+.codex-plugin/
 apm_modules/
 
-# Local task, tool, build, and evaluation state
-.build/**
-.promptfoo/**
+# Local task and tool state
 .task/**
 /Taskfile.local.yml
 /mise.local.toml
-/.agent-models.local.toml
 __pycache__/

@@ -1,5 +1,0 @@
-[env]
-APP_LABEL = "Fixture app"
-
-[tasks.label]
-run = 'printf "%s\n" "$APP_LABEL"'

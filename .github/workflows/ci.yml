@@ -1,28 +1,20 @@
-name: Skill Checks
+name: CI
 
-on:
-  pull_request:
+'on':
   push:
-    branches: [main]
+    branches:
+      - main
+  pull_request: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    env:
-      # Skip local-only dev/eval/scaffolding tools in CI.
-      MISE_DISABLE_TOOLS: antigravity-cli,codex,node,npm:promptfoo,npm:skills,gh,pre-commit
-    steps:
-      - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
-      - name: Verify tools and restore development skills
-        run: |
-          biome ci Taskfile.yml
-          check-jsonschema -v --builtin-schema vendor.taskfile Taskfile.yml
-          task doctor
-          apm install --frozen
-      - name: Run full verification gate
-        run: task check
-      - name: Verify marketplace.json is up to date
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: apm pack --check-clean
+  ci:
+    uses: t-silvers/github-actions/.github/workflows/reusable-check.yml@70472ad48a171e790d5cf84e0c6e1ee067e5155a # v1.0.0
+    with:
+      run_apm_check: true

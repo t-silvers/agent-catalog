@@ -1,18 +1,18 @@
 # agent-skills
 
-Personal [APM](https://github.com/microsoft/apm) catalog for authored [Agent Skills](https://agentskills.io) and reviewed upstream skills. See [skills/README.md](skills/README.md) for the skills maintained directly in this repo.
+Personal [APM](https://github.com/microsoft/apm) catalog for authored [Agent Skills](https://agentskills.io) and reviewed upstream skills (`t-silvers/agent-skills`, private).
 
 ## Catalog flow
 
-All reusable skills—whether custom or public—pass through this catalog before reaching consumer projects. Never drop unreviewed upstream GitHub skill URLs directly into a project's `apm.yml`; review and pin them here first so every downstream project consumes a vetted, locked marketplace entry. Curated domain groups live under `plugins/<bundle>/apm.yml` as public-only, hook-free, target-agnostic meta-bundles that reference cataloged skills by `{ name, marketplace: agent-skills }` without duplicating commit SHAs. Single-repo domain skills live directly inside that project and graduate into this catalog only if reused.
+All reusable skills—whether custom or public—pass through this catalog before reaching consumer projects. Never drop unreviewed upstream GitHub skill URLs directly into a project's `apm.yml`; review and pin them here first so every downstream project consumes a vetted, locked marketplace entry. Curated domain groups live under `plugins/<bundle>/apm.yml` as public-only, hook-free, target-agnostic meta-bundles that reference cataloged skills by `{ name, marketplace: agent-skills }` without duplicating commit SHAs. Single-repo domain skills live directly inside that project and graduate into `.apm/skills/` only if reused.
 
 ```mermaid
 flowchart LR
-  custom["Custom skills (skills/ + evals/)"]
-  public["Public skills (skills find + SHA & license review)"]
+  custom["Authored skills (.apm/skills/)"]
+  public["Public skills (SHA & license review)"]
   bundles["Curated meta-bundles (plugins/*/apm.yml)"]
   manifest["Catalog apm.yml"]
-  index["marketplace.json (task catalog:build)"]
+  index["marketplace.json (task pack)"]
   proj["Project apm.yml (marketplace: agent-skills)"]
   deployed["apm.lock.yaml + .agents/skills/"]
   local["Project-specific skills (single-repo domain)"]
@@ -27,9 +27,32 @@ flowchart LR
   local -. "promote if reused" .-> custom
 ```
 
+## Authored skills (`.apm/skills/`)
+
+| Skill                                                             | Purpose                                                                                                                                  |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| [agent-references](.apm/skills/agent-references/SKILL.md)         | Query local Zotero offline via `agent-references` CLI/MCP, packs, fail-fast fidelity, `verify-lineage`, drafts, and milestone `harvest`. |
+| [architect](.apm/skills/architect/SKILL.md)                       | Decompose open-ended features, boundaries, and migrations into read-only implementation contracts before editing code.                   |
+| [blind-funnel-review](.apm/skills/blind-funnel-review/SKILL.md)   | Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.      |
+| [builder](.apm/skills/builder/SKILL.md)                           | Implement specified features, bugfixes, and migrations across code and tests without escape hatches.                                     |
+| [critic](.apm/skills/critic/SKILL.md)                             | Perform independent, strictly read-only adversarial review of diffs, formal proofs, notebooks, and reports.                              |
+| [legacy-codebase-docs](.apm/skills/legacy-codebase-docs/SKILL.md) | Survey and reconstruct missing or stale codebase docs from code evidence and a coverage ledger.                                          |
+| [mise-usage](.apm/skills/mise-usage/SKILL.md)                     | Configure tools, versions, and environment variables with `mise`.                                                                        |
+| [modal](.apm/skills/modal/SKILL.md)                               | Run cloud compute, GPUs, and sandboxes with Modal (`fnox` + APM).                                                                        |
+| [my-skill-creator](.apm/skills/my-skill-creator/SKILL.md)         | Author, review, and catalog skills in this repository.                                                                                   |
+| [oss-community-docs](.apm/skills/oss-community-docs/SKILL.md)     | Author and audit public open-source community, governance, and repository health files.                                                  |
+| [simplifier](.apm/skills/simplifier/SKILL.md)                     | Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.                          |
+| [skill-manager](.apm/skills/skill-manager/SKILL.md)               | Equip consumer repos declaratively via `apm.yml`, coarse meta-bundles, and `apm export-patch`.                                           |
+| [taskfile-authoring](.apm/skills/taskfile-authoring/SKILL.md)     | Write, review, and lint Go Task `Taskfile.yml` workflows.                                                                                |
+| [technical-docs](.apm/skills/technical-docs/SKILL.md)             | Author, structure, audit, and rewrite posture-aware technical docs (Diátaxis, TGDP, Google style).                                       |
+| [test-and-ci-scoping](.apm/skills/test-and-ci-scoping/SKILL.md)   | Audit and harden test suites, check tiers, and CI gates.                                                                                 |
+| [verifier](.apm/skills/verifier/SKILL.md)                         | Run deterministic verification checks and health ratchets, classifying `0`/`1`/`2` receipts cleanly.                                     |
+
+Glob-scoped instructions live in `.apm/instructions/` (`lean.instructions.md`, `notebooks.instructions.md`, `reports.instructions.md`).
+
 ## Equip a project with skills
 
-In your target project's root, declare this GitHub repository as a marketplace under the alias `agent-skills` in `apm.yml` and list coarse `plugins/` meta-bundles (`dev-baseline`, `astral`, `dbt`, `dbt-platform`, `docker`, `docker-sandboxes`, `docker-agent`, `lean`, `mathlib`, `docs`, `oss-docs`, `scientific-literature`, `genomics`) or individual skills, then run bare `apm install`. Avoid positional `apm install <pkg>@agent-skills` (APM `v0.39.2` omits `marketplaces:` and writes raw or `file://` URLs into `apm.yml`). APM reads the committed `marketplace.json`, resolves bundle members transitively, and locks exact Git revisions so `apm install --frozen` works on any machine or CI runner—even after you continue editing this library.
+In your target project's root, declare this GitHub repository as a marketplace under the alias `agent-skills` in `apm.yml` and list coarse `plugins/` meta-bundles (`dev-baseline`, `astral`, `dbt`, `dbt-platform`, `docker`, `docker-sandboxes`, `docker-agent`, `lean`, `mathlib`, `docs`, `oss-docs`, `roles`, `scientific-literature`, `genomics`) or individual skills, then run bare `apm install`. Avoid positional `apm install <pkg>@agent-skills` (APM `v0.39.2` omits `marketplaces:` and writes raw or `file://` URLs into `apm.yml`). APM reads the committed `marketplace.json`, resolves bundle members transitively, and locks exact Git revisions so `apm install --frozen` works on any machine or CI runner—even after you continue editing this library.
 
 ```yaml
 name: my-project
@@ -44,14 +67,14 @@ dependencies:
     - { name: dev-baseline, marketplace: agent-skills }
     - { name: astral, marketplace: agent-skills }
     # Other stack bundles: dbt, dbt-platform, docker, docker-sandboxes, docker-agent,
-    # lean, mathlib, docs, oss-docs, scientific-literature, genomics.
+    # lean, mathlib, docs, oss-docs, roles, scientific-literature, genomics.
     # Or cherry-pick individual skills:
     # - { name: modal, marketplace: agent-skills }
 ```
 
 ### Public-safe base catalog vs. private packages & GUI plugins
 
-- **Two-layer project installs (public-safe catalog + private packages):** `agent-skills` is strictly a public-safe base layer (even while the repository itself is currently private)—never publish private repository URLs, tokens, or sibling local paths in `plugins/` or `marketplace.json`. When a project also consumes private org or harness packages (such as private harness skills or Codex-only hooks), declare those separately in the consuming project's `apm.yml` via authenticated direct Git subdirectory pins (or pre-publish sibling local paths such as `../my-ops/packages/...`) with zero embedded tokens.
+- **Two-layer project installs (public-safe catalog + private packages):** `plugins/` and `marketplace.json` remain strictly public-safe (even while `t-silvers/agent-skills` itself is private)—never publish private repository URLs, tokens, or sibling local paths in `plugins/` or `marketplace.json`. When a project also consumes private org or harness packages, declare those separately in the consuming project's `apm.yml` via authenticated direct Git subdirectory pins (or pre-publish sibling local paths) with zero embedded tokens.
 - **GUI harness plugins vs. `agent-skills` catalog:** Reserve global GUI plugins (e.g., Antigravity Plugins Manager) for personal hosted or OAuth MCP integrations (`parallel` always on; `notion` toggled on demand). Manage all reusable domain skills and `plugins/` meta-bundles per project through `agent-skills` so `.agents/skills/` stays shared across Antigravity and Codex without bloating unrelated sessions.
 
 Install from your project root, then commit `apm.yml`, `apm.lock.yaml`, and `.gitignore`:
@@ -66,83 +89,30 @@ On a fresh clone or in CI, restore the locked skills deterministically:
 apm install --frozen
 ```
 
-### Add or remove one skill from the library checkout
-
-If a project already declares the `agent-skills` marketplace (or you registered it locally), you can also use the Task shortcuts from this checkout:
-
-```sh
-task browse
-task install NAME=receiving-code-review PROJECT=../my-project
-task uninstall NAME=receiving-code-review PROJECT=../my-project
-```
-
 For previewing unreleased local edits in a scratch project before pushing, point a temporary project `marketplaces:` entry at your local `./apm.yml` without modifying `~/.apm/marketplaces.json` (see [docs/workflow-reference.md](docs/workflow-reference.md#local-preview-and-registration)).
 
 ## Author a library skill
 
-1. Scaffold the runtime bundle (`skills/<name>/`) and eval dataset (`evals/<name>/`)—or graduate a proven repo-local skill directly with `task skill:promote SRC=<path>`:
+1. Create the runtime bundle in `.apm/skills/<name>/SKILL.md` (keeping runtime bundles clean—only `SKILL.md`, `references/`, `scripts/`, `assets/`).
 
-   ```sh
-   task new NAME=my-skill
-   # Or graduate an existing repo-local skill:
-   task skill:promote SRC=../my-project/.agents/skills/my-skill
-   ```
-
-2. Edit `skills/my-skill/SKILL.md` (keep runtime bundles clean—only `SKILL.md`, `references/`, `scripts/`, `assets/`) and optionally add behavioral cases in `evals/my-skill/evals.json` (an empty `"evals": []` passes checks so new drafts are never blocked).
-
-3. Run the focused check (validates frontmatter, relative Markdown links, and `evals.json`):
-
-   ```sh
-   task skill:check NAME=my-skill
-   ```
-
-4. Publish it in the catalog by adding it under `marketplace.packages` in `apm.yml` and regenerating `marketplace.json`:
+2. Publish it in the catalog by adding it under `marketplace.packages` in `apm.yml` and regenerating `marketplace.json`:
 
    ```yaml
    - name: my-skill
-     source: ./skills/my-skill
+     source: ./.apm/skills/my-skill
    ```
 
    ```sh
-   task catalog:build
+   task pack
+   apm install
    ```
 
-5. Optionally enroll it as a development skill in this checkout (or refresh it after edits):
-
-   ```sh
-   task dev:install NAME=my-skill
-   ```
-
-6. Format and run the full model-free gate before committing:
+3. Format and run the full check suite before committing:
 
    ```sh
    task format
    task check
    ```
-
-## Evaluate skills on demand (Promptfoo)
-
-Model evaluations never run automatically during setup, hooks, `task check`, or CI. By default, `mise.toml` routes runs through `evals/cli-provider.sh` against your signed-in CLI subscriptions (`agy:gemini-3.8-flash-medium` on Google Ultra; override with `PROVIDER=codex` / `GRADER=codex` for OpenAI Pro):
-
-```sh
-# Validate all Promptfoo configs offline (zero model calls)
-task eval:validate
-
-# Run cross-skill trigger routing plus all skill A/B suites
-task eval
-
-# Run one skill's A/B suite or trigger routing individually
-task eval:run NAME=mise-usage
-task eval:triggers
-
-# Override provider/grader (e.g., OpenAI Pro via codex)
-task eval:run NAME=taskfile-authoring PROVIDER=codex GRADER=codex
-
-# Inspect baseline vs with-skill outputs interactively
-task eval:view
-```
-
-See [skills/my-skill-creator/references/evaluation.md](skills/my-skill-creator/references/evaluation.md) for A/B and rubric authoring guidelines.
 
 ## Maintain the library
 
@@ -152,34 +122,21 @@ Install and activate [mise](https://mise.jdx.dev/), then run:
 
 ```sh
 mise trust
-mise install task
-task setup
+mise install
+apm install --frozen
 ```
 
-`task setup` installs all tools from `mise.toml`, runs `apm install --frozen`, installs the pre-commit hook (which runs `mise exec -- task scan` on staged `skills/` edits), and runs `task doctor`.
-
-### Catalog & reference maintenance
+### Common tasks
 
 ```sh
-# List catalog entries in this checkout (or a registered alias)
-task browse
-task marketplace:browse NAME=other -- --offline
+# Format tracked files with Biome
+task format
 
-# Discover upstream skills (skills.sh) before reviewing and cataloging
-skills find <query>
+# Regenerate marketplace.json from apm.yml (apm pack --force)
+task pack
 
-# Add a reviewed upstream skill (40-char commit SHA) and rebuild marketplace.json
-task catalog:add -- https://github.com/obra/superpowers \
-  --name receiving-code-review --subdir skills/receiving-code-review \
-  --ref 22f0b463e7a5e579904dd6211a520321035526f7
-task catalog:build
-
-# Remove a catalog entry and rebuild marketplace.json
-task catalog:remove NAME=receiving-code-review
-task catalog:build
-
-# Refresh offline topic references (skills/*/scripts/update.sh)
-task update
+# Run full check suite (biome ci, check-jsonschema, apm install --frozen, apm audit --ci, apm pack --check-clean, openspec validate --all --strict)
+task check
 ```
 
 See [docs/workflow-reference.md](docs/workflow-reference.md) for local registration, OpenSpec workflow ownership, user vs project scopes, and cutting tagged releases, and [docs/upstream-notes.md](docs/upstream-notes.md) for upstream curation notes, exclusions, and runtime caveats.

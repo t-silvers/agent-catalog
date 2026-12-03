@@ -1,11 +1,9 @@
 name: dev-baseline
-version: 0.2.0
-description: Everyday project engineering baseline skills (mise toolchains, Go Task Taskfiles, test and CI scoping, out-of-scope findings).
+version: 0.3.0
+description: Everyday project engineering baseline skills (mise toolchains, Go Task Taskfiles, test and CI scoping).
 dependencies:
   apm:
     - name: mise-usage
-      marketplace: agent-skills
-    - name: out-of-scope-findings
       marketplace: agent-skills
     - name: taskfile-authoring
       marketplace: agent-skills

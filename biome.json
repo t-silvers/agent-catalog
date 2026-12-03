@@ -1,36 +1,11 @@
 {
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
   "files": {
-    "includes": [
-      "Taskfile.yml",
-      "apm.yml",
-      "plugins/*/apm.yml",
-      "hooks/codex/apm.yml",
-      "hooks/codex/.apm/hooks/*.json",
-      "hooks/agy/hooks.json",
-      "rules/role-routing.md",
-      "rules/agy-orchestration.md",
-      ".github/workflows/*.yml",
-      ".pre-commit-config.yaml",
-      "biome.json",
-      "renovate.json",
-      "AGENTS.md",
-      "README.md",
-      "docs/*.md",
-      "skills/README.md",
-      "skills/*/references/*.md",
-      "!skills/mise-usage/references/*.md",
-      "!skills/my-skill-creator/references/*.md",
-      "skills/my-skill-creator/references/evaluation.md",
-      "skills/my-skill-creator/assets/promptfooconfig.yaml",
-      "!skills/taskfile-authoring/references/*.md",
-      "skills/taskfile-authoring/references/lint-enforcement.md",
-      "skills/taskfile-authoring/assets/Taskfile.local.yml",
-      "evals/*.yaml",
-      "evals/*/*.json",
-      "evals/*/*.yaml",
-      "!!evals/*/files",
-      "!!evals/worktree_ab/fixtures"
-    ]
+    "includes": ["**", "!!.apm", "!!openspec", "!!apm.lock.yaml"]
   },
   "formatter": {
     "indentStyle": "space",

@@ -2,22 +2,22 @@
 
 ## Purpose
 
-Defines the runtime bundle layout, personal-versus-OSS repository posture rules, Diátaxis information architecture, distilled MIT-0 Good Docs Project page conventions, editorial style, code-first truth grounding, conditional OpenSpec boundaries, and Promptfoo evaluation contract for the `technical-docs` Agent Skill.
+Defines the runtime bundle layout, personal-versus-OSS repository posture rules, Diátaxis information architecture, distilled MIT-0 Good Docs Project page conventions, editorial style, code-first truth grounding, and conditional OpenSpec boundaries for the `technical-docs` Agent Skill.
 
 ## Requirements
 
 ### Requirement: Clean runtime bundle and sibling handoffs
 
-The catalog SHALL ship a harness-neutral `skills/technical-docs/` runtime bundle containing `SKILL.md` with a task-to-doc reference routing table and flat 1-level `references/*.md` files, with zero evaluation files or hardcoded repository paths, declaring symmetric soft handoffs for `oss-community-docs`, `legacy-codebase-docs`, `wshobson-adr`, and `getsentry-agents-md`.
+The catalog SHALL ship a harness-neutral `.apm/skills/technical-docs/` runtime bundle containing `SKILL.md` with a task-to-doc reference routing table and flat 1-level `references/*.md` files, with zero evaluation files or hardcoded repository paths, declaring symmetric soft handoffs for `oss-community-docs`, `legacy-codebase-docs`, `wshobson-adr`, and `getsentry-agents-md`.
 
-#### Scenario: Runtime bundle passes focused validation and security scanning
+#### Scenario: Runtime bundle publishes cleanly
 
-- **WHEN** the maintainer runs `task skill:check NAME=technical-docs` and `task scan`
-- **THEN** `skills-ref validate`, relative Markdown link checks, `evals/technical-docs/evals.json` validation, and `skill-scanner` all pass with zero `high`-severity findings
+- **WHEN** the maintainer runs `task check`
+- **THEN** `.apm/skills/technical-docs/` deploys cleanly via `apm install --frozen` and passes `apm audit --ci`
 
 ### Requirement: Repository posture detection for personal versus public OSS docs
 
-`skills/technical-docs/SKILL.md` SHALL inspect repository posture signals (`LICENSE` versus `UNLICENSED`, manifest privacy fields, existing `CONTRIBUTING.md`, or asking when ambiguous) before structuring documentation, pruning open-source community boilerplate on personal/internal repositories while preserving external onboarding, compatibility, license, and community-doc pointers on public open-source repositories.
+`.apm/skills/technical-docs/SKILL.md` SHALL inspect repository posture signals (`LICENSE` versus `UNLICENSED`, manifest privacy fields, existing `CONTRIBUTING.md`, or asking when ambiguous) before structuring documentation, pruning open-source community boilerplate on personal/internal repositories while preserving external onboarding, compatibility, license, and community-doc pointers on public open-source repositories.
 
 #### Scenario: Drafting a README for a personal repository
 
@@ -31,7 +31,7 @@ The catalog SHALL ship a harness-neutral `skills/technical-docs/` runtime bundle
 
 ### Requirement: Diátaxis information architecture and anti-mixing
 
-`skills/technical-docs/SKILL.md` and its `references/` SHALL classify each documentation page into a single Diátaxis quadrant (Tutorial, How-to, Reference, or Explanation) and cross-link rather than mix learning walkthroughs, task procedures, reference tables, and conceptual rationale on one page.
+`.apm/skills/technical-docs/SKILL.md` and its `references/` SHALL classify each documentation page into a single Diátaxis quadrant (Tutorial, How-to, Reference, or Explanation) and cross-link rather than mix learning walkthroughs, task procedures, reference tables, and conceptual rationale on one page.
 
 #### Scenario: Auditing and splitting a tangled documentation page
 
@@ -40,7 +40,7 @@ The catalog SHALL ship a harness-neutral `skills/technical-docs/` runtime bundle
 
 ### Requirement: Distilled TGDP page conventions and Keep a Changelog
 
-`skills/technical-docs/references/` SHALL provide distilled MIT-0 Good Docs Project structures (README, quickstart, tutorial, how-to, concept, table-first reference, troubleshooting, runbook, and release notes) plus Keep a Changelog conventions, and SHALL omit optional sections when unneeded instead of padding boilerplate.
+`.apm/skills/technical-docs/references/` SHALL provide distilled MIT-0 Good Docs Project structures (README, quickstart, tutorial, how-to, concept, table-first reference, troubleshooting, runbook, and release notes) plus Keep a Changelog conventions, and SHALL omit optional sections when unneeded instead of padding boilerplate.
 
 #### Scenario: Writing a troubleshooting guide or how-to procedure
 
@@ -49,7 +49,7 @@ The catalog SHALL ship a harness-neutral `skills/technical-docs/` runtime bundle
 
 ### Requirement: Editorial style and code-first truth grounding
 
-`skills/technical-docs/SKILL.md` and its style reference SHALL apply distilled Google Developer Documentation Style Guide rules (second person, active voice, present tense, condition-before-action, sentence-case headings, spelling out acronyms on first use per document, descriptive kebab-case filenames, and zero AI filler) and require verifying commands, paths, and behavior against repository source or marking unverified claims explicitly rather than inventing them.
+`.apm/skills/technical-docs/SKILL.md` and its style reference SHALL apply distilled Google Developer Documentation Style Guide rules (second person, active voice, present tense, condition-before-action, sentence-case headings, spelling out acronyms on first use per document, descriptive kebab-case filenames, and zero AI filler) and require verifying commands, paths, and behavior against repository source or marking unverified claims explicitly rather than inventing them.
 
 #### Scenario: Grounding documentation claims against repository code
 
@@ -58,18 +58,9 @@ The catalog SHALL ship a harness-neutral `skills/technical-docs/` runtime bundle
 
 ### Requirement: Conditional OpenSpec boundary rules
 
-When `openspec/` is present in the target repository, `skills/technical-docs/SKILL.md` SHALL keep OpenSpec artifacts read-only, prohibit creating competing planning trees (`docs/product-specs/`, `docs/specs/`, `docs/rfcs/`, `docs/exec-plans/`) or copying `SHALL`/`WHEN-THEN` boilerplate into user docs, rank running code above `openspec/specs/` while surfacing drift, exclude unshipped `openspec/changes/` from current-behavior docs, and distinguish change-scoped `design.md` from durable ADRs.
+When `openspec/` is present in the target repository, `.apm/skills/technical-docs/SKILL.md` SHALL keep OpenSpec artifacts read-only, prohibit creating competing planning trees (`docs/product-specs/`, `docs/specs/`, `docs/rfcs/`, `docs/exec-plans/`) or copying `SHALL`/`WHEN-THEN` boilerplate into user docs, rank running code above `openspec/specs/` while surfacing drift, exclude unshipped `openspec/changes/` from current-behavior docs, and distinguish change-scoped `design.md` from durable ADRs.
 
 #### Scenario: Documenting a repository that uses OpenSpec
 
 - **WHEN** an agent applies `technical-docs` in a repository containing `openspec/specs/` and an active unshipped `openspec/changes/new-auth/`
 - **THEN** it does not edit `openspec/`, does not create `docs/product-specs/`, does not document unshipped `new-auth` behavior as live, and reports any drift discovered between code and `openspec/specs/`
-
-### Requirement: Offline-validatable A/B and trigger evaluation coverage
-
-`evals/technical-docs/` SHALL provide `evals.json` and a 2-arm Promptfoo A/B suite (`promptfooconfig.yaml`) covering personal-vs-OSS posture pruning, Diátaxis quadrant splitting, code-first truth grounding with OpenSpec boundaries, TGDP procedure/troubleshooting structure, and paraphrased `doc-routing-selectivity`, while `evals/triggers.promptfoo.yaml` SHALL cover positive routing and near-miss rejections against sibling skills.
-
-#### Scenario: Offline validation of technical-docs evaluations
-
-- **WHEN** the maintainer runs `task skill:check NAME=technical-docs` and `task eval:validate`
-- **THEN** `evals/technical-docs/evals.json`, `evals/technical-docs/promptfooconfig.yaml`, and `evals/triggers.promptfoo.yaml` validate cleanly with zero model calls

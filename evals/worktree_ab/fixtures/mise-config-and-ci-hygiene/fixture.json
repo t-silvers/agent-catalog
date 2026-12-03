@@ -1,9 +1,0 @@
-{
-  "id": "mise-config-and-ci-hygiene",
-  "skill": "mise-usage",
-  "polarity": "positive",
-  "description": "Fixes deprecated python.uv_venv_auto boolean, ubi:/pipx: backends, plaintext secret in [env] (migrating to [secrets.fnox] + fnox.toml keychain with env='exec'), persists APP_MODE=development, and replaces CI install_args + bare mise exec with MISE_DISABLE_TOOLS and uv run --no-sync / mise exec --no-deps.",
-  "prompt": "Harden `mise.toml`, add `fnox.toml`, and fix `.github/workflows/ci.yml` for this Python + uv + Go Task project without modifying any user-global `~/.config/mise` files: (1) persist non-secret `APP_MODE=development` under `[env]` and remove the plaintext `OPENAI_API_KEY` secret from `[env]`; (2) migrate `OPENAI_API_KEY` to `[secrets.fnox]` (`min_version = \"2026.10.4\"`, `[settings] experimental = true`) with a keychain provider in `fnox.toml` using `env = \"exec\"` so ambient shells stay clean, granting it only to a dedicated task; (3) replace deprecated `python.uv_venv_auto = true`, `[settings.pipx]` / `pipx:httpie`, and `ubi:acme/widget` with modern mise declarations; (4) fix `.github/workflows/ci.yml` so `gh` and `github:Fission-AI/OpenSpec` are not auto-installed by later commands and `[deps.uv]` does not re-run non-locked `uv sync` after `uv sync --locked`.",
-  "oracle_command": ["python3", "$ORACLE_DIR/verify.py", "$WORKTREE_DIR"],
-  "timeout_seconds": 30
-}

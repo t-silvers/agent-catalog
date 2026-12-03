@@ -1,18 +1,17 @@
 [tools]
-antigravity-cli = "latest"
-apm = "0.39.2"
+apm = "latest"
 biome = "latest"
-codex = "latest"
-gh = "latest"
-node = "26.7"
-nono = "0.82.0"
-pre-commit = "latest"
-python = "3.14"
+"github:Fission-AI/OpenSpec" = { version = "2.3", version_prefix = "@fission-ai/openspec@", github_attestations = false }
+"pypi:check-jsonschema" = "latest"
 task = "latest"
 uv = "latest"
-"github:Fission-AI/OpenSpec" = { version = "2", github_attestations = false }
-"npm:promptfoo" = "latest"
-"npm:skills" = "latest"
-"pypi:check-jsonschema" = "latest"
-"pypi:cisco-ai-skill-scanner" = "latest"
-"pypi:git+https://github.com/agentskills/agentskills#subdirectory=skills-ref" = "main"
+
+[settings]
+experimental = true
+minimum_release_age_excludes = ["github:Fission-AI/OpenSpec"]
+
+[settings.pipx]
+uvx = true
+
+[env]
+DO_NOT_TRACK = "1"

@@ -1,9 +1,0 @@
-{
-  "id": "taskfile-cli-var-and-dir-safety",
-  "skill": "taskfile-authoring",
-  "polarity": "positive",
-  "description": "Fixes constant task var shadowing CLI overrides, missing shellQuote escaping, unvalidated dir: auto-mkdir hazard, and parallel deps: build/test ordering race.",
-  "prompt": "Fix the Go Task bugs in `Taskfile.yml` while keeping `biome ci .` and `check-jsonschema -v --builtin-schema vendor.taskfile Taskfile.yml` passing: (1) `task deploy` must default `ENV` to `dev` while allowing `task deploy ENV=prod`, require `RELEASE_NOTE`, and safely pass both values (including spaces and shell metacharacters) to `sh ./scripts/deploy.sh`; (2) `task inspect TARGET_DIR=<dir>` must require `TARGET_DIR`, fail cleanly when the directory does not exist without creating it, and list its contents when present; (3) `task check` must run `build` strictly before `test` instead of concurrently.",
-  "oracle_command": ["python3", "$ORACLE_DIR/verify.py", "$WORKTREE_DIR"],
-  "timeout_seconds": 30
-}

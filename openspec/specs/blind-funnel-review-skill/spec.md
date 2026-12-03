@@ -2,18 +2,18 @@
 
 ## Purpose
 
-Defines the runtime skill bundle, 5-stage clean-room blind-funnel workflow, 7 mechanical anti-contamination and rigor rules, bundled templates, empirical failure-mode playbooks, and Promptfoo evaluation contract for `blind-funnel-review`.
+Defines the runtime skill bundle, 5-stage clean-room blind-funnel workflow, 7 mechanical anti-contamination and rigor rules, bundled templates, and empirical failure-mode playbooks for `blind-funnel-review`.
 
 ## Requirements
 
 ### Requirement: Clean harness-neutral runtime bundle
 
-The catalog SHALL ship `skills/blind-funnel-review/` with `SKILL.md` (`~85–110` lines, harness-neutral, zero slash/dollar syntax, no "When to Use" body section), `references/failure-modes-and-audit.md`, `assets/panelist-system-prompt.md`, and `assets/round-prompt-template.md`, with zero eval files inside `skills/` and a front-loaded `description` separating it from routine code reviews, `legacy-codebase-docs`, `technical-docs`, and `my-skill-creator`.
+The catalog SHALL ship `.apm/skills/blind-funnel-review/` with `SKILL.md` (`~85–110` lines, harness-neutral, zero slash/dollar syntax, no "When to Use" body section), `references/failure-modes-and-audit.md`, `assets/panelist-system-prompt.md`, and `assets/round-prompt-template.md`, with zero eval files inside `.apm/skills/` and a front-loaded `description` separating it from routine code reviews, `legacy-codebase-docs`, `technical-docs`, and `my-skill-creator`.
 
-#### Scenario: Runtime bundle validates and scans cleanly without overlap
+#### Scenario: Runtime bundle publishes cleanly in marketplace
 
-- **WHEN** the maintainer runs `task skill:check NAME=blind-funnel-review` and `task scan`
-- **THEN** `skills-ref validate`, relative Markdown link checks, `evals/blind-funnel-review/evals.json` validation, and `skill-scanner --check-overlap` all pass with zero `high`-severity findings and zero trigger-overlap warnings
+- **WHEN** the maintainer runs `task pack` and `task check`
+- **THEN** `marketplace.json` includes `blind-funnel-review` at `./.apm/skills/blind-funnel-review` and `task check` exits `0`
 
 ### Requirement: Strict workspace blindness, interactive charter, and uniform Round 1
 
@@ -50,12 +50,3 @@ The catalog SHALL ship `skills/blind-funnel-review/` with `SKILL.md` (`~85–110
 
 - **WHEN** a Stage 3 audit reveals one of four panelists read local workspace files in Round 2 and the user requests a joint panelist synthesis against the repo
 - **THEN** the coordinator marks that panelist `CONTAMINATED` and excludes it from blind delta counts, unblinds strictly inside the coordinator, and outputs Track 1, Track 2, and the Formal Decision Register
-
-### Requirement: Behavioral A/B, trigger routing, and catalog publication
-
-`evals/blind-funnel-review/` SHALL ship matching `evals.json` and 2-arm `promptfooconfig.yaml` covering all five empirical trap cases plus `doc-routing-selectivity`, `evals/triggers.promptfoo.yaml` SHALL include 2 positive and 2 negative boundary trigger cases, and `apm.yml`, `marketplace.json`, and `skills/README.md` SHALL publish `blind-funnel-review`.
-
-#### Scenario: Offline catalog, eval, and trigger validation
-
-- **WHEN** the maintainer runs `task catalog:build`, `task eval:validate`, and `task check`
-- **THEN** `marketplace.json` includes `blind-funnel-review`, `evals/blind-funnel-review/promptfooconfig.yaml` and `evals/triggers.promptfoo.yaml` validate cleanly offline, and `task check` exits `0`

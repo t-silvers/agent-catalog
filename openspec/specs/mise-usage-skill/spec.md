@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Define the opinionated authoring, configuration, offline documentation, scaffold asset, and evaluation contract for the `mise-usage` Agent Skill.
+Define the opinionated authoring, configuration, offline documentation, and scaffold asset contract for the `mise-usage` Agent Skill.
 
 ## Requirements
 
 ### Requirement: Read-only global config alignment and version pinning
 
-`skills/mise-usage/SKILL.md` SHALL treat `~/.config/mise/config.toml` as a read-only machine superset and project `mise.toml` as its portable subset. Agents SHALL seed project `mise.toml` from global config, match global versions and backends, prune unused tools, pin core runtimes and known breaking pins, commit `mise.lock` when CI gates on `"latest"` tools, and ask permission before editing `~/.config/mise/`.
+`.apm/skills/mise-usage/SKILL.md` SHALL treat `~/.config/mise/config.toml` as a read-only machine superset and project `mise.toml` as its portable subset. Agents SHALL seed project `mise.toml` from global config, match global versions and backends, prune unused tools, pin core runtimes and known breaking pins, commit `mise.lock` when CI gates on `"latest"` tools, and ask permission before editing `~/.config/mise/`.
 
 #### Scenario: Seed a project mise.toml from global config without mutating global config
 
@@ -32,7 +32,7 @@ Define the opinionated authoring, configuration, offline documentation, scaffold
 
 ### Requirement: Tool backend selection policy
 
-`skills/mise-usage/SKILL.md` SHALL instruct agents to omit explicit backend prefixes for `mise` registry defaults. Agents SHALL specify a backend only when tool developers explicitly recommend a non-default backend or when the tool is absent from the registry, following `mise`'s current resolution order, agreeing with global config, and avoiding deprecated `ubi:` and legacy `pipx:` defaults where `pypi:` applies.
+`.apm/skills/mise-usage/SKILL.md` SHALL instruct agents to omit explicit backend prefixes for `mise` registry defaults. Agents SHALL specify a backend only when tool developers explicitly recommend a non-default backend or when the tool is absent from the registry, following `mise`'s current resolution order, agreeing with global config, and avoiding deprecated `ubi:` and legacy `pipx:` defaults where `pypi:` applies.
 
 #### Scenario: Prefer mise registry defaults and current backends
 
@@ -41,7 +41,7 @@ Define the opinionated authoring, configuration, offline documentation, scaffold
 
 ### Requirement: Secrets and non-secret environment configuration
 
-`skills/mise-usage/SKILL.md` SHALL instruct agents to use `[env]` or dotenv files for non-secret config and default to `fnox` + keychain (`[secrets.fnox]`, task `secrets = [...]`, `mise run --secrets`/`--secrets-all` before the task name, or `mise x --secrets` for non-`mise` commands) while respecting existing providers, rejecting nested `mise x --secrets -- mise run`, noting `mise x` redaction/file limits, and never writing secrets to plaintext config or output.
+`.apm/skills/mise-usage/SKILL.md` SHALL instruct agents to use `[env]` or dotenv files for non-secret config and default to `fnox` + keychain (`[secrets.fnox]`, task `secrets = [...]`, `mise run --secrets`/`--secrets-all` before the task name, or `mise x --secrets` for non-`mise` commands) while respecting existing providers, rejecting nested `mise x --secrets -- mise run`, noting `mise x` redaction/file limits, and never writing secrets to plaintext config or output.
 
 #### Scenario: Separate non-secret settings from secrets
 
@@ -55,27 +55,18 @@ Define the opinionated authoring, configuration, offline documentation, scaffold
 
 ### Requirement: Task runner boundary and bundled scaffold preset
 
-`skills/mise-usage/SKILL.md` SHALL prefer Go Task (`Taskfile.yml`, deferring to `taskfile-authoring` when available) for project workflows, permit lightweight `[tasks]` when appropriate, and use `~/.config/mise/tasks/` for inherited chores and `scaffold:*` presets. The skill SHALL bundle executable `skills/mise-usage/assets/scaffolds/python` and instruct agents to run `~/.config/mise/tasks/scaffold/python` or ask permission before installing it there.
+`.apm/skills/mise-usage/SKILL.md` SHALL prefer Go Task (`Taskfile.yml`, deferring to `taskfile-authoring` when available) for project workflows, permit lightweight `[tasks]` when appropriate, and use `~/.config/mise/tasks/` for inherited chores and `scaffold:*` presets. The skill SHALL bundle executable `.apm/skills/mise-usage/assets/scaffolds/python` and instruct agents to run `~/.config/mise/tasks/scaffold/python` or ask permission before installing it there.
 
 #### Scenario: Scaffold a new Python project using the preset workflow
 
 - **WHEN** a user asks to scaffold a Python project using `mise` presets
-- **THEN** the agent checks for `~/.config/mise/tasks/scaffold/python`, requests permission before installing `skills/mise-usage/assets/scaffolds/python` into `~/.config/mise/tasks/scaffold/` if absent, and keeps multi-step project workflows in `Taskfile.yml` rather than generating a large `[tasks]` section in `mise.toml`.
+- **THEN** the agent checks for `~/.config/mise/tasks/scaffold/python`, requests permission before installing `.apm/skills/mise-usage/assets/scaffolds/python` into `~/.config/mise/tasks/scaffold/` if absent, and keeps multi-step project workflows in `Taskfile.yml` rather than generating a large `[tasks]` section in `mise.toml`.
 
 ### Requirement: Topic-routed offline documentation
 
-`skills/mise-usage/references/` SHALL store 1:1 topic snapshots fetched from upstream `jdx/mise/main/docs/` (`backends.md`, `pypi.md`, `python-uv.md`, `secrets.md`, `fnox.md`, `configuration.md`, `mise-lock.md`, `deps.md`, `ci.md`, `agents.md`, `presets.md`, `task-discovery.md`) instead of `llms.txt`. `skills/mise-usage/SKILL.md` SHALL include an explicit routing table mapping task types to their single relevant reference file so agents consult only the needed topic doc.
+`.apm/skills/mise-usage/references/` SHALL store 1:1 topic snapshots fetched from upstream `jdx/mise/main/docs/` (`backends.md`, `pypi.md`, `python-uv.md`, `secrets.md`, `fnox.md`, `configuration.md`, `mise-lock.md`, `deps.md`, `ci.md`, `agents.md`, `presets.md`, `task-discovery.md`) instead of `llms.txt`. `.apm/skills/mise-usage/SKILL.md` SHALL include an explicit routing table mapping task types to their single relevant reference file so agents consult only the needed topic doc.
 
 #### Scenario: Consult only the relevant reference file for a Python/uv question
 
 - **WHEN** an agent handles a `mise` + Python/`uv` virtual-environment or tool question
 - **THEN** `SKILL.md` routes it directly to `references/python-uv.md` and/or `references/pypi.md` without instructing it to read unrelated reference files such as `references/fnox.md` or `references/presets.md`.
-
-### Requirement: Behavioral A/B and trigger evaluation coverage
-
-`evals/mise-usage/` SHALL provide a 2-arm Promptfoo A/B suite (`promptfooconfig.yaml`) and matching `evals.json` covering global-config seeding, Python/`uv`/`pypi:`, `fnox` secrets and task grants, task/scaffold boundaries, CI splits (`MISE_DISABLE_TOOLS`, `uv run --no-sync`), `mise.lock` drift/bootstrap/sdist nuances, and doc-routing selectivity. `evals/triggers.promptfoo.yaml` SHALL verify `uv add` does not trigger `mise-usage`.
-
-#### Scenario: Validate Promptfoo and skill checks offline
-
-- **WHEN** the maintainer runs `task skill:check NAME=mise-usage` and `promptfoo validate` on `evals/mise-usage/promptfooconfig.yaml` and `evals/triggers.promptfoo.yaml`
-- **THEN** all schema, link, fixture, and Promptfoo config validations pass with zero model calls.
