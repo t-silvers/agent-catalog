@@ -103,3 +103,55 @@ Concurrent agents sharing one host expose failure modes that pass 100% in solo r
 | **Test-order coupling & leaked globals** | Tests that rely on execution order or mutate env vars/cwd flake when filtered or reordered.                                      | Isolate env/cwd per test (`monkeypatch`, `t.Setenv`) and periodically verify order independence (`pytest-randomly`, `go test -shuffle=on`, `vitest --sequence.shuffle`).                                                            |
 
 Never mask multi-agent flakes by adding blanket retries (`pytest-rerunfailures`, `jest.retryTimes`) as a first resort—fix the isolation or timeout headroom defect instead.
+
+## 5. Deterministic Property-Based Testing (PBT) & State-Machine Hygiene
+
+Property-based tests find real boundary and parity bugs quickly when scoped cleanly, but default PBT settings often break multi-agent inner loops through wall-clock deadline flakes, non-deterministic shrinking bursts, and repo-root cache dirtiness (e.g., `.hypothesis/`).
+
+### Language-Agnostic PBT Scoping Rules
+
+1. **Opt in—never force PBT dependencies into minimal Tier-1 templates.** Adopt PBT where algebraic, serialization, parser, or invariant properties justify generated inputs.
+2. **Split `fast` inner-loop and `thorough` boundary profiles.** Keep the default local inner-loop profile small, deterministic (fixed seed / derandomized), and free of wall-clock per-example deadlines so loaded shared hosts never flake; raise example counts in boundary/CI runs via an explicit profile env var (e.g., `HYPOTHESIS_PROFILE=thorough`).
+3. **Isolate PBT caches out of the repo root and across worktrees.** Never let default example databases dirty tracked repo roots (`.hypothesis/`, `proptest-regressions/`) during normal test runs or collide across concurrent worktrees. Disable persistent DB writes in the `fast` profile and relocate any storage directory under the repo's ignored test cache directory (respecting explicit env overrides).
+4. **Keep stateful state-machine tests strictly test-only and outside `test:fast`.** Reserve stateful PBT (`RuleBasedStateMachine` and cross-stack equivalents) for high-churn multi-step stateful invariants; mark them integration/stateful so the inner-loop unit tier stays `< 2–3s`.
+
+### Python (`Hypothesis`) `tests/conftest.py` Recipe
+
+Place this in `tests/conftest.py` (where `Path(__file__).resolve().parent.parent` resolves to the repository root; adjust `.parent` if placed at repo root):
+
+```python
+import os
+from pathlib import Path
+
+from hypothesis import configuration as _hypothesis_cfg
+from hypothesis import settings
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+if not os.environ.get("HYPOTHESIS_STORAGE_DIRECTORY"):
+    _hypothesis_cfg.set_hypothesis_home_dir(REPO_ROOT / ".pytest_cache" / "hypothesis")
+
+settings.register_profile(
+    "fast",
+    max_examples=25,
+    deadline=None,
+    derandomize=True,
+    database=None,
+)
+settings.register_profile(
+    "thorough",
+    max_examples=200,
+    deadline=None,
+    database=None,
+)
+settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE") or "fast")
+```
+
+### Cross-Stack PBT Equivalents
+
+| Stack                              | Fast vs. thorough budget                                                                                                     | Cache & determinism hygiene                                                                                                                                                | Stateful machine scoping                                                                      |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| **Python (`Hypothesis`)**          | `fast` (`max_examples=25`, `derandomize=True`, `deadline=None`) vs. `thorough` (`max_examples=200`) via `HYPOTHESIS_PROFILE` | `set_hypothesis_home_dir(REPO_ROOT / ".pytest_cache" / "hypothesis")` (respecting `HYPOTHESIS_STORAGE_DIRECTORY`) + `database=None` in `fast`                              | Mark `RuleBasedStateMachine` tests `@pytest.mark.integration` (out of `test:fast`)            |
+| **Rust (`proptest`)**              | `PROPTEST_CASES=32` locally vs. `256+` in CI                                                                                 | `PROPTEST_DISABLE_FAILURE_PERSISTENCE=1` (or `FileFailurePersistence::Off`) in local/worktree runs so untracked `proptest-regressions/` files do not dirty working trees   | Gate heavy state-machine tests behind `--features integration` or `#[ignore]`                 |
+| **Go (`rapid` / `testing/quick`)** | `-rapid.checks=50` locally vs. `500` in CI                                                                                   | Pin `-rapid.seed` for deterministic repros; pass `-rapid.nofailfile` (`RAPID_NOFAILFILE=1`) to avoid dirtying `testdata/rapid/`, and isolate disk state with `t.TempDir()` | Gate long `rapid.StateMachine` suites under `-short` skip (`if testing.Short() { t.Skip() }`) |
+| **JS / TS (`fast-check`)**         | `{ numRuns: 25, seed: 42 }` in unit tier vs. `numRuns: 200` in CI                                                            | Keep generators pure with zero shared global fixtures or fixed temp paths                                                                                                  | Tag `fc.commands` / model-checking suites into the integration Vitest project                 |

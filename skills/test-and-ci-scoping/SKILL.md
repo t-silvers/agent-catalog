@@ -3,7 +3,7 @@ name: test-and-ci-scoping
 description: Use when auditing, profiling, scoping, or hardening test suites, verification tiers, or CI gates (fast-vs-integration splits, startup/import overhead, multi-agent concurrency caps, flaky worktree isolation, safe CI path filtering). Do not use for writing individual test assertions/fixtures/mocks, editing AGENTS.md maps, or authoring OpenSpec changes.
 metadata:
   author: t-silvers
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Test, Check & CI Scoping
@@ -19,7 +19,7 @@ Audit and harden repository test suites, verification tiers, and CI gates so con
    - **Boundary gate (integration tier + full offline verification):** Subprocess, heavy-SDK contract, lint, schema, and lockfile checks run once at change or PR boundaries—never on every minor edit turn.
 4. **Profile before prescribing fixes.** Always measure—or explicitly instruct profiling before finalizing any config split—three buckets separately: (a) collection/startup/compile overhead, per-module import cost, and auto-loaded test plugins, (b) unmarked subprocesses or runtime SDK lookups inside the fast tier, and (c) genuine integration/E2E bursts.
 5. **Enforce fast-tier isolation mechanically.** Prefer deterministic, zero-cost boundary guards (e.g., session-level `sys.modules` hooks checking forbidden imports only when zero integration tests are selected—never per-test setup hooks that break full-suite runs—or static import/dependency-graph rules) whose failure message tells the agent how to remediate, and verify both positive pass and negative rejection.
-6. **Isolate tests for parallel worktrees and safe CI.** Eliminate shared-host flake vectors (razor-thin baseline timeouts, orphan subprocess trees on timeout, hardcoded ports, shared temp/cache/DB paths, test-order coupling) and avoid GitHub Actions `paths:` required-check deadlocks via always-run aggregator gates, `concurrency` cancellation, and explicit job timeouts.
+6. **Isolate tests for parallel worktrees, deterministic PBT, and safe CI.** Eliminate shared-host flake vectors (razor-thin baseline timeouts, orphan subprocess trees on timeout, hardcoded ports, shared temp/cache/DB paths, test-order coupling) and avoid GitHub Actions `paths:` required-check deadlocks via always-run aggregator gates, `concurrency` cancellation, and explicit job timeouts. When a repo uses property-based testing (opt-in—never force PBT into minimal Tier-1 repos), separate a deterministic low-example `fast` profile (`derandomize=True`/fixed seed, `deadline=None`, `database=None`) from a higher-example `thorough` profile selected via `HYPOTHESIS_PROFILE` (default `fast`), relocate Hypothesis storage out of repo-root `.hypothesis/` into `.pytest_cache/hypothesis` via `set_hypothesis_home_dir` guarded by `HYPOTHESIS_STORAGE_DIRECTORY`, and keep stateful machines (`RuleBasedStateMachine` / equivalents) strictly test-only and outside `test:fast`.
 
 ## Workflow
 
@@ -49,5 +49,5 @@ Consult **only** the reference file matching your task—do not read unrelated f
 
 | When working on... | Read only |
 | --- | --- |
-| Profiling collection/import overhead, eliminating heavy SDK imports, writing mechanical import/dependency guards (`pytest` hooks, ESLint, `go list`, Cargo), or fixing parallel-worktree flakiness (timeouts, process-group kill, ports, temp dirs, test order) | [references/profiling-and-hygiene.md](references/profiling-and-hygiene.md) |
+| Profiling collection/import overhead, eliminating heavy SDK imports, writing mechanical import/dependency guards (`pytest` hooks, ESLint, `go list`, Cargo), fixing parallel-worktree flakiness (timeouts, process-group kill, ports, temp dirs, test order), or hardening deterministic PBT profiles/caches (`Hypothesis`, `proptest`, `rapid`, `fast-check`, stateful machines) | [references/profiling-and-hygiene.md](references/profiling-and-hygiene.md) |
 | Multi-agent concurrency caps (`pytest`, Vitest, Jest, Go, Cargo), semantic tier wiring across task runners, and GitHub Actions patterns (safe path-filter aggregator gates, `concurrency`, `timeout-minutes`, bounded CI workers, secret-free PR splits) | [references/ci-and-concurrency-policy.md](references/ci-and-concurrency-policy.md) |

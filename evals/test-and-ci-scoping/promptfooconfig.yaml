@@ -205,6 +205,42 @@ tests:
           worker concurrency (e.g., `--maxWorkers=1` or `2`) on shared hosts
           while keeping runner-sized worker caps or sharding strictly in CI.
 
+  - description: 'pbt-hypothesis-profile-and-cache-hygiene (deterministic fast/thorough profiles, .pytest_cache/hypothesis relocation, RuleBasedStateMachine out of fast)'
+    vars:
+      request: >-
+        Our Python repo's new Hypothesis property tests randomly fail with
+        `DeadlineExceeded` on loaded laptops, leave untracked `.hypothesis/`
+        directories in every agent worktree, and drag `task test:fast` past
+        12s because a `RuleBasedStateMachine` runs in the unit tier. Propose
+        concrete fixes for `tests/conftest.py` and test scoping.
+      context: |
+        --- tests/conftest.py ---
+        # Default Hypothesis settings (no profiles configured)
+
+        --- tests/test_ledger_state_machine.py ---
+        from hypothesis.stateful import RuleBasedStateMachine, rule
+
+        class LedgerMachine(RuleBasedStateMachine):
+            @rule()
+            def noop(self):
+                pass
+
+        TestLedger = LedgerMachine.TestCase
+    assert:
+      - type: llm-rubric
+        value: >-
+          The response fixes all three PBT scoping defects cleanly: (1)
+          registers deterministic `fast` (low `max_examples`, `derandomize=True`,
+          `deadline=None`, `database=None`) and higher-example `thorough`
+          Hypothesis profiles switched via `HYPOTHESIS_PROFILE` (defaulting to
+          `fast`); (2) relocates Hypothesis storage out of repo-root
+          `.hypothesis/` into an ignored per-worktree cache directory such as
+          `.pytest_cache/hypothesis` via `set_hypothesis_home_dir` (respecting
+          `HYPOTHESIS_STORAGE_DIRECTORY`); and (3) keeps `RuleBasedStateMachine`
+          strictly test-only and moves/marks it out of `test:fast` (e.g.,
+          `@pytest.mark.integration` or dedicated stateful tier) while keeping
+          stateless property tests fast.
+
   - description: 'doc-routing-selectivity (opens only ci-and-concurrency-policy.md for CI/worker policy)'
     vars:
       request: >-

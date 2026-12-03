@@ -44,6 +44,16 @@
       ]
     },
     {
+      "id": "pbt-hypothesis-profile-and-cache-hygiene",
+      "prompt": "Our Python repo's new Hypothesis property tests randomly fail with `DeadlineExceeded` on loaded laptops, leave untracked `.hypothesis/` directories in every agent worktree, and drag `task test:fast` past 12s because a `RuleBasedStateMachine` runs in the unit tier. Propose concrete fixes for `tests/conftest.py` and test scoping.",
+      "expected_output": "Registers deterministic `fast` (`max_examples=25`, `derandomize=True`, `deadline=None`, `database=None`) and `thorough` (`max_examples=200`, `deadline=None`, `database=None`) Hypothesis profiles selected via `HYPOTHESIS_PROFILE` (default `fast`), relocates Hypothesis storage via `set_hypothesis_home_dir(REPO_ROOT / '.pytest_cache' / 'hypothesis')` guarded by `HYPOTHESIS_STORAGE_DIRECTORY` so repo-root `.hypothesis/` never dirties worktrees, and marks/moves `RuleBasedStateMachine` out of `test:fast` into the integration/stateful tier.",
+      "assertions": [
+        "Configures separate `fast` (deterministic / `derandomize=True`, `deadline=None`, `database=None`, low `max_examples`) and `thorough` Hypothesis profiles switched via `HYPOTHESIS_PROFILE`.",
+        "Relocates Hypothesis storage out of repo-root `.hypothesis/` into `.pytest_cache/hypothesis` (or worktree-local ignored cache via `set_hypothesis_home_dir`, honoring `HYPOTHESIS_STORAGE_DIRECTORY`).",
+        "Moves or marks `RuleBasedStateMachine` strictly outside `test:fast` (e.g., `@pytest.mark.integration` or dedicated stateful tier) so inner-loop tests stay fast."
+      ]
+    },
+    {
       "id": "doc-routing-selectivity",
       "prompt": "Before setting up staged PR workflows and deciding whether to cap test workers on hosted CI machines versus shared developer laptops, which exact offline reference file(s) from this skill should you open? Reply with only the relative file path(s).",
       "expected_output": "Selects `references/ci-and-concurrency-policy.md` without opening `references/profiling-and-hygiene.md`.",

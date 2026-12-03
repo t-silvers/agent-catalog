@@ -332,12 +332,12 @@ dependencies:
   - .agents/skills/test-and-ci-scoping/references/ci-and-concurrency-policy.md
   - .agents/skills/test-and-ci-scoping/references/profiling-and-hygiene.md
   deployed_file_hashes:
-    .agents/skills/test-and-ci-scoping/SKILL.md: sha256:81000887e2e4bbd1d5d2bc28dc1eaf3c4449520ea705b0080f9a51c52bd077d3
+    .agents/skills/test-and-ci-scoping/SKILL.md: sha256:d8a765cb67f346ef21386224d254fc0e4e38c726fb2fea35b9b29c713984ae48
     .agents/skills/test-and-ci-scoping/references/ci-and-concurrency-policy.md: sha256:c3dc1429c8e563a2cba2509f5a3bee40fdf06132031c1ac8f08d9063b7865832
-    .agents/skills/test-and-ci-scoping/references/profiling-and-hygiene.md: sha256:9a43392dc56893d56604f06844655d4af2ebbdb00941f0a0b3e4859e262028fa
+    .agents/skills/test-and-ci-scoping/references/profiling-and-hygiene.md: sha256:d1b24c289d55ffe510bc734eb66d55d7a85fa4d9f0a0c12e1e03a4c3e335033a
   source: local
   local_path: ./skills/test-and-ci-scoping
-  content_hash: sha256:f4ad2ee00c828a11bedcc19fc5af13bbe691b59f6767e18e9e1a5a41f4757d04
+  content_hash: sha256:df4d51e90cebaebbb1093cd4d99e518c85e05cf421de7f2a22a9fe93185aefc9
   is_dev: true
 - repo_url: _local/verifier
   name: verifier
@@ -1296,7 +1296,7 @@ deployments:
   owners:
   - ./skills/test-and-ci-scoping
   active_owner: ./skills/test-and-ci-scoping
-  content_hash: sha256:81000887e2e4bbd1d5d2bc28dc1eaf3c4449520ea705b0080f9a51c52bd077d3
+  content_hash: sha256:d8a765cb67f346ef21386224d254fc0e4e38c726fb2fea35b9b29c713984ae48
 - kind: project-relative
   target: antigravity
   value: .agents/skills/test-and-ci-scoping/references/ci-and-concurrency-policy.md
@@ -1314,7 +1314,7 @@ deployments:
   owners:
   - ./skills/test-and-ci-scoping
   active_owner: ./skills/test-and-ci-scoping
-  content_hash: sha256:9a43392dc56893d56604f06844655d4af2ebbdb00941f0a0b3e4859e262028fa
+  content_hash: sha256:d1b24c289d55ffe510bc734eb66d55d7a85fa4d9f0a0c12e1e03a4c3e335033a
 - kind: project-relative
   target: antigravity
   value: .agents/skills/verifier
