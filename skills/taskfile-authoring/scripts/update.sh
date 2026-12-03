@@ -8,9 +8,13 @@ DOCS=(
   'agents.md:agents.md'
   'styleguide.md:docs/styleguide.md'
   'variables.md:docs/guide/variables.md'
+  'environment.md:docs/guide/environment.md'
+  'arguments.md:docs/guide/arguments.md'
+  'required-variables.md:docs/guide/required-variables.md'
   'dependencies.md:docs/guide/dependencies.md'
   'loops.md:docs/guide/loops.md'
   'conditional-execution.md:docs/guide/conditional-execution.md'
+  'errors-and-cleanup.md:docs/guide/errors-and-cleanup.md'
   'up-to-date.md:docs/guide/up-to-date.md'
   'includes.md:docs/guide/includes.md'
 )

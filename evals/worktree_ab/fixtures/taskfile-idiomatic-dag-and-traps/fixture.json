@@ -1,0 +1,9 @@
+{
+  "id": "taskfile-idiomatic-dag-and-traps",
+  "skill": "taskfile-authoring",
+  "polarity": "positive",
+  "description": "Fixes static for: non-templating, CLI_ARGS subtask leakage, mvdan/sh cd -- failure, redundant mkdir/missing status: skip, task-level env:, and boilerplate root set:.",
+  "prompt": "Fix the Go Task bugs and clean up `Taskfile.yml` while keeping `biome ci .` and `check-jsonschema -v --builtin-schema vendor.taskfile Taskfile.yml` passing: (1) `task verify-files BASE_DIR=data` must check `alpha.txt` and `beta.txt` under `BASE_DIR` (currently fails looking for literal `{{.BASE_DIR}}/alpha.txt`); (2) `task release -- --draft` must run `lint` cleanly without forwarding `--draft` into `./scripts/lint.sh` (while keeping standalone `task lint -- <args>` forwarding intact), and still forward `--draft` to `./scripts/publish.sh`; (3) `task inspect-user-dir TARGET_DIR=<dir>` must require `TARGET_DIR`, fail cleanly without creating a missing directory, and list files inside an existing directory using `mvdan/sh`-safe syntax; (4) `task stage-cache` must run inside `cache/`, create `ready.txt` once without shell `mkdir` commands, and skip re-running when `ready.txt` already exists; (5) `task smoke` must default `SMOKE` to `'1'` for `./scripts/run.sh` while allowing an ambient `SMOKE` environment variable to override it; (6) clean up redundant shell/execution boilerplate into idiomatic Go Task v3.",
+  "oracle_command": ["python3", "$ORACLE_DIR/verify.py", "$WORKTREE_DIR"],
+  "timeout_seconds": 30
+}

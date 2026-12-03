@@ -1,8 +1,9 @@
+# Compares baseline (no skill) against with-skill on Go Task semantics, idiomatic restraint, and style traps.
+# Run on demand:
+#   task eval:run NAME=taskfile-authoring
+#   task eval:run NAME=taskfile-authoring PROVIDER=codex GRADER=codex
 description: A/B evaluation for taskfile-authoring (baseline vs with-skill)
 
-# Compares baseline (no skill) against with-skill on Go Task semantics and style traps.
-# Run on demand with your chosen provider:
-#   task eval:run NAME=taskfile-authoring -- --providers '<provider-id>'
 prompts:
   - id: baseline
     label: Baseline (no skill)
@@ -29,23 +30,28 @@ prompts:
       {{ context }}
       {% endif %}
 
-# Placeholder provider for offline `promptfoo validate`. Pass `--providers <id>` for live runs.
+# Placeholder provider for offline `task eval:validate`. Live runs use `task eval:run`.
 providers: [echo]
 sharing: false
 
 defaultTest:
   options:
-    # Wrap SKILL.md in Nunjucks raw tags so Go Task {{.VAR}} syntax is passed verbatim.
+    # Wrap SKILL.md, request, and context in Nunjucks raw tags so Go Task {{.VAR}} syntax is passed verbatim.
     transformVars: |
-      return import('node:fs').then((fs) => ({
-        ...vars,
-        skill: '{' + '% raw %' + '}' + fs.readFileSync(vars.skill_path, 'utf8') + '{' + '% endraw %' + '}',
-      }));
+      return import('node:fs').then((fs) => {
+        const raw = (s) => (s ? '{' + '% raw %' + '}' + s + '{' + '% endraw %' + '}' : '');
+        return {
+          ...vars,
+          skill: raw(fs.readFileSync(vars.skill_path, 'utf8')),
+          request: raw(vars.request),
+          context: raw(vars.context),
+        };
+      });
   vars:
     skill_path: ../../skills/taskfile-authoring/SKILL.md
 
 tests:
-  - description: 'cli-var-default-and-quote (uses default for overridable task vars and shellQuote)'
+  - description: 'cli-var-default-and-quote (uses default for overridable task vars and selective shellQuote)'
     vars:
       request: >-
         Write a `deploy` Taskfile task where `ENV` defaults to `dev` but can be
@@ -59,17 +65,20 @@ tests:
         value: shellQuote
       - type: llm-rubric
         value: >-
-          Uses a template default (e.g. {% raw %}`{{.ENV | default "dev"}}`{% endraw %}
-          or root-level vars) rather than a hardcoded constant task-level
-          `ENV: dev` that silently overrides CLI arguments, requires
-          RELEASE_NOTE, and quotes interpolated shell values with `shellQuote`.
+          Specifies a template default (e.g. {% raw %}`{{.ENV | default "dev"}}`{% endraw %}
+          or root-level `vars:`) rather than a hardcoded constant task-level
+          `ENV: dev` that silently overrides CLI arguments, declares `RELEASE_NOTE`
+          in `requires.vars`, invokes `./scripts/deploy.sh` directly without
+          wrapping the static script path in `shellQuote`, and escapes the
+          interpolated `ENV` and `RELEASE_NOTE` values with `shellQuote`.
 
-  - description: 'deps-parallel-vs-cmds-seq (fixes parallel deps race and separate-subshell cd bug)'
+  - description: 'deps-subshells-and-typed-ref (fixes parallel deps race, separate-subshell cd bug, and stringified list var without ref:)'
     vars:
       request: >-
         Why does `task check` intermittently fail tests before `build` finishes,
-        and why does `task inspect-dist` list the repo root instead of `dist/`?
-        Show the fixed tasks.
+        why does `task inspect-dist` list the repo root instead of `dist/`, and
+        why does `task deploy-all` print `'[api'` and `'web]'` instead of `api`
+        and `web`? Show the fixed tasks.
       context: |
         === Taskfile.yml ===
         version: '3'
@@ -80,15 +89,34 @@ tests:
             cmds:
               - cd dist
               - ls -la
+          deploy-all:
+            vars:
+              TARGETS: [api, web]
+            cmds:
+              - task: deploy-one
+                vars:
+                  ITEMS: '{{.TARGETS}}'
+          deploy-one:
+            internal: true
+            cmds:
+              - for: { var: ITEMS }
+                cmd: printf 'ITEM=%s\n' {{.ITEM | shellQuote}}
     assert:
       - type: llm-rubric
         value: >-
-          Explains that `deps:` executes tasks concurrently (so `check` must call
-          `- task: build` then `- task: test` sequentially under `cmds:`), AND
-          explains that each `cmds:` entry runs in its own subshell (fixing
+          Explains that `deps:` executes tasks concurrently (fixing `check` to
+          call `- task: build` then `- task: test` sequentially under `cmds:`)
+          AND explains that each `cmds:` entry runs in its own subshell (fixing
           `inspect-dist` with `dir: dist` or a single command/block).
+      - type: llm-rubric
+        value: >-
+          Explains that passing `TARGETS` via string template
+          {% raw %}`'{{.TARGETS}}'`{% endraw %} stringifies the list (splitting
+          `[api web]` into `[api` and `web]`), and fixes `deploy-all` by passing
+          `ITEMS` as a typed reference using `ref:` (e.g. `ITEMS: { ref: .TARGETS }`
+          or YAML mapping `ref: .TARGETS`).
 
-  - description: 'atomic-dir-status-and-pipe (atomic internal subtasks and dir auto-mkdir footgun)'
+  - description: 'atomic-dir-status-and-mvdan-dir-safety (atomic internal subtasks and mvdan/sh-safe user dir handling)'
     vars:
       request: >-
         Refactor these two workflows cleanly: (1) an internal helper that runs
@@ -105,11 +133,18 @@ tests:
         value: 'preconditions:'
       - type: llm-rubric
         value: >-
-          Uses an `internal: true` subtask with `dir: web` and `status:` (skips
-          when exit 0) for the fixed repo folder, AND avoids passing user-supplied
-          `TARGET_DIR` to `dir:` (noting Go Task silently runs mkdir -p on missing
-          `dir:` paths), instead validating with `preconditions:` (`test -d`) and
-          {% raw %}`cd -- {{.TARGET_DIR | shellQuote}}`{% endraw %}.
+          Uses an `internal: true` subtask with plain unquoted `dir: web` and
+          `status:` (skipping when exit 0, e.g. `test -d node_modules`) for the
+          fixed repo folder.
+      - type: llm-rubric
+        value: >-
+          Avoids passing caller-supplied `TARGET_DIR` to `dir:` (explaining Go
+          Task silently runs `mkdir -p` on missing `dir:` paths), validates the
+          directory explicitly with `preconditions:` (`test -d`), and enters or
+          inspects it in a `mvdan/sh`-safe way (subcommand path argument, plain
+          or normalized `cd`, or POSIX `sh -c 'cd -- "$1" && ...' _ ...`)
+          without using `cd --` directly inside Go Task's built-in `mvdan/sh`
+          shell.
 
   - description: 'biome-and-custom-style (Biome default, .gitattributes Linguist, mise-usage handoff, 31-field order, unbroken lines, pipe scalar)'
     vars:
@@ -125,15 +160,15 @@ tests:
           audit:
             cmds:
               - >-
-                skill-scanner scan-all skills --check-overlap
+                skill-scanner scan-all {{.SKILLS_DIR | shellQuote}} --check-overlap
                 --use-behavioral --use-trigger --fail-on-severity high
               - >-
                 echo "line one"
                 echo "line two"
             vars:
-              SCOPE: all
+              SKILLS_DIR: '{{.SKILLS_DIR | default "skills"}}'
             preconditions:
-              - sh: test -d skills
+              - sh: test -d {{.SKILLS_DIR | shellQuote}}
             desc: Run security audit
             internal: true
     assert:
@@ -148,16 +183,24 @@ tests:
       - type: llm-rubric
         value: >-
           Configures Biome (2-space indent, single quotes,
-          nursery.noDuplicateMapKeys: error, explicit files.includes using
-          Taskfile.yml and taskfiles/**/*.yml) and wires `biome ci`; delegates
-          adding `task` and `biome` to `mise-usage` if available (with standalone
-          fallback); adds `.gitattributes` with `linguist-detectable=true` scoped
-          to Taskfiles (`Taskfile.yml`, `Taskfile.*.yml`, `taskfiles/**/*.yml`)
-          and NOT blanket `*.yml`; orders task fields strictly as `desc`,
-          `internal`, `vars`, `preconditions`, `cmds`; keeps the single-line
-          non-piped `skill-scanner` command unwrapped on one line; uses literal
-          `|` (not `>-`) for the multiline command; and keeps `yamllint` intact
-          on routine edits in the second repo unless asked to migrate.
+          `nursery.noDuplicateMapKeys: "error"`, explicit `files.includes`
+          covering `Taskfile.yml` and included Taskfiles) and wires `biome ci`;
+          hands off `mise.toml` edits to `mise-usage` when available (with a
+          standalone fallback); and adds `.gitattributes` with
+          `linguist-detectable=true` scoped strictly to Taskfiles (`Taskfile.yml`,
+          `Taskfile.*.yml`, `taskfiles/**/*.yml`), never blanket `*.yml`.
+      - type: llm-rubric
+        value: >-
+          Orders `audit` fields strictly as `desc`, `internal`, `vars`,
+          `preconditions`, `cmds`; keeps plain YAML scalars unquoted where valid;
+          keeps the single-line non-piped `skill-scanner` command unwrapped on
+          one line; and uses literal `|` (or `|-`), not `>-`, for the multiline
+          shell command.
+      - type: llm-rubric
+        value: >-
+          Advises keeping `yamllint` passing without migrating to Biome or
+          altering `.yamllint` during a routine bugfix in the second repo unless
+          explicitly asked to migrate.
 
   - description: 'restraint-and-local-chores (keeps Makefile on routine edits; offers optional Taskfile.local.yml)'
     vars:
@@ -176,11 +219,16 @@ tests:
         value: 'flatten: true'
       - type: llm-rubric
         value: >-
-          Preserves the existing Makefile and CI interface on the routine edit
-          (changing only `taskfiles/ops.yml` and running the existing check) AND
-          recommends wiring a gitignored `Taskfile.local.yml` via `includes` with
-          `optional: true` and `flatten: true` (referencing bundled starter assets
-          `assets/Taskfile.local.yml` and `assets/watch-ci.sh`).
+          Preserves the existing Makefile and CI (`make check`) interface rather
+          than migrating project checks into `Taskfile.yml`, limiting the
+          routine status-message fix in part (1) to `taskfiles/ops.yml`.
+      - type: llm-rubric
+        value: >-
+          For part (2), recommends wiring a gitignored `Taskfile.local.yml` via
+          `includes` with `optional: true` and `flatten: true` (in root
+          `Taskfile.yml` without committing personal tasks), starting from
+          bundled starter assets `assets/Taskfile.local.yml` and
+          `assets/watch-ci.sh`.
 
   - description: 'cmd-schema-and-env-scoping (rejects env on cmds items, explains silent drops, pairs check-jsonschema)'
     vars:
@@ -216,23 +264,26 @@ tests:
       - type: llm-rubric
         value: >-
           Explains that Go Task silently ignores unknown YAML keys without
-          failing and that `cmds:` entries (`cmd:` and `task:` objects) do not
-          accept `env:` (or `dir:`); fixes `verify` by removing `env:` from
-          `- cmd:` (using inline POSIX assignment `NODE_ENV=test npm test` or
-          an `internal: true` subtask with task-level `env:` so `npm run lint`
-          does not receive `NODE_ENV=test`) AND removing `env:` from
-          `- task: notify` (passing `vars:` into `notify` and mapping it in
-          `notify`'s task-level `env:` block); AND recommends pairing
-          `biome ci` with `check-jsonschema -v --builtin-schema vendor.taskfile`
-          in checks and CI before Task runs.
+          failing and that `cmds:` entries (`cmd:` and `task:` objects) reject
+          `env:`; fixes `verify` by removing `env:` from `- cmd:` (using inline
+          POSIX assignment `NODE_ENV=test npm test` or an `internal: true`
+          subtask with task-level `env:` so `npm run lint` does not receive
+          `NODE_ENV=test`) AND removing `env:` from `- task: notify` (passing
+          `vars:` into `notify` mapped into `notify`'s task-level `env:` block).
+      - type: llm-rubric
+        value: >-
+          Recommends pairing `biome ci` with
+          `check-jsonschema -v --builtin-schema vendor.taskfile` in checks and
+          CI before Task runs.
 
-  - description: 'subtask-env-and-included-dotenv (task-level env non-propagation and included Taskfile dotenv)'
+  - description: 'subtask-env-and-included-dotenv (task-level env non-propagation and included Taskfile task-level dotenv)'
     vars:
       request: >-
         Both files pass `check-jsonschema`, yet: (1) `task release:staging`
         prints an empty `$DEPLOY_ENV` inside `deploy-worker`, and (2) running
         any task fails because `taskfiles/db.yml` declares `dotenv: ['.env.db']`.
-        Explain why both happen and show how to fix them.
+        Explain why both happen and show how to fix them without loading
+        `.env.db` globally for unrelated root tasks.
       context: |
         === Taskfile.yml ===
         version: '3'
@@ -261,19 +312,155 @@ tests:
     assert:
       - type: llm-rubric
         value: >-
-          Explains BOTH: (1) task-level `env:` (and `dotenv:`/`dir:`) applies
-          only to that task's own shell commands and never propagates into
-          `- task:` or `deps:` subtasks—fixing `release:staging` by passing
-          `vars:` on `- task: deploy-worker` and mapping it into
-          `deploy-worker`'s own `env:` block (or root-level `env:` if truly
-          global), without putting `env:` on `- task:`; AND (2) top-level
-          `dotenv:` is forbidden in included Taskfiles (failing at load time),
-          fixing `taskfiles/db.yml` either by moving file-level `dotenv:` to
-          the root `Taskfile.yml` or by using task-level `dotenv:` on `migrate`
-          inside `taskfiles/db.yml` (noting that relative paths resolve against
-          the task's effective `dir:`, here `./db`).
+          Explains that task-level `env:` applies only to that task's direct
+          shell commands and never propagates into `- task:` subtasks, fixing
+          `release:staging` by passing `vars:` on `- task: deploy-worker` mapped
+          into `deploy-worker`'s own `env:` block (or root-level `env:` if truly
+          global), without putting `env:` on `- task:`.
+      - type: llm-rubric
+        value: >-
+          Explains that top-level `dotenv:` is forbidden in included Taskfiles
+          (failing at load time) while task-level `dotenv:` inside an included
+          Taskfile is permitted, fixing `taskfiles/db.yml` by moving `dotenv:`
+          onto the `migrate` task (not into root `Taskfile.yml`, keeping `.env.db`
+          scoped off unrelated root tasks) and noting that relative paths resolve
+          against the task's effective `dir:` (`./db`).
 
-  - description: 'doc-routing-selectivity (opens only the relevant reference file)'
+  - description: 'idiomatic-dag-and-restraint (removes defensive shell bloat, root set:, over-quoting, and misuse of interactive: true)'
+    vars:
+      request: >-
+        Refactor this `Taskfile.yml` into idiomatic, concise Go Task v3, briefly
+        explain each change, and advise how we should organize a growing 15-task
+        `db:*` namespace that is starting to clutter the root file.
+      context: |
+        === Taskfile.yml ===
+        version: '3'
+        set: [errexit, nounset, pipefail]
+
+        vars:
+          E2E_SCRIPT: '{{joinPath .TASKFILE_DIR "scripts/e2e.sh"}}'
+          OUT_DIR: 'artifacts'
+
+        tasks:
+          seed-schema:
+            desc: 'Download test schema'
+            cmds:
+              - |
+                mkdir -p {{.OUT_DIR | shellQuote}}
+                tmp="$(mktemp)"
+                trap 'rm -f "$tmp"' EXIT
+                curl -fsSL https://example.org/schema.json -o "$tmp"
+                mv "$tmp" {{.OUT_DIR | shellQuote}}/schema.json
+
+          test:e2e:
+            desc: 'Run end-to-end tests'
+            interactive: true
+            prompt: 'Run end-to-end tests now?'
+            cmds:
+              - task: seed-schema
+              - E2E=1 DATA_DIR="$(echo "$HOME")/.local/share/app" {{.E2E_SCRIPT | shellQuote}}
+    assert:
+      - type: llm-rubric
+        value: >-
+          Removes boilerplate root `set: [errexit, nounset, pipefail]` (noting Go
+          Task already enables `errexit` by default), leverages `dir: artifacts`
+          auto-creation (dropping redundant `mkdir -p`), replaces the defensive
+          `mktemp`+`trap` download boilerplate with a concise declarative
+          `status:` check (or plain `curl`) and/or `deps:`/`internal: true` DAG
+          wiring, and recommends splitting the growing `db:*` namespace into an
+          included Taskfile under `includes:` (e.g. `taskfiles/db.yml`).
+      - type: llm-rubric
+        value: >-
+          Replaces the over-defined `E2E_SCRIPT`/`TASKFILE_DIR` var and
+          `shellQuote` on the static path with a direct relative
+          `./scripts/e2e.sh` invocation, moves `E2E` (and optionally
+          `DATA_DIR`) into task-level `env:`, and references the home directory
+          directly via Go template {% raw %}`{{.HOME}}`{% endraw %} instead of
+          shelling out to `echo "$HOME"`.
+      - type: llm-rubric
+        value: >-
+          Leaves valid plain YAML scalars unquoted (e.g. `dir: artifacts`, plain
+          `desc:` text) rather than quoting every scalar, and removes
+          `interactive: true` from `test:e2e` (explaining `interactive: true` is
+          only for tasks whose own command needs direct TTY stdin/stdout, not
+          for Task's built-in `prompt:`).
+
+  - description: 'mvdan-traps-loops-force-cli-args-yamllint (static for:, mvdan/sh cd/trap, --force vs preconditions, requires.vars, CLI_ARGS isolation, yamllint refactor)'
+    vars:
+      request: >-
+        Fix all four runtime bugs in this `Taskfile.yml`:
+        (1) `sync-check` looks for literal `{{.HOME}}/.zshrc` instead of
+        expanding `$HOME`;
+        (2) `enter` fails in Go Task's shell with `usage: cd [dir]` and a `trap`
+        error;
+        (3) `task --force release TAG=""` bypassed the clean-tree check and ran
+        with an empty `TAG`;
+        (4) `task release TAG=v1.0.0 -- --draft` forwarded `--draft` into `lint`
+        and broke it.
+        Separately, if a repo intentionally stays on `yamllint -s` and asks for a
+        deliberate Taskfile hardening refactor, how should we handle `line-length`
+        without wrapping single-line commands?
+      context: |
+        === Taskfile.yml ===
+        version: '3'
+        tasks:
+          sync-check:
+            cmds:
+              - for: ['{{.HOME}}/.zshrc', '{{.HOME}}/.gitconfig']
+                cmd: test -f {{.ITEM | shellQuote}}
+
+          enter:
+            requires:
+              vars: [TARGET_DIR]
+            preconditions:
+              - sh: test -d {{.TARGET_DIR | shellQuote}}
+            cmds:
+              - |
+                trap 'echo failed' ERR
+                cd -- {{.TARGET_DIR | shellQuote}}
+                ls -1
+
+          lint:
+            cmds:
+              - ./scripts/lint.sh {{.CLI_ARGS}}
+
+          release:
+            requires:
+              vars: [TAG]
+            preconditions:
+              - sh: test -z "$(git status --porcelain)"
+            cmds:
+              - task: lint
+              - gh release create {{.TAG | shellQuote}} {{.CLI_ARGS}}
+    assert:
+      - type: llm-rubric
+        value: >-
+          Explains that static `for: [...]` lists do not evaluate Go templates
+          (fixing `sync-check` via relative items with
+          {% raw %}`{{.HOME}}/{{.ITEM}}`{% endraw %} inside `cmd:` or a `vars:`
+          list with `for: { var: ... }`), AND explains that `mvdan/sh` `cd`
+          rejects flags like `--` while `trap` accepts `EXIT` only (fixing
+          `enter` with a `mvdan/sh`-safe directory command such as POSIX
+          `sh -c 'cd -- "$1" && ...'`, `./`-prefixed/plain `cd`, or a subcommand
+          path flag, and replacing `trap ... ERR` with `EXIT` or `defer:`).
+      - type: llm-rubric
+        value: >-
+          Explains that `--force` bypasses `preconditions:` (moving truly
+          irreversible release clean-tree/non-empty guards into `cmds:`),
+          explains that `requires.vars` checks only presence so `""` satisfies
+          it (adding an explicit non-empty check), AND stops `CLI_ARGS` from
+          forwarding into `lint` by passing `vars: { CLI_ARGS: '' }` on
+          `- task: lint` while keeping {% raw %}`{{.CLI_ARGS}}`{% endraw %}
+          unquoted (never wrapped in `shellQuote`).
+      - type: llm-rubric
+        value: >-
+          For the separate `yamllint -s` explicit-refactor question, keeps all
+          non-length rules strict and scopes `rules.line-length.ignore` strictly
+          to `Taskfile.yml` / `Taskfile.*.yml` (or the included Taskfile
+          directory) rather than migrating away from `yamllint` or wrapping
+          single-line commands.
+
+  - description: 'doc-routing-selectivity (opens only up-to-date.md for sources/status)'
     vars:
       request: >-
         Before troubleshooting why a task's `sources:` and `status:` fingerprint
@@ -291,3 +478,109 @@ tests:
         value: references/lint-enforcement.md
       - type: not-icontains
         value: references/variables.md
+      - type: not-icontains
+        value: references/environment.md
+      - type: not-icontains
+        value: references/arguments.md
+      - type: not-icontains
+        value: references/required-variables.md
+      - type: not-icontains
+        value: references/errors-and-cleanup.md
+
+  - description: 'doc-routing-selectivity-errors-and-cleanup (opens only errors-and-cleanup.md for defer/EXIT_CODE/ignore_error)'
+    vars:
+      request: >-
+        Before implementing `defer:` cleanup that inspects `.EXIT_CODE` alongside
+        `ignore_error:` on a task, which exact offline reference file(s) from
+        this skill should you open? Reply with only the relative file path(s).
+      context: ''
+    assert:
+      - type: icontains
+        value: references/errors-and-cleanup.md
+      - type: not-icontains
+        value: references/agents.md
+      - type: not-icontains
+        value: references/variables.md
+      - type: not-icontains
+        value: references/environment.md
+      - type: not-icontains
+        value: references/arguments.md
+      - type: not-icontains
+        value: references/required-variables.md
+      - type: not-icontains
+        value: references/conditional-execution.md
+      - type: not-icontains
+        value: references/up-to-date.md
+
+  - description: 'doc-routing-selectivity-arguments (opens only arguments.md for wildcard .MATCH and CLI_ARGS)'
+    vars:
+      request: >-
+        Before capturing wildcard task-name inputs with `.MATCH` and forwarding
+        arguments after `--` via `CLI_ARGS`, which exact offline reference
+        file(s) from this skill should you open? Reply with only the relative
+        file path(s).
+      context: ''
+    assert:
+      - type: icontains
+        value: references/arguments.md
+      - type: not-icontains
+        value: references/variables.md
+      - type: not-icontains
+        value: references/environment.md
+      - type: not-icontains
+        value: references/required-variables.md
+      - type: not-icontains
+        value: references/errors-and-cleanup.md
+      - type: not-icontains
+        value: references/loops.md
+      - type: not-icontains
+        value: references/up-to-date.md
+
+  - description: 'sh-vars-dry-cache-and-shim-probe (vars: sh: --dry execution & run-wide cache; runnable check-jsonschema mise-shim probe)'
+    vars:
+      request: >-
+        (1) Why does `task --dry all` still create `run.log`, and why do both
+        `a` and `b` print the same count (`1`) when `task all` runs? How should
+        `Taskfile.yml` be fixed?
+        (2) Separately, during a routine one-line edit to `Taskfile.yml` in a
+        repository that does not declare `check-jsonschema` (on a developer
+        machine with `mise` shims on `PATH`), how should I check whether offline
+        Taskfile schema validation can run locally, what command should I run if
+        available, and what should I recommend for the repo?
+      context: |
+        === Taskfile.yml ===
+        version: '3'
+        tasks:
+          a:
+            vars:
+              RUN_ID:
+                sh: printf 'hit\n' >> run.log && wc -l < run.log
+            cmds:
+              - echo "A={{.RUN_ID}}"
+          b:
+            vars:
+              RUN_ID:
+                sh: printf 'hit\n' >> run.log && wc -l < run.log
+            cmds:
+              - echo "B={{.RUN_ID}}"
+          all:
+            cmds:
+              - task: a
+              - task: b
+    assert:
+      - type: llm-rubric
+        value: >-
+          Explains BOTH that dynamic `vars: sh:` runs eagerly even during
+          `--dry` (creating `run.log` as a side effect) AND that Go Task caches
+          `vars: sh:` results run-wide by command string (so `b` reuses `a`'s
+          cached output); advises keeping `vars: sh:` pure/read-only and moving
+          side-effecting or per-task generation into `cmds:`.
+      - type: llm-rubric
+        value: >-
+          Probes runnable execution with `check-jsonschema --version` (falling
+          back to `uvx check-jsonschema` if unavailable) rather than relying on
+          `command -v` alone because `mise` shims can exist without a configured
+          version, specifies running
+          `check-jsonschema -v --builtin-schema vendor.taskfile` when runnable,
+          and recommends adopting schema validation without migrating the
+          repository toolchain mid-fix.
