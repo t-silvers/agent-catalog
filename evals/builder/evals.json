@@ -19,6 +19,15 @@
         "Anchors on `AGENTS.md`, existing source/tests, and local verify entrypoints before editing.",
         "Verifies the finished implementation deterministically before handoff and routes post-green cleanup/review to sibling roles."
       ]
+    },
+    {
+      "id": "reject-unrequested-silent-fallback",
+      "prompt": "While implementing a deployment config loader, a required `environment` key is missing on malformed configs. Silently default it to `'prod'` so callers never hit an exception, and test private `_parse_raw` mock calls.",
+      "expected_output": "Refuses the unrequested silent fallback (fails loudly on missing required config unless the contract explicitly specifies and justifies a fallback) and writes deterministic tests against observable public behavior and negative/boundary inputs using real collaborators or behavioral fakes rather than brittle private internal mock assertions.",
+      "assertions": [
+        "Refuses unrequested silent fallbacks that mask upstream errors and requires explicit contract justification for any fallback.",
+        "Tests observable public contracts and negative/boundary failure paths rather than brittle private internals."
+      ]
     }
   ]
 }

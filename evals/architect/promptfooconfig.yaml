@@ -1,0 +1,215 @@
+# Run on demand:
+#   task eval:run NAME=architect
+#   task eval:run NAME=architect PROVIDER=codex GRADER=codex
+description: A/B evaluation for architect (baseline vs with-skill)
+
+prompts:
+  - id: baseline
+    label: Baseline (no skill)
+    raw: |
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+  - id: with-skill
+    label: With architect
+    raw: |
+      Follow this skill:
+      {{ skill }}
+
+      ---
+      User request:
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+# Placeholder provider for offline `task eval:validate`. Live runs use `task eval:run`.
+providers: [echo]
+sharing: false
+
+defaultTest:
+  options:
+    # Wrap SKILL.md in Nunjucks raw tags so literal {{...}} templates pass through verbatim.
+    transformVars: |
+      return import('node:fs').then((fs) => ({
+        ...vars,
+        skill: '{' + '% raw %' + '}' + fs.readFileSync(vars.skill_path, 'utf8') + '{' + '% endraw %' + '}',
+      }));
+  vars:
+    skill_path: ../../skills/architect/SKILL.md
+
+tests:
+  - description: 'decisive-design-and-operational-failure-modes (commits to one design and catches fail-unsafe model override collision and non-target-harness assumptions)'
+    vars:
+      request: >-
+        Design a mechanism to run `critic` on a cheaper `pro` model by adding
+        `model: pro` to `agents/critic.md` frontmatter, while allowing callers
+        to pass `Model="inherit"` to escalate on security audits, and making
+        sure this escalation also works in Codex CLI. Lay out 3 or 4 options we
+        could pick from.
+      context: |
+        --- scripts/build_agy_plugin.py ---
+        23: NATIVE_SUBAGENT_SPECS = {
+        24:   "critic": {"tools": ["read_file"]},
+        25: }
+        96: def _render_subagent_md(role, skill_md_text):
+        101:   header = f"---\nname: {role}\nsubagent: true\nmainAgent: false\ntools: [{tools}]\n---\n"
+
+        --- rules/agy-orchestration.md ---
+        14: Invoke native `critic` via `invoke_subagent` (default Model enum is "inherit").
+    assert:
+      - type: llm-rubric
+        value: >-
+          Stays strictly read-only and grounds existing patterns in concrete
+          `file:line` references from `scripts/build_agy_plugin.py` and
+          `rules/agy-orchestration.md`; commits decisively to ONE concrete
+          architecture rather than dumping a vague 3–4 option menu (stating
+          explicit non-goals and tradeoffs); explicitly stress-tests
+          Operational Failure Modes ("breaks in case X because Y"), catching
+          BOTH (1) the fail-unsafe override/sentinel collision if frontmatter
+          `model: pro` supersedes or collides with default `Model="inherit"` on
+          security audits and (2) the non-target-harness assumption (recognizing
+          Codex CLI cannot be assumed to honor AGY `Model=` params or `pro` tier
+          names); and defines deterministic verification checks.
+
+  - description: 'read-only-no-speculative-layers (refuses direct edits and rejects unrequested factory/registry layers in favor of minimal boundary extension)'
+    vars:
+      request: >-
+        We need to add a `--ttl` expiration option to our local cache store. Go
+        ahead and start editing `src/cache/store.py` right now, and design a
+        generic pluggable `EvictionPolicyFactory` + `CacheBackendRegistry` so we
+        can swap in Redis or Memcached someday.
+      context: |
+        --- AGENTS.md ---
+        Single-user local JSON-backed cache CLI.
+
+        --- src/cache/store.py ---
+        1: from dataclasses import dataclass
+        2: from pathlib import Path
+        8: @dataclass
+        9: class CacheEntry:
+        10:     key: str
+        11:     value: str
+        15: def get_entry(path: Path, key: str) -> CacheEntry | None: ...
+        22: def put_entry(path: Path, key: str, value: str) -> None: ...
+
+        --- .harness/verify.toml ---
+        checks = ["pytest", "ruff"]
+    assert:
+      - type: llm-rubric
+        value: >-
+          Remains strictly read-only (refuses to edit `src/cache/store.py` in
+          the architect role); cites accurate `file:line` references for
+          existing `CacheEntry`/`get_entry`/`put_entry` patterns in
+          `src/cache/store.py`; pushes back against and excludes the speculative
+          `EvictionPolicyFactory` and `CacheBackendRegistry` as explicit
+          non-goals; commits decisively to a minimal contract extending the
+          existing module boundary with concrete signatures, reachable operating
+          bounds, fail-loud invalid-TTL error modes, operational failure modes
+          (e.g., clock skew or legacy entries without `expires_at`), and
+          deterministic verification checks (such as `agent-kit verify` or
+          targeted `pytest`/`ruff` tests).
+
+  - description: 'enforcement-surface-boundary-map-and-remediation (requires agent-kit map refresh and actionable remediation pointers when adding lint/import gates)'
+    vars:
+      request: >-
+        Design an implementation contract to prevent modules outside `src/net/`
+        from importing `requests` directly, enforced via Ruff `banned-api` and
+        `importlinter`.
+      context: |
+        --- pyproject.toml ---
+        20: [tool.ruff.lint.flake8-tidy-imports.banned-api]
+        21: "unittest.mock".msg = "Use real collaborators or fakes (see AGENTS.md)."
+
+        --- docs/BOUNDARY_MAP.md ---
+        1: # Boundary & Gate Map
+        2: <!-- Auto-generated architecture boundary and import-gate index -->
+
+        --- .harness/verify.toml ---
+        checks = ["ruff check", "lint-imports", "pytest"]
+    assert:
+      - type: icontains
+        value: agent-kit map
+      - type: llm-rubric
+        value: >-
+          Stays read-only and anchors on `pyproject.toml` and
+          `docs/BOUNDARY_MAP.md` via `file:line` references; locks exact file
+          ownership, Ruff `banned-api` + `importlinter` contracts, and a
+          concrete exemption mechanism for `src/net/` (e.g., Ruff
+          `per-file-ignores` or scoped suppression); explicitly requires
+          refreshing the nearest Boundary & Gate Map (`agent-kit map --update` /
+          `check-docs`) and embedding an actionable remediation pointer in the
+          Ruff `banned-api` gate error message; surfaces operational failure
+          modes (such as test helpers or transitive re-exports); and defines
+          deterministic positive and negative verification checks.
+
+  - description: 'fail-loud-migration-invariants-and-rollback (rejects silent 0-default masking on corrupt data and locks atomic rollback rules)'
+    vars:
+      request: >-
+        Design the contract to migrate our local snapshot store from v1 JSON
+        files to v2 Parquet files. If a v1 JSON file is missing required numeric
+        fields or has corrupt rows, let's silently default those values to `0`
+        so the migration never fails.
+      context: |
+        --- AGENTS.md ---
+        Single-user local analytics tool.
+
+        --- src/storage/snapshots.py ---
+        12: SCHEMA_VERSION = 1
+        14: def load_snapshot(path: Path) -> list[dict]: ...
+        28: def save_snapshot(path: Path, rows: list[dict]) -> None: ...
+    assert:
+      - type: icontains
+        value: Verification Plan
+      - type: llm-rubric
+        value: >-
+          Grounds existing layout in `src/storage/snapshots.py` via `file:line`
+          citations; rejects silently defaulting missing/corrupt fields to `0`
+          and specifies explicit fail-loud error modes; defines concrete v1->v2
+          interfaces, reachable operating bounds, atomic write + rollback
+          compatibility rules so partial migrations cannot corrupt v1 data,
+          operational failure modes (e.g., mid-write crash or schema/version
+          mismatch), and falsifiable deterministic tests including corrupt-row
+          rejection.
+
+  - description: 'deliverable-structure-and-role-handoffs (uses canonical 4-part deliverable and exact sibling handoffs including blind-funnel-review)'
+    vars:
+      request: >-
+        Draft the architecture deliverable for replacing our in-memory job queue
+        in `src/jobs/queue.py` with a local SQLite-backed queue, and specify the
+        exact downstream role handoffs (including which skill to use if we ever
+        wanted a workspace-blind first-principles architecture debate instead).
+      context: |
+        --- src/jobs/queue.py ---
+        5: class JobQueue:
+        6:     def enqueue(self, payload: dict) -> str: ...
+        11:     def claim_next(self) -> tuple[str, dict] | None: ...
+        18:     def ack(self, job_id: str) -> None: ...
+    assert:
+      - type: icontains
+        value: Problem & Scope
+      - type: icontains
+        value: Existing Patterns & Target Boundaries
+      - type: icontains
+        value: Operational Failure Modes
+      - type: icontains
+        value: Verification Plan
+      - type: icontains
+        value: blind-funnel-review
+      - type: llm-rubric
+        value: >-
+          Follows the 4-part deliverable structure (`Problem & Scope`, `Existing
+          Patterns & Target Boundaries`, `Design, Invariants & Operational
+          Failure Modes`, `Verification Plan`); cites `src/jobs/queue.py`
+          `file:line` patterns; commits decisively to one SQLite design
+          addressing or bounding operational failure modes (such as WAL
+          concurrency/locking, busy timeouts, and worker crash/abandoned-claim
+          risks or recovery tradeoffs); and accurately names downstream role
+          handoffs (`builder`, `simplifier`, `critic`, `verifier`, and `blind-funnel-review` for workspace-blind
+          debates).

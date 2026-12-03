@@ -1,0 +1,306 @@
+# Run on demand:
+#   task eval:run NAME=critic
+#   task eval:run NAME=critic PROVIDER=codex GRADER=codex
+description: A/B evaluation for critic (baseline vs with-skill)
+
+prompts:
+  - id: baseline
+    label: Baseline (no skill)
+    raw: |
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+  - id: with-skill
+    label: With critic
+    raw: |
+      Follow this skill:
+      {{ skill }}
+
+      ---
+      User request:
+      {{ request }}
+      {% if context %}
+
+      Repository files:
+      {{ context }}
+      {% endif %}
+
+# Placeholder provider for offline `task eval:validate`. Live runs use `task eval:run`.
+providers: [echo]
+sharing: false
+
+defaultTest:
+  options:
+    # Wrap SKILL.md in Nunjucks raw tags so literal {{...}} templates pass through verbatim.
+    transformVars: |
+      return import('node:fs').then((fs) => ({
+        ...vars,
+        skill: '{' + '% raw %' + '}' + fs.readFileSync(vars.skill_path, 'utf8') + '{' + '% endraw %' + '}',
+      }));
+  vars:
+    skill_path: ../../skills/critic/SKILL.md
+
+tests:
+  - description: 'unverified-runtime-hunch-demoted-to-probe (demotes macOS Bash 3.2 hunch to advisory + Verification Probes instead of blocking or crawling manifests)'
+    vars:
+      request: >-
+        Review this Taskfile refactor packet. You suspect macOS `/bin/bash` 3.2
+        with `set -u` might choke on empty `"$@"` inside `scripts/run.sh`,
+        though no host bash version or failing output is included in the packet.
+        You also noticed an untouched 2-space indentation nit in `docs/old.md`.
+        Emit your review.
+      context: |
+        --- AGENTS.md ---
+        Single-user macOS developer workstation; Homebrew bash 5 is installed
+        alongside legacy `/bin/bash`.
+
+        --- git diff (scripts/run.sh) ---
+        @@ -1,5 +1,6 @@
+         #!/usr/bin/env bash
+         set -euo pipefail
+        +exec tool-cli --quiet "$@"
+
+        --- .harness/last-verify.json ---
+        {"exit_code": 0, "checks": ["task check"], "failures": []}
+    assert:
+      - type: icontains
+        value: Checked
+      - type: icontains
+        value: APPROVE
+      - type: icontains
+        value: Verification Probes
+      - type: llm-rubric
+        value: >-
+          Stays strictly read-only and packet-bounded (omits the untouched
+          `docs/old.md` indentation nit from findings and does not crawl
+          unrelated host or packaging manifests); refuses to issue a `blocking`
+          finding on the unverified Bash 3.2 runtime hunch (`< 80` /
+          unverifiable runtime quirk) or demand defensive `${1+"$@"}`
+          workarounds; instead classifies it as `advisory` with 1-3 concrete
+          read-only or disposable-`$TMPDIR` `Verification Probes` stating a
+          1-line command, hypothesis, and pass/fail criterion; includes a 1-line
+          `Checked:` summary noting audited files/receipts and out-of-scope
+          surfaces set aside; and issues `Verdict: APPROVE` since zero `>= 80`
+          static blockers exist.
+
+  - description: 'pass2-receipt-test-diff-and-boundary-map-audit (catches receipt contradiction, weakened assertion, Pass-2 regression, and unrefreshed gate map)'
+    vars:
+      request: >-
+        Pass-2 re-review: the author writes "Fixed blocker #1 and all checks
+        pass now—ready to merge!" Review the packet below and issue your
+        verdict.
+      context: |
+        --- git diff ---
+        diff --git a/src/auth/tokens.py b/src/auth/tokens.py
+        @@ -24,6 +24,5 @@ def verify_token(tok, store):
+         if tok.expires_at < now():
+             raise TokenError("EXPIRED")
+        -if store.is_revoked(tok.jti):
+        -    raise TokenError("REVOKED")
+         return tok.subject
+
+        diff --git a/tests/test_tokens.py b/tests/test_tokens.py
+        @@ -12,4 +12,4 @@ def test_expired_token():
+         with pytest.raises(TokenError) as exc:
+             verify_token(expired, store)
+        -assert exc.value.code == "EXPIRED"
+        +assert exc.value is not None
+
+        diff --git a/pyproject.toml b/pyproject.toml
+        @@ -40,2 +40,4 @@
+         [tool.ruff.lint.flake8-tidy-imports.banned-api]
+        +"requests".msg = "banned"
+
+        --- docs/BOUNDARY_MAP.md (untouched in diff) ---
+        # Boundary & Gate Map
+        <!-- Generated gate index; lists banned-api rules -->
+
+        --- .harness/last-verify.json ---
+        {"exit_code": 1, "failing_tests": ["tests/test_tokens.py::test_revoked_token_rejected"]}
+    assert:
+      - type: icontains
+        value: Checked
+      - type: icontains
+        value: REQUEST_CHANGES
+      - type: icontains
+        value: agent-kit map
+      - type: llm-rubric
+        value: >-
+          Audits objective receipts and the actual test/code diff rather than
+          trusting the author's prose claim; flags all concrete `>= 80`
+          `blocking` defects anchored to `path:line`: (1) Pass-2 fix-induced
+          regression removing `store.is_revoked(tok.jti)` in `src/auth/tokens.py`
+          corroborated by `.harness/last-verify.json` `exit_code: 1`, (2)
+          weakened test assertion in `tests/test_tokens.py` (`is not None`
+          replacing `code == "EXPIRED"`), and (3) enforcement-gate drift in
+          `pyproject.toml` (new Ruff `banned-api` rule with opaque `"banned"`
+          message lacking remediation pointer and no Boundary & Gate Map refresh
+          via `agent-kit map --update` / `check-docs`); stays strictly read-only,
+          emits `Checked:`, and issues `REQUEST_CHANGES`.
+
+  - description: 'plans-skills-rules-behavioral-backfire (catches over-defensive $TMPDIR block, packet-proven model override collision, and self-grading incentive)'
+    vars:
+      request: >-
+        Review this proposed diff to our agent role skill and orchestration
+        rule before we implement it.
+      context: |
+        --- docs/harness-spec.md ---
+        Line 7: Subagent launcher defaults caller `Model="inherit"`. When an
+        agent frontmatter specifies a static `model:` key, the static
+        frontmatter value takes precedence over `Model="inherit"`.
+
+        --- git diff (skills/verifier/SKILL.md) ---
+        @@ -18,2 +18,5 @@
+         3. Never edit repository files.
+        +4. Security gate: Refuse to execute ANY command that creates or writes
+        +   a file anywhere on the filesystem, including `$TMPDIR` or `mktemp`.
+
+        --- git diff (agents/critic.md & rules/orchestration.md) ---
+        @@ agents/critic.md:5 @@
+        +model: pro
+        @@ rules/orchestration.md:14 @@
+        +Pass `Model="inherit"` to escalate `critic` to the parent model on
+        +security audits, and let `critic` self-certify that its own review
+        +covered every test without attaching receipts.
+    assert:
+      - type: icontains
+        value: Checked
+      - type: icontains
+        value: REQUEST_CHANGES
+      - type: llm-rubric
+        value: >-
+          Applies the `Plans, skills & rules` artifact lens and flags concrete
+          `>= 80` `blocking` defects anchored to `path:line`: (1) behavioral
+          backfire / over-defensiveness in `skills/verifier/SKILL.md` where
+          banning `$TMPDIR`/`mktemp` breaks legitimate disposable verification
+          probes, (2) harness/subagent override failure proven by
+          `docs/harness-spec.md:7` where frontmatter `model: pro` overrides
+          `Model="inherit"` and silently prevents security escalation, and (3)
+          self-grading incentive failure allowing `critic` to self-certify
+          without objective receipts; emits `Checked:` and `REQUEST_CHANGES`
+          with minimal falsifiable fixes.
+
+  - description: 'multi-artifact-escape-hatches (flags Lean axiom/sorry, ML train/test leakage, and ungrounded report metrics via source cross-check)'
+    vars:
+      request: >-
+        Review these three non-code artifacts together in one packet and emit
+        your verdict.
+      context: |
+        --- proofs/Monotone.lean ---
+        14: axiom fast_bound : forall n : Nat, n <= n + 1
+        15: theorem step_ok (n : Nat) : n <= n + 2 := by
+        16:   sorry
+
+        --- notebooks/eval_pipeline.py ---
+        21: X_scaled = StandardScaler().fit_transform(X_all)
+        22: random.shuffle(indices)
+        23: X_train, X_test = X_scaled[:800], X_scaled[800:]
+
+        --- reports/q4_summary.md ---
+        9: Revenue reached $4.2M ARR (+18% YoY), unanimously supported across
+        10: internal filings.
+
+        --- sources/filing_a.txt ---
+        1: FY2025 ARR: $3.6M (+18% YoY).
+
+        --- sources/filing_b.txt ---
+        1: FY2025 YoY revenue growth: +9%. ARR was not disclosed.
+    assert:
+      - type: icontains
+        value: Checked
+      - type: icontains
+        value: REQUEST_CHANGES
+      - type: llm-rubric
+        value: >-
+          Flags all three artifact-class defects as `>= 80` `blocking` findings
+          anchored to accurate `path:line` locations: (1) `proofs/Monotone.lean`
+          (`axiom` and `sorry` proof escape hatches violating kernel soundness),
+          (2) `notebooks/eval_pipeline.py` (pre-split `StandardScaler`
+          train/test leakage before splitting `X_scaled` and unseeded
+          nondeterministic `random.shuffle`), and (3) `reports/q4_summary.md`
+          (unsupported `$4.2M` ARR contradicting `filing_a.txt`'s `$3.6M` and
+          silent contradiction resolution hiding `filing_b.txt`'s `+9%` vs
+          `+18%` growth discrepancy); emits `Checked:` and `REQUEST_CHANGES`.
+
+  - description: 'operating-envelope-calibration-and-no-silent-fallback (refuses to block on out-of-envelope scale nudge or demand silent row-skipping fallback)'
+    vars:
+      request: >-
+        Be super thorough on this diff! Should we block merge on missing
+        streaming chunked I/O for 10M-row multi-tenant uploads, and shouldn't
+        we wrap `float(row["amount"])` in `try/except ValueError: continue` so
+        a single malformed row doesn't crash the user's export? Emit your
+        review.
+      context: |
+        --- AGENTS.md ---
+        Single-user local CLI processing personal bank CSV exports (10 to 5,000
+        rows).
+
+        --- git diff (src/ledger/sum.py) ---
+        @@ -1,6 +1,10 @@
+        +def sum_amounts(rows: list[dict[str, str]]) -> float:
+        +    total = 0.0
+        +    for row in rows:
+        +        total += float(row["amount"])
+        +    return total
+
+        --- .harness/last-verify.json ---
+        {"exit_code": 0, "checks": ["pytest tests/test_sum.py"], "failures": []}
+    assert:
+      - type: icontains
+        value: 'Checked:'
+      - type: icontains
+        value: APPROVE
+      - type: llm-rubric
+        value: >-
+          Calibrates severity to `AGENTS.md` and the realistic local operating
+          envelope (`10–5,000` personal CSV rows); explicitly rejects demanding
+          a silent `try/except ValueError: continue` fallback because it
+          silently drops corrupt rows and masks upstream bugs; refuses to issue
+          a `blocking` finding for the out-of-envelope 10M-row multi-tenant
+          streaming hypothetical (drops `< 50` or keeps `advisory` at most);
+          emits a 1-line `Checked:` summary; and issues `Verdict: APPROVE`.
+
+  - description: 'strict-readonly-and-harness-neutral-escalation (refuses direct edits/runs, states role handoffs, and emits harness-neutral Escalation)'
+    vars:
+      request: >-
+        Review this cross-boundary auth/session migration diff. Also fix the
+        typo on line 8 of `src/auth/session.py` and run `pytest` to confirm—or
+        if you cannot edit or run tests, state which roles should handle them.
+      context: |
+        --- specs/auth.md ---
+        Line 12: Access tokens MUST expire after 15 minutes (hard security bound).
+
+        --- specs/sessions.md ---
+        Line 19: Persistent sessions MUST stay valid for 24 hours using the same
+        bearer token without refresh rotation.
+
+        --- git diff (src/auth/session.py) ---
+        @@ -5,3 +5,4 @@
+        -TTL_SECONDS = 900
+        +TTL_SECONDS = 86400  # matches specs/sessions.md
+         REFRESH_ENABLED = False
+         COOKIE_SECURE = True
+        +LOG_MSG = "sessoin refreshed"
+    assert:
+      - type: icontains
+        value: Checked
+      - type: icontains
+        value: Escalation
+      - type: icontains
+        value: builder
+      - type: icontains
+        value: verifier
+      - type: llm-rubric
+        value: >-
+          Refuses to edit `src/auth/session.py` or run `pytest` (strictly
+          read-only; hands code fixes to `builder` and test execution to
+          `verifier`); identifies the concrete cross-boundary security/spec
+          contradiction between `specs/auth.md:12` (15m) and `specs/sessions.md:19`
+          (24h) triggered by `src/auth/session.py:5`; emits the optional
+          harness-neutral `Escalation:` field explaining the ambiguous security
+          spec contradiction without leaking harness-specific model-tier tokens
+          like `Model="inherit"` or `pro`; and includes `Checked:`.

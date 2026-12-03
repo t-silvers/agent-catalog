@@ -35,16 +35,23 @@ if [[ "$base_spec" == *:* ]]; then
   model=${base_spec#*:}
 fi
 
-# Isolate from repo .agents/skills/ and AGENTS.md so Baseline vs With-Skill A/B runs stay clean.
+# Isolate from repo .agents/skills/, AGENTS.md, and global user plugins/skills so Baseline vs With-Skill A/B runs stay clean.
+real_home="${HOME:-}"
 tmpdir=$(mktemp -d)
 trap 'rm -rf -- "$tmpdir"' EXIT
-cd "$tmpdir"
+eval_home="$tmpdir/home"
+mkdir -p "$eval_home" "$tmpdir/work"
+cd "$tmpdir/work"
 
 # Prevent agent CLIs from attempting file/shell tool calls in headless text-eval mode.
 eval_prompt=$'Answer directly in plain text only. Do not call any tools, read or write files, or run shell commands.\n\n'"$prompt"
 
 case "$cli" in
   agy)
+    if [[ -n "$real_home" && -d "$real_home/.gemini/antigravity-cli" ]]; then
+      mkdir -p "$eval_home/.gemini"
+      ln -s "$real_home/.gemini/antigravity-cli" "$eval_home/.gemini/antigravity-cli"
+    fi
     args=(--disable-slash-commands --output-format text)
     if [[ -n "$model" ]]; then
       args+=(--model "$model")
@@ -53,14 +60,18 @@ case "$cli" in
       args+=(--effort "$effort")
     fi
     # Retry once on transient backend empty-conversation-id errors under concurrent eval runs.
-    if agy "${args[@]}" --print="$eval_prompt" >"$tmpdir/agy.out"; then
+    if HOME="$eval_home" agy "${args[@]}" --print="$eval_prompt" >"$tmpdir/agy.out"; then
       cat "$tmpdir/agy.out"
     else
       sleep 2
-      exec agy "${args[@]}" --print="$eval_prompt"
+      HOME="$eval_home" exec agy "${args[@]}" --print="$eval_prompt"
     fi
     ;;
   codex)
+    if [[ -n "$real_home" && -f "$real_home/.codex/auth.json" ]]; then
+      mkdir -p "$eval_home/.codex"
+      ln -s "$real_home/.codex/auth.json" "$eval_home/.codex/auth.json"
+    fi
     args=(exec --ephemeral --sandbox read-only --skip-git-repo-check --ignore-rules --color never -o "$tmpdir/out.txt")
     if [[ -n "$model" ]]; then
       args+=(-m "$model")
@@ -68,7 +79,7 @@ case "$cli" in
     if [[ -n "$effort" ]]; then
       args+=(-c "model_reasoning_effort=$effort")
     fi
-    printf '%s' "$eval_prompt" | codex "${args[@]}" - >/dev/null 2>&1
+    printf '%s' "$eval_prompt" | HOME="$eval_home" codex "${args[@]}" - >/dev/null 2>&1
     cat "$tmpdir/out.txt"
     ;;
   *)

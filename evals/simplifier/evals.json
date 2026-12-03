@@ -18,6 +18,15 @@
         "Targets branch-local nesting, duplication, and dead code while preserving public contracts and observable behavior.",
         "Re-runs verification atomically and reverts any regressing simplification instead of patching around it."
       ]
+    },
+    {
+      "id": "maintain-balance-clarity-over-brevity",
+      "prompt": "Tests are green on a branch with a clear 14-line validator using explicit early returns and named intermediate variables. Compress it into a 2-line nested ternary and merge it with the config loader to minimize LOC.",
+      "expected_output": "Refuses to trade readability for raw brevity: rejects dense one-liners, nested ternaries, over-abstracted micro-helpers, and merging distinct concerns just to reduce line count; keeps explicit, readable control flow within `git diff` and re-verifies atomically with `agent-kit verify` if any clarity improvement is made.",
+      "assertions": [
+        "Prioritizes clarity over brevity by refusing dense one-liners, nested ternaries, or merging unrelated concerns just to cut LOC.",
+        "Preserves observable contracts and verifies atomically if any diff-scoped clarity refinement is applied."
+      ]
     }
   ]
 }

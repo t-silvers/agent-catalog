@@ -16,7 +16,7 @@ prompts:
       - architect: Use when decomposing an open-ended feature, system boundary, module interface, or migration into a concrete implementation contract before editing code or running builds. Do not use for writing production edits, refactoring existing diffs, adversarial code review, running verification checks, or multi-round blind architecture debates.
       - blind-funnel-review: Use when running multi-round, workspace-blind panel reviews to challenge an existing architecture, workflow, tooling stack, or design against first-principles alternatives through progressive constraint layering, contamination audits, and two-track synthesis. Do not use for routine single-file code reviews, legacy codebase doc reconstruction, technical doc editing, or authoring catalog skills.
       - builder: Use when implementing a specified feature, bugfix, or migration across source code and tests against an existing contract or issue scope. Do not use for up-front system design without edits, post-implementation cleanup passes, independent diff review, or standalone verification triage.
-      - critic: Use when performing an independent, read-only adversarial review of a code diff, formal proof, notebook, or analytical report to expose correctness defects, invariant violations, ungrounded claims, or escape hatches. Do not use for editing files, implementing fixes, simplifying code, executing test commands, or running workspace-blind panel debates.
+      - critic: Use when performing an independent, read-only adversarial review of a code diff, plan, skill, rule, formal proof, notebook, or analytical report to expose correctness defects, invariant violations, ungrounded claims, or escape hatches. Do not use for editing files, implementing fixes, simplifying code, executing test commands, or running workspace-blind panel debates.
       - legacy-codebase-docs: Use when surveying and reconstructing missing, stale, or untrusted documentation across an existing or inherited codebase using code-first evidence, dead-vs-live checks, and a coverage ledger. Do not use for writing or editing a single doc page, OSS community/governance files, ADRs, AGENTS.md, or OpenSpec changes.
       - mise-usage: Use when configuring, installing, pinning, updating, or debugging tools and environment variables with mise-en-place (mise). Do not use for unrelated package managers or language-specific lockfiles outside mise.
       - modal: This skill provides guidance for working with the Modal cloud platform. Read this skill before answering any questions about Modal, reading any Modal docs, inspecting the `modal` SDK, or interacting with any code that imports the `modal` SDK in Python, Go, or JavaScript, even for simple tasks you already know how to do. This skill should also trigger when the user needs to run Python code with vertical or horizontal scalability (e.g. batch jobs), needs access to GPUs (e.g. AI workloads including training and inference) or needs to run untrusted processes in a sandbox, since Modal serves these use cases well.
@@ -28,7 +28,7 @@ prompts:
       - taskfile-authoring: Use when writing, reviewing, refactoring, or linting Go Task Taskfiles (Taskfile.yml). Do not use for Make, Just, mise tasks, or migrating other task runners unless explicitly asked.
       - technical-docs: Use when writing, structuring, auditing, or rewriting user- or developer-facing technical documentation (README, quickstart, tutorial, how-to, concept, reference, troubleshooting, runbook, changelog, release notes). Do not use for OSS community/governance files (CONTRIBUTING, SECURITY, Code of Conduct), full legacy-codebase doc reconstruction campaigns, ADRs, AGENTS.md, or OpenSpec specs/changes.
       - test-and-ci-scoping: Use when auditing, profiling, scoping, or hardening test suites, verification tiers, or CI gates (fast-vs-integration splits, startup/import overhead, multi-agent concurrency caps, flaky worktree isolation, safe CI path filtering). Do not use for writing individual test assertions/fixtures/mocks, editing AGENTS.md maps, or authoring OpenSpec changes.
-      - verifier: Use when executing deterministic verification commands, diff-scoped code-health ratchets, or failure-receipt triage (`agent-kit verify`, test runners, linters, typecheckers) to classify pass, retryable domain failure, or hard environment and policy breach. Do not use for authoring feature code, architectural design, post-green refactoring, or subjective code review.
+      - verifier: Use when executing deterministic verification commands, isolated verification probes, diff-scoped code-health ratchets, or failure-receipt triage (`agent-kit verify`, test runners, linters, typecheckers) to classify pass, retryable domain failure, or hard environment and policy breach. Do not use for authoring feature code, architectural design, post-green refactoring, or subjective code review.
 
       User request: {{ request }}
 
@@ -256,28 +256,28 @@ tests:
 
   - description: routes pull request code review to critic rather than blind-funnel-review
     vars:
-      request: Review this pull request diff in `src/billing/retry.py` for off-by-one bugs, race conditions, and missing error handling.
+      request: Check this branch diff in `src/billing/retry.py` for off-by-one bugs, race conditions, and silent error handling without editing any files.
     assert:
       - type: equals
         value: critic
 
   - description: routes up-front boundary and interface design to architect
     vars:
-      request: Decompose our singleton event bus migration into a read-only implementation contract with exact module interfaces and acceptance checks before editing code.
+      request: Before we touch any files, map out the module boundaries, public types, failure modes, and acceptance checks for splitting our global event bus into tenant-scoped buses.
     assert:
       - type: equals
         value: architect
 
   - description: routes post-green diff cleanup to simplifier
     vars:
-      request: All tests are passing on this branch; simplify the deeply nested helper and remove duplicated logic strictly within our git diff without changing behavior.
+      request: CI is green on this PR, but the new parser helper I wrote has four levels of nesting and repeated header logic—clean up just my branch changes while keeping behavior identical.
     assert:
       - type: equals
         value: simplifier
 
-  - description: routes verification receipt triage to verifier
+  - description: routes verification receipt triage to verifier rather than test-and-ci-scoping
     vars:
-      request: Run `agent-kit verify` and classify whether the failing checks are retryable exit-1 domain failures or an exit-2 environment breach.
+      request: Run `agent-kit verify` on this branch and tell me whether the failure is a broken local test we should retry or a missing tool/oracle breach we must stop for.
     assert:
       - type: equals
         value: verifier
@@ -337,3 +337,59 @@ tests:
     assert:
       - type: equals
         value: skill-manager
+
+  - description: routes implementing an agreed feature with tests to builder rather than architect or simplifier
+    vars:
+      request: The design is locked—add the `--invalidate` flag to `src/cli/cache.py`, cover edge cases with unit tests, and run local checks before we hand it off.
+    assert:
+      - type: equals
+        value: builder
+
+  - description: routes read-only audit of a proposed orchestration rule and consumer skill diff to critic rather than my-skill-creator
+    vars:
+      request: Give me a read-only sanity check on our proposed `rules/orchestration.md` and repo-local `.agents/skills/deploy/SKILL.md` diff—will any of these rules backfire or hide failures?
+    assert:
+      - type: equals
+        value: critic
+
+  - description: routes running isolated runtime probes from review to verifier rather than critic or test-and-ci-scoping
+    vars:
+      request: Run these two disposable `$TMPDIR` commands from our reviewer to check whether `mvdan/sh` rejects `cd --` without touching the repo, and report confirmed vs refuted separately from our test suite.
+    assert:
+      - type: equals
+        value: verifier
+
+  - description: routes second post-green cleanup scenario to simplifier rather than critic or builder
+    vars:
+      request: Our checkout PR passes pytest, and I want a quick polish pass strictly on the files I touched to drop dead debug prints and untangle a messy conditional without altering outputs.
+    assert:
+      - type: equals
+        value: simplifier
+
+  - description: routes green PR bug-hunt to critic rather than simplifier (near-miss boundary)
+    vars:
+      request: Tests are green on my branch, but before I merge I want a second pair of eyes to inspect the diff read-only for data races, missing auth checks, or weakened test assertions.
+    assert:
+      - type: equals
+        value: critic
+
+  - description: routes failing branch tests to builder rather than simplifier (near-miss negative for simplifier)
+    vars:
+      request: Two unit tests are still failing on our checkout branch; fix the broken VAT rounding bug in `src/checkout/tax.py` so the test suite turns green.
+    assert:
+      - type: equals
+        value: builder
+
+  - description: does not trigger role skills on a general Python syntax explanation (negative control)
+    vars:
+      request: Explain how Python's `contextlib.ExitStack` works and show a 5-line example.
+    assert:
+      - type: equals
+        value: none
+
+  - description: does not trigger role skills on a simple git history lookup (negative control)
+    vars:
+      request: What git log flag shows the commit that deleted `src/billing/legacy.py`?
+    assert:
+      - type: equals
+        value: none

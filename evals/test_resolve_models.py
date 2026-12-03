@@ -354,6 +354,114 @@ class CliProviderTests(unittest.TestCase):
             self.assertIn("-m gpt-5.3-codex -c model_reasoning_effort=high", res.stdout)
             self.assertIn("KEYS=|", res.stdout)
 
+    def test_cli_provider_isolates_home_from_global_plugins_and_skills(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            bin_dir = root / "bin"
+            fake_home = root / "real_home"
+            (fake_home / ".gemini" / "antigravity-cli").mkdir(parents=True)
+            (fake_home / ".gemini" / "config" / "plugins" / "agent-roles").mkdir(parents=True)
+            (fake_home / ".agents" / "skills" / "critic").mkdir(parents=True)
+            (fake_home / ".codex").mkdir(parents=True)
+            (fake_home / ".codex" / "auth.json").write_text("{}", encoding="utf-8")
+            (fake_home / ".codex" / "hooks.json").write_text("{}", encoding="utf-8")
+            bin_dir.mkdir()
+            self._write_stub(
+                bin_dir / "agy",
+                "#!/usr/bin/env bash\n"
+                'printf "HOME=%s|CLI=%d|PLUGINS=%d|SKILLS=%d\\n" '
+                '"$HOME" "$(test -d "$HOME/.gemini/antigravity-cli" && echo 1 || echo 0)" '
+                '"$(test -e "$HOME/.gemini/config" && echo 1 || echo 0)" '
+                '"$(test -e "$HOME/.agents" && echo 1 || echo 0)"\n',
+            )
+            self._write_stub(
+                bin_dir / "codex",
+                "#!/usr/bin/env bash\n"
+                'out=""\nargs=("$@")\nfor ((i=0; i<${#args[@]}; i++)); do\n'
+                '  if [[ "${args[$i]}" == "-o" ]]; then out="${args[$((i+1))]}"; fi\n'
+                "done\n"
+                'printf "HOME=%s|AUTH=%d|HOOKS=%d|SKILLS=%d\\n" '
+                '"$HOME" "$(test -f "$HOME/.codex/auth.json" && echo 1 || echo 0)" '
+                '"$(test -e "$HOME/.codex/hooks.json" && echo 1 || echo 0)" '
+                '"$(test -e "$HOME/.agents" && echo 1 || echo 0)" > "$out"\n',
+            )
+            env = {"PATH": f"{bin_dir}:{os.environ.get('PATH', '')}", "HOME": str(fake_home)}
+
+            agy_res = subprocess.run(
+                ["bash", str(CLI_PROVIDER), "agy:gemini-4-hydrogen@medium", "hello"],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(agy_res.returncode, 0, agy_res.stderr)
+            self.assertNotIn(str(fake_home), agy_res.stdout)
+            self.assertIn("CLI=1|PLUGINS=0|SKILLS=0", agy_res.stdout)
+
+            codex_res = subprocess.run(
+                ["bash", str(CLI_PROVIDER), "codex:gpt-6.2-sol@low", "hello"],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(codex_res.returncode, 0, codex_res.stderr)
+            self.assertNotIn(str(fake_home), codex_res.stdout)
+            self.assertIn("AUTH=1|HOOKS=0|SKILLS=0", codex_res.stdout)
+
+    def test_preflight_passes_valid_model_and_fails_exit_4_on_invalid_model(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            self._write_stub(
+                bin_dir / "agy",
+                "#!/usr/bin/env bash\n"
+                'if [[ "$*" == *"bad-model"* ]]; then\n'
+                '  echo "error: invalid model selection (bad-model)" >&2\n'
+                "  exit 1\n"
+                "fi\n"
+                "echo OK\n",
+            )
+            env = {
+                "PATH": f"{bin_dir}:{os.environ.get('PATH', '')}",
+                "AGENT_MODELS_NO_USER_CONFIG": "1",
+            }
+            ok = subprocess.run(
+                [
+                    sys.executable,
+                    str(RESOLVE_SCRIPT),
+                    "--role",
+                    "triggers",
+                    "--provider",
+                    "agy:gemini-4-hydrogen@medium",
+                    "--preflight",
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+
+            bad = subprocess.run(
+                [
+                    sys.executable,
+                    str(RESOLVE_SCRIPT),
+                    "--role",
+                    "triggers",
+                    "--provider",
+                    "agy:bad-model@medium",
+                    "--preflight",
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(bad.returncode, 4)
+            self.assertIn("invalid model selection", bad.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

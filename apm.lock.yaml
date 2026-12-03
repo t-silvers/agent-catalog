@@ -27,10 +27,10 @@ dependencies:
   - .agents/skills/architect
   - .agents/skills/architect/SKILL.md
   deployed_file_hashes:
-    .agents/skills/architect/SKILL.md: sha256:4089a2be9710b0bf1530baf40cc6113ace44e614da07a3abfaec2af9cad5b874
+    .agents/skills/architect/SKILL.md: sha256:1799b4a408e0c6ba2c5cf2f4e474d4a4c28eed997210a004d13755f00b9ebf5f
   source: local
   local_path: ./skills/architect
-  content_hash: sha256:7ccc27cf5186b6893334aaba89ab7e0e28445693121724644cc4d75f2bbc58b0
+  content_hash: sha256:6749707a0d43998c0b0b25aaf53a2d89f3c9a0274b9413fc1b59d2a00994e80f
   is_dev: true
 - repo_url: _local/blind-funnel-review
   name: blind-funnel-review
@@ -59,10 +59,10 @@ dependencies:
   - .agents/skills/builder
   - .agents/skills/builder/SKILL.md
   deployed_file_hashes:
-    .agents/skills/builder/SKILL.md: sha256:049dc49c783355ec7fd533ecf9d51b6660498115b4e429204e88a07a39e30310
+    .agents/skills/builder/SKILL.md: sha256:8dc27e80e1058b3b1846d129ef98445c5fd91c2215ad74b1099771939c8cb40d
   source: local
   local_path: ./skills/builder
-  content_hash: sha256:445938b999321c45c9f426d0fe8774d4ba5aa213a24af660cf2f9510f5fe0828
+  content_hash: sha256:b89dcca1270ebc7d032b75e09568e02d6ff90d64919bbc99237f16c5eb47bf21
   is_dev: true
 - repo_url: _local/critic
   name: critic
@@ -72,10 +72,10 @@ dependencies:
   - .agents/skills/critic
   - .agents/skills/critic/SKILL.md
   deployed_file_hashes:
-    .agents/skills/critic/SKILL.md: sha256:ae8437375d0880bc0021633ceb13542f027d70986d9397ccc4233e653cbafa82
+    .agents/skills/critic/SKILL.md: sha256:b37743a733099e85a739a303669d6b85cb724f3a124c4999402df738ec913e17
   source: local
   local_path: ./skills/critic
-  content_hash: sha256:cd036dfea36a44c4f5303a1473e465acf8900b4502ad7a7c5d34ec17b2d6743f
+  content_hash: sha256:2b978753eddd6ba3eac5ff882bcb1f2e2e7f0e6420ed9f8e886d76430b954c00
   is_dev: true
 - repo_url: _local/legacy-codebase-docs
   name: legacy-codebase-docs
@@ -240,10 +240,10 @@ dependencies:
   - .agents/skills/simplifier
   - .agents/skills/simplifier/SKILL.md
   deployed_file_hashes:
-    .agents/skills/simplifier/SKILL.md: sha256:110edc868316b7d2d49ae49c6fadf00424d43b2c15209c2438f2f90a04b6e403
+    .agents/skills/simplifier/SKILL.md: sha256:09e5794855e4a4f01ca321b94c9c64720e8b138751db27de343935f32c9bf18c
   source: local
   local_path: ./skills/simplifier
-  content_hash: sha256:fa5827cb6952eafc1076e9af7d76d3cd8b495318bec064c46cf32985a99d0ac8
+  content_hash: sha256:79dae7a5337c76635c109393e348954e46c8d7c908c091a8aee3974f984083f6
   is_dev: true
 - repo_url: _local/skill-manager
   name: skill-manager
@@ -339,10 +339,10 @@ dependencies:
   - .agents/skills/verifier
   - .agents/skills/verifier/SKILL.md
   deployed_file_hashes:
-    .agents/skills/verifier/SKILL.md: sha256:c76bebc6d1d33dbacac42dcf1019a35aa00b4d07b9ff38e1bfdec5ea0968afe2
+    .agents/skills/verifier/SKILL.md: sha256:b2ef36e80a3dd98f60a6930349cf009c754cebd90e752d737e5fbee8dced21ce
   source: local
   local_path: ./skills/verifier
-  content_hash: sha256:a54d88e41f0f7c55320733ce7ac35946c882dbd7c7ffeb19defa2676f0978e9c
+  content_hash: sha256:72c6b85d7d6b8f2a61310c9d82cd4c7ac7c7c40db174cb69d7ef16d4511ac4e1
   is_dev: true
 - repo_url: microsoft/apm
   name: apm-guide
@@ -532,7 +532,7 @@ deployments:
   owners:
   - ./skills/architect
   active_owner: ./skills/architect
-  content_hash: sha256:4089a2be9710b0bf1530baf40cc6113ace44e614da07a3abfaec2af9cad5b874
+  content_hash: sha256:1799b4a408e0c6ba2c5cf2f4e474d4a4c28eed997210a004d13755f00b9ebf5f
 - kind: project-relative
   target: antigravity
   value: .agents/skills/blind-funnel-review
@@ -595,7 +595,7 @@ deployments:
   owners:
   - ./skills/builder
   active_owner: ./skills/builder
-  content_hash: sha256:049dc49c783355ec7fd533ecf9d51b6660498115b4e429204e88a07a39e30310
+  content_hash: sha256:8dc27e80e1058b3b1846d129ef98445c5fd91c2215ad74b1099771939c8cb40d
 - kind: project-relative
   target: antigravity
   value: .agents/skills/critic
@@ -613,7 +613,7 @@ deployments:
   owners:
   - ./skills/critic
   active_owner: ./skills/critic
-  content_hash: sha256:ae8437375d0880bc0021633ceb13542f027d70986d9397ccc4233e653cbafa82
+  content_hash: sha256:b37743a733099e85a739a303669d6b85cb724f3a124c4999402df738ec913e17
 - kind: project-relative
   target: antigravity
   value: .agents/skills/legacy-codebase-docs
@@ -1045,7 +1045,7 @@ deployments:
   owners:
   - ./skills/simplifier
   active_owner: ./skills/simplifier
-  content_hash: sha256:110edc868316b7d2d49ae49c6fadf00424d43b2c15209c2438f2f90a04b6e403
+  content_hash: sha256:09e5794855e4a4f01ca321b94c9c64720e8b138751db27de343935f32c9bf18c
 - kind: project-relative
   target: antigravity
   value: .agents/skills/skill-manager
@@ -1288,7 +1288,7 @@ deployments:
   owners:
   - ./skills/verifier
   active_owner: ./skills/verifier
-  content_hash: sha256:c76bebc6d1d33dbacac42dcf1019a35aa00b4d07b9ff38e1bfdec5ea0968afe2
+  content_hash: sha256:b2ef36e80a3dd98f60a6930349cf009c754cebd90e752d737e5fbee8dced21ce
 - kind: project-relative
   target: codex
   value: .codex/agents/apm-expert.toml

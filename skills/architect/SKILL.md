@@ -3,33 +3,32 @@ name: architect
 description: Use when decomposing an open-ended feature, system boundary, module interface, or migration into a concrete implementation contract before editing code or running builds. Do not use for writing production edits, refactoring existing diffs, adversarial code review, running verification checks, or multi-round blind architecture debates.
 metadata:
   author: t-silvers
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Architect
 
-Produce a minimal, falsifiable implementation contract before any file is edited so downstream implementation stays tightly scoped, idiomatic, and verifiable.
+Produce a decisive, minimal, falsifiable implementation contract before any file is edited so downstream work stays tightly scoped, idiomatic, and verifiable.
 
 ## Operating Contract
 
-1. **Read-only discovery first:** Inspect repository structure, existing interfaces, configuration manifests (`AGENTS.md`, `.harness/verify.toml`, `mise.toml`, `Taskfile.yml`, `pyproject.toml`), and relevant tests before proposing abstractions. Never mutate repository files in this role.
-2. **Respect existing boundaries:** Extend established modules and conventions instead of introducing speculative layers, parallel abstractions, or unrequested framework dependencies.
-3. **Define concrete interfaces and invariants:** Specify exact file ownership, public types/signatures, reachable operating bounds, state transitions, fail-loud error modes, and edge cases that must hold after implementation.
-4. **Make verification explicit:** State the exact deterministic checks (tests, typechecks, linters, schema validations, or proof builds) that will prove the contract is satisfied.
-5. **Surface ambiguity early:** Call out non-goals, irreversible tradeoffs, and open decisions plainly rather than hiding assumptions inside prose.
-6. **Keep boundary maps & gate remediation aligned:** When a contract adds or modifies enforcement surfaces (`importlinter`, Ruff `banned-api`, `.ast-grep/`, `*.cue`, verify configs, or structural contract tests), require refreshing the nearest Boundary & Gate Map (e.g., `agent-kit map --update <doc>`) and embedding actionable remediation pointers directly in gate error messages.
+1. **Read-only discovery grounded in `file:line`:** Inspect repository layout, manifests (`AGENTS.md`, `.harness/verify.toml`, `mise.toml`, `Taskfile.yml`, `pyproject.toml`), existing interfaces, and tests before proposing abstractions. Cite concrete `file:line` patterns and call sites; never edit repository files.
+2. **Commit decisively to one design:** Extend established modules and conventions rather than proposing speculative layers or option menus. Even if asked for options, commit to one clear architecture and state explicit non-goals, irreversible tradeoffs, and open verification facts plainly.
+3. **Lock interfaces, invariants & boundary maps:** Specify file ownership, public types/signatures, reachable operating bounds, state transitions, fail-loud error modes, and edge cases. Whenever adding or modifying enforcement surfaces (`importlinter`, Ruff `banned-api`, `.ast-grep/`, `*.cue`, verify configs, contract tests), require refreshing the nearest Boundary & Gate Map (`agent-kit map --update` / `check-docs`) and embedding remediation pointers in gate errors.
+4. **Stress-test Operational Failure Modes:** Before signing off, probe how the design fails in real implementation—runtime/override/precedence quirks, caller or subagent incentives, and non-target-harness assumptions—flagging concrete *"breaks in case X because Y"* risks up front.
+5. **Make verification explicit:** Define exact deterministic commands and falsifiable test cases that prove the contract holds.
 
 ## Deliverable Structure
 
 - **Problem & Scope:** What changes, what stays untouched, and explicit non-goals.
-- **Target Boundaries:** Affected files/modules and their exact interfaces or schemas.
-- **Invariants & Edge Cases:** Behavior guarantees, failure modes, and rollback or compatibility rules.
+- **Existing Patterns & Target Boundaries:** `file:line`-anchored patterns, affected modules, and exact interfaces or schemas.
+- **Design, Invariants & Operational Failure Modes:** Chosen approach, tradeoffs, edge cases, failure modes, and rollback/compatibility rules.
 - **Verification Plan:** Concrete commands and test cases that falsify incorrect implementations.
 
 ## Boundary Handoffs
 
-- Implementing code and tests from an agreed contract: hand off to `builder`.
-- Post-green diff cleanup and complexity reduction: hand off to `simplifier`.
-- Independent read-only defect and escape-hatch review: hand off to `critic`.
-- Running deterministic verification commands and classifying receipts: hand off to `verifier`.
-- Workspace-blind first-principles architecture debates: use `blind-funnel-review`.
+- Implementing code and tests from the agreed contract: `builder`.
+- Post-green diff cleanup and complexity reduction: `simplifier`.
+- Independent read-only defect and escape-hatch review: `critic`.
+- Running deterministic verification checks and classifying receipts: `verifier`.
+- Workspace-blind first-principles architecture debates: `blind-funnel-review`.

@@ -7,6 +7,8 @@ import argparse
 import json
 import os
 import re
+import shlex
+import subprocess
 import sys
 import tomllib
 from collections.abc import Mapping
@@ -321,6 +323,68 @@ def build_promptfoo_command(
     return cmd, env_updates
 
 
+def _extract_cli_exec_targets(resolved: Mapping[str, Any], extra_args: list[str] | None = None) -> list[str]:
+    candidates: list[str] = list(resolved.get("providers") or [])
+    if grader := resolved.get("grader"):
+        candidates.append(str(grader))
+    args = list(extra_args or [])
+    idx = 0
+    while idx < len(args):
+        arg = args[idx]
+        if arg in ("-r", "--providers") and idx + 1 < len(args):
+            idx += 1
+            while idx < len(args) and not args[idx].startswith("-"):
+                candidates.append(args[idx])
+                idx += 1
+            continue
+        if arg.startswith("--providers="):
+            candidates.append(arg.split("=", 1)[1])
+        idx += 1
+    seen: set[str] = set()
+    unique: list[str] = []
+    for target in candidates:
+        cleaned = str(target).strip()
+        if cleaned.startswith("exec:") and cleaned not in seen:
+            seen.add(cleaned)
+            unique.append(cleaned)
+    return unique
+
+
+def preflight_targets(
+    resolved: Mapping[str, Any],
+    *,
+    env: Mapping[str, str] | None = None,
+    extra_args: list[str] | None = None,
+    timeout: int = 60,
+) -> tuple[bool, list[str]]:
+    """Run a 1-call smoke check on each unique resolved `exec:` CLI provider/grader."""
+    targets = _extract_cli_exec_targets(resolved, extra_args=extra_args)
+    if not targets:
+        return True, []
+    child_env = dict(os.environ if env is None else env)
+    if scrub := resolved.get("scrub_env"):
+        child_env["CLI_PROVIDER_SCRUB_ENV"] = ",".join(scrub)
+    errors: list[str] = []
+    for target in targets:
+        argv = shlex.split(target.removeprefix("exec:"))
+        try:
+            proc = subprocess.run(
+                [*argv, "Reply with OK"],
+                env=child_env,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            errors.append(f"{target}: {exc}")
+            continue
+        if proc.returncode != 0:
+            detail = (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip()
+            errors.append(f"{target}: {detail}")
+    return not errors, errors
+
+
 def main(argv: list[str] | None = None) -> int:
     raw_argv = list(sys.argv[1:] if argv is None else argv)
     extra_args: list[str] = []
@@ -338,6 +402,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config-only", action="store_true")
     parser.add_argument("--repo-root", default=None)
     parser.add_argument("--promptfoo-config", default=None)
+    parser.add_argument("--preflight", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--json", action="store_true", dest="as_json", default=True)
     args = parser.parse_args(raw_argv)
@@ -366,7 +431,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     except MissingTargetError as exc:
-        if args.promptfoo_config and cli_has_providers:
+        if (args.promptfoo_config or args.preflight) and cli_has_providers:
             result = {
                 "profile": args.profile or os.environ.get("AGENT_MODELS_PROFILE") or DEFAULT_PROFILE,
                 "role": args.role,
@@ -380,6 +445,15 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"error: {exc}", file=sys.stderr)
             return 3
+
+    if args.preflight:
+        ok, errs = preflight_targets(result, env=os.environ, extra_args=extra_args)
+        if not ok:
+            for err in errs:
+                print(f"model preflight failed: {err}", file=sys.stderr)
+            return 4
+        if not args.promptfoo_config:
+            return 0
 
     if args.promptfoo_config:
         cmd, env_updates = build_promptfoo_command(

@@ -47,7 +47,7 @@ NATIVE_SUBAGENT_SPECS: dict[str, dict[str, object]] = {
 PLUGIN_MANIFEST: dict[str, object] = {
     "name": "agent-roles",
     "displayName": "Agent Roles & Fast Guardrails",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": (
         "Portable architect, builder, simplifier, critic, and verifier roles with tool-restricted "
         "native subagents (architect, critic, verifier), orchestration and artifact-class rules, "

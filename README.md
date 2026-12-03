@@ -72,8 +72,8 @@ If a project already declares the `agent-skills` marketplace (or you registered 
 
 ```sh
 task browse
-task install NAME=awesome-copilot-review-and-refactor PROJECT=../my-project
-task uninstall NAME=awesome-copilot-review-and-refactor PROJECT=../my-project
+task install NAME=receiving-code-review PROJECT=../my-project
+task uninstall NAME=receiving-code-review PROJECT=../my-project
 ```
 
 For previewing unreleased local edits in a scratch project before pushing, point a temporary project `marketplaces:` entry at your local `./apm.yml` without modifying `~/.apm/marketplaces.json` (see [docs/workflow-reference.md](docs/workflow-reference.md#local-preview-and-registration)).
@@ -169,13 +169,13 @@ task marketplace:browse NAME=other -- --offline
 skills find <query>
 
 # Add a reviewed upstream skill (40-char commit SHA) and rebuild marketplace.json
-task catalog:add -- https://github.com/github/awesome-copilot \
-  --name awesome-copilot-review-and-refactor --subdir skills/review-and-refactor \
-  --ref f10fdb8b2660ce85c98f220b2f1ca24653768a5c
+task catalog:add -- https://github.com/obra/superpowers \
+  --name receiving-code-review --subdir skills/receiving-code-review \
+  --ref 22f0b463e7a5e579904dd6211a520321035526f7
 task catalog:build
 
 # Remove a catalog entry and rebuild marketplace.json
-task catalog:remove NAME=awesome-copilot-review-and-refactor
+task catalog:remove NAME=receiving-code-review
 task catalog:build
 
 # Refresh offline topic references (skills/*/scripts/update.sh)

@@ -228,18 +228,6 @@
       }
     },
     {
-      "name": "awesome-copilot-review-and-refactor",
-      "license": "MIT",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/github/awesome-copilot",
-        "path": "skills/review-and-refactor",
-        "ref": "f10fdb8b2660ce85c98f220b2f1ca24653768a5c",
-        "sha": "f10fdb8b2660ce85c98f220b2f1ca24653768a5c",
-        "tag_pattern": "v{version}"
-      }
-    },
-    {
       "name": "building-dbt-semantic-layer",
       "license": "Apache-2.0",
       "source": {
@@ -572,6 +560,18 @@
         "path": "skills/dbt/skills/querying-the-dbt-information-schema",
         "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
         "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "receiving-code-review",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/obra/superpowers",
+        "path": "skills/receiving-code-review",
+        "ref": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "sha": "22f0b463e7a5e579904dd6211a520321035526f7",
         "tag_pattern": "v{version}"
       }
     },

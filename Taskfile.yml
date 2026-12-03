@@ -262,12 +262,23 @@ tasks:
     desc: Run cross-skill trigger routing and all skill Promptfoo A/B suites (optional PROFILE, PROVIDER, GRADER, MODELS_CONFIG)
     method: none
     sources: [evals/*/promptfooconfig.yaml]
+    vars:
+      PROFILE: '{{.PROFILE | default ""}}'
+      PROVIDER: '{{.PROVIDER | default ""}}'
+      GRADER: '{{.GRADER | default ""}}'
+      MODELS_CONFIG: '{{.MODELS_CONFIG | default ""}}'
+    preconditions:
+      - sh: >-
+          python3 {{printf "%s/evals/resolve-models.py" .ROOT_DIR | shellQuote}}
+          --role eval --preflight{{if .PROFILE}} --profile {{.PROFILE | shellQuote}}{{end}}{{if .PROVIDER}} --provider {{.PROVIDER | shellQuote}}{{end}}{{if .GRADER}} --grader {{.GRADER | shellQuote}}{{end}}{{if .MODELS_CONFIG}} --config {{.MODELS_CONFIG | shellQuote}}{{end}}{{if .CLI_ARGS}} -- {{.CLI_ARGS}}{{end}}
+        msg: 'Model preflight failed; check provider/grader config or pass valid PROVIDER=/GRADER=.'
     cmds:
       - task: eval:triggers
         vars:
           PROFILE: '{{.PROFILE}}'
           PROVIDER: '{{.PROVIDER}}'
           MODELS_CONFIG: '{{.MODELS_CONFIG}}'
+          SKIP_MODEL_PREFLIGHT: '1'
           CLI_ARGS: '{{.CLI_ARGS}}'
       - for: sources
         task: eval:run
@@ -278,6 +289,7 @@ tasks:
           PROVIDER: '{{.PROVIDER}}'
           GRADER: '{{.GRADER}}'
           MODELS_CONFIG: '{{.MODELS_CONFIG}}'
+          SKIP_MODEL_PREFLIGHT: '1'
           CLI_ARGS: '{{.CLI_ARGS}}'
 
   eval:check:
@@ -295,11 +307,16 @@ tasks:
       PROVIDER: '{{.PROVIDER | default ""}}'
       GRADER: '{{.GRADER | default ""}}'
       MODELS_CONFIG: '{{.MODELS_CONFIG | default ""}}'
+      SKIP_MODEL_PREFLIGHT: '{{.SKIP_MODEL_PREFLIGHT | default ""}}'
     requires:
       vars: [NAME]
     preconditions:
       - sh: test -f {{printf "%s/promptfooconfig.yaml" .SUITE | shellQuote}}
         msg: 'No Promptfoo suite at {{.SUITE}}/promptfooconfig.yaml'
+      - sh: >-
+          {{if eq .SKIP_MODEL_PREFLIGHT "1"}}true{{else}}python3 {{printf "%s/evals/resolve-models.py" .ROOT_DIR | shellQuote}}
+          --role eval --preflight{{if .PROFILE}} --profile {{.PROFILE | shellQuote}}{{end}}{{if .PROVIDER}} --provider {{.PROVIDER | shellQuote}}{{end}}{{if .GRADER}} --grader {{.GRADER | shellQuote}}{{end}}{{if .MODELS_CONFIG}} --config {{.MODELS_CONFIG | shellQuote}}{{end}}{{if .CLI_ARGS}} -- {{.CLI_ARGS}}{{end}}{{end}}
+        msg: 'Model preflight failed; check provider/grader config or pass valid PROVIDER=/GRADER=.'
     cmds:
       - >-
         cd {{.SUITE | shellQuote}} &&
@@ -314,6 +331,12 @@ tasks:
       PROFILE: '{{.PROFILE | default ""}}'
       PROVIDER: '{{.PROVIDER | default ""}}'
       MODELS_CONFIG: '{{.MODELS_CONFIG | default ""}}'
+      SKIP_MODEL_PREFLIGHT: '{{.SKIP_MODEL_PREFLIGHT | default ""}}'
+    preconditions:
+      - sh: >-
+          {{if eq .SKIP_MODEL_PREFLIGHT "1"}}true{{else}}python3 {{printf "%s/evals/resolve-models.py" .ROOT_DIR | shellQuote}}
+          --role triggers --preflight{{if .PROFILE}} --profile {{.PROFILE | shellQuote}}{{end}}{{if .PROVIDER}} --provider {{.PROVIDER | shellQuote}}{{end}}{{if .MODELS_CONFIG}} --config {{.MODELS_CONFIG | shellQuote}}{{end}}{{if .CLI_ARGS}} -- {{.CLI_ARGS}}{{end}}{{end}}
+        msg: 'Model preflight failed; check trigger provider config or pass a valid PROVIDER=.'
     cmds:
       - >-
         python3 {{printf "%s/evals/resolve-models.py" .ROOT_DIR | shellQuote}}
@@ -360,6 +383,10 @@ tasks:
       DRY_RUN: '{{.DRY_RUN | default ""}}'
       OUTPUT: '{{.OUTPUT | default ""}}'
       SANDBOX: '{{.SANDBOX | default "nono"}}'
+    preconditions:
+      - sh: >-
+          {{if or .DRY_RUN (eq .RUNNER "fake") (hasPrefix "cmd:" .RUNNER)}}true{{else}}bash {{printf "%s/evals/cli-provider.sh" .ROOT_DIR | shellQuote}} {{.RUNNER | shellQuote}} "Reply with OK" >/dev/null{{end}}
+        msg: 'Runner model preflight failed for RUNNER={{.RUNNER}}.'
     cmds:
       - python3 evals/worktree_ab/runner.py run --runner {{.RUNNER | shellQuote}} --fake-mode {{.FAKE_MODE | shellQuote}} --sandbox {{.SANDBOX | shellQuote}}{{if .SKILL}} --skill {{.SKILL | shellQuote}}{{end}}{{if .FIXTURE}} --fixture {{.FIXTURE | shellQuote}}{{end}}{{if .DRY_RUN}} --dry-run{{end}}{{if .OUTPUT}} --output {{.OUTPUT | shellQuote}}{{end}}{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}
 
