@@ -1,0 +1,18 @@
+min_version = "2026.9.7"
+
+[tools]
+apm = "0.39.2"
+biome = "2.6.9"
+"github:Fission-AI/OpenSpec" = { version = "2.3.0", github_attestations = false }
+"pypi:check-jsonschema" = "0.40.0"
+task = "3.55.0"
+uv = "0.13.10"
+
+[settings]
+experimental = true
+
+[settings.pypi]
+uvx = true
+
+[env]
+DO_NOT_TRACK = "1"

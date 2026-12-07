@@ -1,0 +1,9 @@
+name: astral
+version: 0.1.0
+description: Astral Python toolchain skills (uv package/project management and ty static type checking).
+dependencies:
+  apm:
+    - name: astral-uv
+      marketplace: agent-skills
+    - name: astral-ty
+      marketplace: agent-skills

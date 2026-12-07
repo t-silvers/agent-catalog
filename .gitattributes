@@ -1,0 +1,4 @@
+# Count Go Task Taskfiles in GitHub Linguist stats (YAML is excluded as `type: data` by default)
+Taskfile.yml linguist-detectable=true
+Taskfile.*.yml linguist-detectable=true
+taskfiles/**/*.yml linguist-detectable=true

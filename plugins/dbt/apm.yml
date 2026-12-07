@@ -1,0 +1,13 @@
+name: dbt
+version: 0.1.0
+description: Core dbt analytics engineering workflow skills (modeling, unit tests, CLI execution, documentation).
+dependencies:
+  apm:
+    - name: using-dbt-for-analytics-engineering
+      marketplace: agent-skills
+    - name: adding-dbt-unit-test
+      marketplace: agent-skills
+    - name: running-dbt-commands
+      marketplace: agent-skills
+    - name: maintaining-dbt-documentation
+      marketplace: agent-skills

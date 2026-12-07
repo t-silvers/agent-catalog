@@ -1,0 +1,44 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!!.git",
+      "!!.task",
+      "!!openspec",
+      "!!.agents",
+      "!!.apm",
+      "!!.apm-local",
+      "!!.codex",
+      "!!.codex-plugin",
+      "!!apm_modules",
+      "!!apm.lock.yaml"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineEnding": "lf"
+  },
+  "yaml": {
+    "formatter": {
+      "quoteStyle": "single",
+      "lineWidth": 80
+    }
+  },
+  "markdown": {
+    "formatter": {
+      "formatEmbeds": false
+    }
+  },
+  "linter": {
+    "rules": {
+      "nursery": {
+        "noDuplicateMapKeys": "error",
+        "noYamlBooleanKeys": "error",
+        "noYamlEmptyMapKeys": "error",
+        "noYamlEmptyMapValues": "error",
+        "noYamlEmptySequenceEntries": "error"
+      }
+    }
+  }
+}

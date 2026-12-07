@@ -1,0 +1,60 @@
+# Optional gitignored local dev chores. Wire from root Taskfile.yml with:
+#
+# includes:
+#   local:
+#     taskfile: ./Taskfile.local.yml
+#     optional: true
+#     flatten: true
+version: '3'
+
+tasks:
+  ci:watch:
+    desc: Await GitHub Actions CI for HEAD and print failed logs on failure (optional env CI_WORKFLOW)
+    interactive: true
+    preconditions:
+      - sh: test -x ./.github/scripts/watch-ci.sh
+        msg: Missing executable watcher script at ./.github/scripts/watch-ci.sh
+    cmds:
+      - ./.github/scripts/watch-ci.sh {{.CLI_ARGS}}
+
+  release:
+    desc: Verify checks, push HEAD, await CI, tag, and publish a GitHub Release (TAG=v0.1.0)
+    prompt: Publish release {{.TAG}} from HEAD?
+    requires:
+      vars: [TAG]
+    cmds:
+      - task: release:guards
+        vars:
+          TAG: '{{.TAG}}'
+      - task: check
+        vars:
+          CLI_ARGS: ''
+      - task: release:publish
+        vars:
+          TAG: '{{.TAG}}'
+
+  release:publish:
+    desc: Push HEAD, await GitHub Actions, tag, and publish Release (TAG=v0.1.0; retry after fixing CI)
+    requires:
+      vars: [TAG]
+    cmds:
+      - task: release:guards
+        vars:
+          TAG: '{{.TAG}}'
+      - git push
+      - task: ci:watch
+        vars:
+          CLI_ARGS: ''
+      - git tag -a {{.TAG | shellQuote}} -m {{printf "Release %s" .TAG | shellQuote}}
+      - git push origin {{printf "refs/tags/%s" .TAG | shellQuote}}
+      - gh release create {{.TAG | shellQuote}} --verify-tag --generate-notes {{.CLI_ARGS}}
+
+  release:guards:
+    desc: Verify non-empty TAG, clean working tree, and unused tag (in cmds so --force cannot bypass)
+    internal: true
+    requires:
+      vars: [TAG]
+    cmds:
+      - test -n {{.TAG | shellQuote}} || { echo 'TAG must be non-empty.' >&2; exit 1; }
+      - test -z "$(git status --porcelain)" || { echo 'Working tree has uncommitted changes; commit before releasing.' >&2; exit 1; }
+      - if git rev-parse -q --verify {{printf "refs/tags/%s" .TAG | shellQuote}} >/dev/null; then printf 'Tag %s already exists.\n' {{.TAG | shellQuote}} >&2; exit 1; fi

@@ -1,0 +1,11 @@
+name: oss-docs
+version: 0.3.0
+description: Curated documentation and OSS community-health skills for public open-source repositories (technical docs, OSS community docs, and AGENTS.md).
+dependencies:
+  apm:
+    - name: getsentry-agents-md
+      marketplace: agent-skills
+    - name: oss-community-docs
+      marketplace: agent-skills
+    - name: technical-docs
+      marketplace: agent-skills

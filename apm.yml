@@ -1,0 +1,386 @@
+name: agent-skills
+version: 1.0.0
+description: Public APM catalog for authored and reviewed Agent Skills
+author: t-silvers
+license: MIT
+targets:
+  - antigravity
+  - codex
+includes: auto
+devDependencies:
+  apm:
+    - microsoft/apm/packages/apm-guide#v0.39.2
+marketplace:
+  owner:
+    name: t-silvers
+  description: Project-scoped agent skills
+  outputs:
+    claude:
+      path: marketplace.json
+  packages:
+    - name: architect
+      description: Decompose an open-ended feature, system boundary, module interface, or migration into a read-only implementation contract before editing code.
+      source: ./.apm/skills/architect
+    - name: blind-funnel-review
+      description: Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.
+      source: ./.apm/skills/blind-funnel-review
+    - name: builder
+      description: Implement a specified feature, bugfix, or migration across source code and tests against an agreed contract without escape hatches.
+      source: ./.apm/skills/builder
+    - name: critic
+      description: Perform independent, strictly read-only adversarial review of diffs, formal proofs, notebooks, or reports with line-anchored blocking findings.
+      source: ./.apm/skills/critic
+    - name: mise
+      description: Configure tools, versions, and environment variables with mise-en-place.
+      source: ./.apm/skills/mise
+    - name: oss-community-docs
+      description: Author and audit public open-source community, governance, and repository health files.
+      source: ./.apm/skills/oss-community-docs
+    - name: simplifier
+      description: Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.
+      source: ./.apm/skills/simplifier
+    - name: skill-authoring
+      description: Create, update, and review skills in the agent-skills catalog.
+      source: ./.apm/skills/skill-authoring
+    - name: skill-manager
+      description: Equip consumer repos declaratively via apm.yml, coarse meta-bundles, and apm export-patch.
+      source: ./.apm/skills/skill-manager
+    - name: taskfile-authoring
+      description: Write, review, refactor, and lint Go Task Taskfile.yml workflows.
+      source: ./.apm/skills/taskfile-authoring
+    - name: technical-docs
+      description: Author, structure, audit, rewrite, and reconstruct technical docs with Diátaxis, TGDP, Google style, and code-first coverage ledgers.
+      source: ./.apm/skills/technical-docs
+    - name: test-and-ci-scoping
+      description: Audit and harden test suites, check tiers, and CI gates for multi-agent workflows.
+      source: ./.apm/skills/test-and-ci-scoping
+    - name: verifier
+      description: Execute deterministic verification checks and health ratchets, classifying pass, retryable domain failure, or exit-2 breach.
+      source: ./.apm/skills/verifier
+    - name: astral
+      description: Astral Python toolchain skills (uv package/project management and ty static type checking).
+      source: ./plugins/astral
+    - name: dbt
+      description: Core dbt analytics engineering workflow skills (modeling, unit tests, CLI execution, documentation).
+      source: ./plugins/dbt
+    - name: dbt-platform
+      description: dbt platform and operations skills (semantic layer, MCP server, information schema, job triage, state).
+      source: ./plugins/dbt-platform
+    - name: dev-baseline
+      description: Everyday project engineering baseline skills (mise toolchains, Go Task Taskfiles, test and CI scoping).
+      source: ./plugins/dev-baseline
+    - name: docker
+      description: Core Docker authoring and safety skills (project foundations, build strategies, Compose patterns, destructive guardrails).
+      source: ./plugins/docker
+    - name: docker-agent
+      description: Docker Agent workflow skills (configuration, local execution, deployment).
+      source: ./plugins/docker-agent
+    - name: docker-sandboxes
+      description: Docker Sandboxes workflow skills (lifecycle, network credentials, sandbox kit v3).
+      source: ./plugins/docker-sandboxes
+    - name: docs
+      description: Curated documentation skills for personal and internal repositories (technical docs, legacy codebase reconstruction, and AGENTS.md).
+      source: ./plugins/docs
+    - name: genomics
+      description: Curated AlphaGenome and human genetics database skills from google-deepmind/science-skills.
+      source: ./plugins/genomics
+    - name: lean
+      description: Core Lean 4 development skills (setup, theorem proving, minimal working examples, regression bisecting).
+      source: ./plugins/lean
+    - name: mathlib
+      description: Mathlib and upstream Lean contribution skills (build, PR workflow, review, Lean PRs, nightly testing).
+      source: ./plugins/mathlib
+    - name: oss-docs
+      description: Curated documentation and OSS community-health skills for public open-source repositories (technical docs, OSS community docs, and AGENTS.md).
+      source: ./plugins/oss-docs
+    - name: roles
+      description: Canonical portable agent roles (architect, builder, simplifier, critic, verifier) for GUI and CLI workflows.
+      source: ./plugins/roles
+    - name: scientific-literature
+      description: Curated scientific literature, clinical trials, and FDA skills from google-deepmind/science-skills.
+      source: ./plugins/scientific-literature
+    - name: adding-dbt-unit-test
+      source: https://github.com/dbt-labs/dbt-agent-skills
+      subdir: skills/dbt/skills/adding-dbt-unit-test
+      ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
+      license: Apache-2.0
+    - name: astral-ty
+      source: https://github.com/astral-sh/agent-plugins
+      subdir: plugins/astral/skills/ty
+      ref: 855418fb9ebfada49a8345a5c3ada9db2cdc2419
+      license: Apache-2.0 OR MIT
+    - name: astral-uv
+      source: https://github.com/astral-sh/agent-plugins
+      subdir: plugins/astral/skills/uv
+      ref: 855418fb9ebfada49a8345a5c3ada9db2cdc2419
+      license: Apache-2.0 OR MIT
+    - name: building-dbt-semantic-layer
+      source: https://github.com/dbt-labs/dbt-agent-skills
+      subdir: skills/dbt/skills/building-dbt-semantic-layer
+      ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
+      license: Apache-2.0
+    - name: colima
+      source: https://github.com/abiosoft/colima
+      subdir: skills
+      ref: 49dfe87aecc1645905d0fb8a0e43ce29e12138f6
+      license: MIT
+    - name: configuring-dbt-mcp-server
+      source: https://github.com/dbt-labs/dbt-agent-skills
+      subdir: skills/dbt/skills/configuring-dbt-mcp-server
+      ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
+      license: Apache-2.0
+    - name: dagster-expert
+      source: https://github.com/dagster-io/skills
+      subdir: plugins/dagster/skills/dagster-expert
+      ref: e3ce007d86159e75ead5763fccbfb807b6cec10b
+      license: Apache-2.0
+    - name: docker-agent-config
+      source: https://github.com/docker/skills
+      subdir: skills/docker-agent-config
+      ref: caeee2024f7527d890a29dd1732b62a112f56d0e
+      license: Apache-2.0
+    - name: docker-agent-deploy
+      source: https://github.com/docker/skills
+      subdir: skills/docker-agent-deploy
+      ref: caeee2024f7527d890a29dd1732b62a112f56d0e
+      license: Apache-2.0
+    - name: docker-agent-run
+      source: https://github.com/docker/skills
+      subdir: skills/docker-agent-run
+      ref: caeee2024f7527d890a29dd1732b62a112f56d0e
+      license: Apache-2.0
+    - name: docker-build-strategies
+      source: https://github.com/docker/skills
+      subdir: skills/docker-build-strategies
+      ref: caeee2024f7527d890a29dd1732b62a112f56d0e
+      license: Apache-2.0
+    - name: docker-compose-patterns
+      source: https://github.com/docker/skills
+      subdir: skills/docker-compose-patterns
+      ref: caeee2024f7527d890a29dd1732b62a112f56d0e
+      license: Apache-2.0
+    - name: docker-destructive-guardrails
+      source: https://github.com/docker/skills
+      subdir: skills/docker-destructive-guardrails
+      ref: caeee2024f7527d890a29dd1732b62a112f56d0e
+      license: Apache-2.0
+    - name: docker-project-foundations
+      source: https://github.com/docker/skills
+      subdir: skills/docker-project-foundations
+      ref: caeee2024f7527d890a29dd1732b62a112f56d0e
+      license: Apache-2.0
+    - name: docker-sandboxes-create-kit-v3
+      source: https://github.com/docker/sandbox-kit-spec
+      subdir: skills/create-kit-v3
+      ref: 4d932451613f8df89c8468e2bb7c5286882897ca
+      license: Apache-2.0
+    - name: docker-sandboxes-lifecycle
+      source: https://github.com/docker/skills
+      subdir: skills/docker-sandboxes-lifecycle
+      ref: caeee2024f7527d890a29dd1732b62a112f56d0e
+      license: Apache-2.0
+    - name: docker-sandboxes-network-credentials
+      source: https://github.com/docker/skills
+      subdir: skills/docker-sandboxes-network-credentials
+      ref: caeee2024f7527d890a29dd1732b62a112f56d0e
+      license: Apache-2.0
+    - name: getsentry-agents-md
+      source: https://github.com/getsentry/skills
+      subdir: skills/agents-md
+      ref: a582c51ee29d0f35e6ac321340796f77d43da733
+      license: Apache-2.0
+    - name: lean-bisect
+      source: https://github.com/leanprover/skills
+      subdir: skills/lean-bisect
+      ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
+      license: Apache-2.0
+    - name: lean-mwe
+      source: https://github.com/leanprover/skills
+      subdir: skills/lean-mwe
+      ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
+      license: Apache-2.0
+    - name: lean-nightly-testing
+      source: https://github.com/leanprover/skills
+      subdir: skills/nightly-testing
+      ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
+      license: Apache-2.0
+    - name: lean-pr
+      source: https://github.com/leanprover/skills
+      subdir: skills/lean-pr
+      ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
+      license: Apache-2.0
+    - name: lean-proof
+      source: https://github.com/leanprover/skills
+      subdir: skills/lean-proof
+      ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
+      license: Apache-2.0
+    - name: lean-setup
+      source: https://github.com/leanprover/skills
+      subdir: skills/lean-setup
+      ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
+      license: Apache-2.0
+    - name: maintaining-dbt-documentation
+      source: https://github.com/dbt-labs/dbt-agent-skills
+      subdir: skills/dbt/skills/maintaining-dbt-documentation
+      ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
+      license: Apache-2.0
+    - name: mathlib-build
+      source: https://github.com/leanprover/skills
+      subdir: skills/mathlib-build
+      ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
+      license: Apache-2.0
+    - name: mathlib-pr
+      source: https://github.com/leanprover/skills
+      subdir: skills/mathlib-pr
+      ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
+      license: Apache-2.0
+    - name: mathlib-review
+      source: https://github.com/leanprover/skills
+      subdir: skills/mathlib-review
+      ref: 7d3da0282e7b724b07620e45cf212f2e05e19334
+      license: Apache-2.0
+    - name: modal
+      source: https://github.com/modal-labs/modal-client
+      subdir: py/modal/skills/modal
+      ref: 8d5894dd67ead013e9ed44a34310c7614ea0faac
+      license: Apache-2.0
+    - name: querying-the-dbt-information-schema
+      source: https://github.com/dbt-labs/dbt-agent-skills
+      subdir: skills/dbt/skills/querying-the-dbt-information-schema
+      ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
+      license: Apache-2.0
+    - name: receiving-code-review
+      source: https://github.com/obra/superpowers
+      subdir: skills/receiving-code-review
+      ref: 22f0b463e7a5e579904dd6211a520321035526f7
+      license: MIT
+    - name: running-dbt-commands
+      source: https://github.com/dbt-labs/dbt-agent-skills
+      subdir: skills/dbt/skills/running-dbt-commands
+      ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
+      license: Apache-2.0
+    - name: science-alphagenome-atlas-website-links
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/alphagenome_atlas_website_links
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-alphagenome-single-variant-analysis
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/alphagenome_single_variant_analysis
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-alphagenome-variant-impact-score
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/alphagenome_variant_impact_score
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-clinical-trials-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/clinical_trials_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-clinvar-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/clinvar_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-dbsnp-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/dbsnp_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-embl-ebi-ols
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/embl_ebi_ols
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-encode-ccres-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/encode_ccres_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-ensembl-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/ensembl_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-gnomad-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/gnomad_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-gtex-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/gtex_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-jaspar-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/jaspar_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-literature-search-arxiv
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/literature_search_arxiv
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-literature-search-biorxiv
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/literature_search_biorxiv
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-literature-search-europepmc
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/literature_search_europepmc
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-literature-search-openalex
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/literature_search_openalex
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-openfda-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/openfda_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-opentargets-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/opentargets_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-pubmed-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/pubmed_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-quickgo-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/quickgo_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-ucsc-conservation-and-tfbs
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/ucsc_conservation_and_tfbs
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: science-unibind-database
+      source: https://github.com/google-deepmind/science-skills
+      subdir: skills/unibind_database
+      ref: 370f8f33e5bb27dffe8289ea9bdec436686613ce
+      license: Apache-2.0
+    - name: troubleshooting-dbt-job-errors
+      source: https://github.com/dbt-labs/dbt-agent-skills
+      subdir: skills/dbt/skills/troubleshooting-dbt-job-errors
+      ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
+      license: Apache-2.0
+    - name: using-dbt-for-analytics-engineering
+      source: https://github.com/dbt-labs/dbt-agent-skills
+      subdir: skills/dbt/skills/using-dbt-for-analytics-engineering
+      ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
+      license: Apache-2.0
+    - name: using-dbt-state
+      source: https://github.com/dbt-labs/dbt-agent-skills
+      subdir: skills/dbt/skills/using-dbt-state
+      ref: b8facde20b7a92c40ce3e6b86b71c4b92aa44040
+      license: Apache-2.0

@@ -1,0 +1,15 @@
+name: dbt-platform
+version: 0.1.0
+description: dbt platform and operations skills (semantic layer, MCP server, information schema, job triage, state).
+dependencies:
+  apm:
+    - name: building-dbt-semantic-layer
+      marketplace: agent-skills
+    - name: configuring-dbt-mcp-server
+      marketplace: agent-skills
+    - name: querying-the-dbt-information-schema
+      marketplace: agent-skills
+    - name: troubleshooting-dbt-job-errors
+      marketplace: agent-skills
+    - name: using-dbt-state
+      marketplace: agent-skills

@@ -1,0 +1,842 @@
+{
+  "name": "agent-skills",
+  "description": "Project-scoped agent skills",
+  "owner": {
+    "name": "t-silvers"
+  },
+  "plugins": [
+    {
+      "name": "architect",
+      "description": "Decompose an open-ended feature, system boundary, module interface, or migration into a read-only implementation contract before editing code.",
+      "source": "./.apm/skills/architect"
+    },
+    {
+      "name": "blind-funnel-review",
+      "description": "Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.",
+      "source": "./.apm/skills/blind-funnel-review"
+    },
+    {
+      "name": "builder",
+      "description": "Implement a specified feature, bugfix, or migration across source code and tests against an agreed contract without escape hatches.",
+      "source": "./.apm/skills/builder"
+    },
+    {
+      "name": "critic",
+      "description": "Perform independent, strictly read-only adversarial review of diffs, formal proofs, notebooks, or reports with line-anchored blocking findings.",
+      "source": "./.apm/skills/critic"
+    },
+    {
+      "name": "mise",
+      "description": "Configure tools, versions, and environment variables with mise-en-place.",
+      "source": "./.apm/skills/mise"
+    },
+    {
+      "name": "oss-community-docs",
+      "description": "Author and audit public open-source community, governance, and repository health files.",
+      "source": "./.apm/skills/oss-community-docs"
+    },
+    {
+      "name": "simplifier",
+      "description": "Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.",
+      "source": "./.apm/skills/simplifier"
+    },
+    {
+      "name": "skill-authoring",
+      "description": "Create, update, and review skills in the agent-skills catalog.",
+      "source": "./.apm/skills/skill-authoring"
+    },
+    {
+      "name": "skill-manager",
+      "description": "Equip consumer repos declaratively via apm.yml, coarse meta-bundles, and apm export-patch.",
+      "source": "./.apm/skills/skill-manager"
+    },
+    {
+      "name": "taskfile-authoring",
+      "description": "Write, review, refactor, and lint Go Task Taskfile.yml workflows.",
+      "source": "./.apm/skills/taskfile-authoring"
+    },
+    {
+      "name": "technical-docs",
+      "description": "Author, structure, audit, rewrite, and reconstruct technical docs with Diátaxis, TGDP, Google style, and code-first coverage ledgers.",
+      "source": "./.apm/skills/technical-docs"
+    },
+    {
+      "name": "test-and-ci-scoping",
+      "description": "Audit and harden test suites, check tiers, and CI gates for multi-agent workflows.",
+      "source": "./.apm/skills/test-and-ci-scoping"
+    },
+    {
+      "name": "verifier",
+      "description": "Execute deterministic verification checks and health ratchets, classifying pass, retryable domain failure, or exit-2 breach.",
+      "source": "./.apm/skills/verifier"
+    },
+    {
+      "name": "astral",
+      "description": "Astral Python toolchain skills (uv package/project management and ty static type checking).",
+      "version": "0.1.0",
+      "source": "./plugins/astral"
+    },
+    {
+      "name": "dbt",
+      "description": "Core dbt analytics engineering workflow skills (modeling, unit tests, CLI execution, documentation).",
+      "version": "0.1.0",
+      "source": "./plugins/dbt"
+    },
+    {
+      "name": "dbt-platform",
+      "description": "dbt platform and operations skills (semantic layer, MCP server, information schema, job triage, state).",
+      "version": "0.1.0",
+      "source": "./plugins/dbt-platform"
+    },
+    {
+      "name": "dev-baseline",
+      "description": "Everyday project engineering baseline skills (mise toolchains, Go Task Taskfiles, test and CI scoping).",
+      "version": "0.4.0",
+      "source": "./plugins/dev-baseline"
+    },
+    {
+      "name": "docker",
+      "description": "Core Docker authoring and safety skills (project foundations, build strategies, Compose patterns, destructive guardrails).",
+      "version": "0.1.0",
+      "source": "./plugins/docker"
+    },
+    {
+      "name": "docker-agent",
+      "description": "Docker Agent workflow skills (configuration, local execution, deployment).",
+      "version": "0.1.0",
+      "source": "./plugins/docker-agent"
+    },
+    {
+      "name": "docker-sandboxes",
+      "description": "Docker Sandboxes workflow skills (lifecycle, network credentials, sandbox kit v3).",
+      "version": "0.2.0",
+      "source": "./plugins/docker-sandboxes"
+    },
+    {
+      "name": "docs",
+      "description": "Curated documentation skills for personal and internal repositories (technical docs, legacy codebase reconstruction, and AGENTS.md).",
+      "version": "0.3.0",
+      "source": "./plugins/docs"
+    },
+    {
+      "name": "genomics",
+      "description": "Curated AlphaGenome and human genetics database skills from google-deepmind/science-skills.",
+      "version": "0.1.0",
+      "source": "./plugins/genomics"
+    },
+    {
+      "name": "lean",
+      "description": "Core Lean 4 development skills (setup, theorem proving, minimal working examples, regression bisecting).",
+      "version": "0.2.0",
+      "source": "./plugins/lean"
+    },
+    {
+      "name": "mathlib",
+      "description": "Mathlib and upstream Lean contribution skills (build, PR workflow, review, Lean PRs, nightly testing).",
+      "version": "0.1.0",
+      "source": "./plugins/mathlib"
+    },
+    {
+      "name": "oss-docs",
+      "description": "Curated documentation and OSS community-health skills for public open-source repositories (technical docs, OSS community docs, and AGENTS.md).",
+      "version": "0.3.0",
+      "source": "./plugins/oss-docs"
+    },
+    {
+      "name": "roles",
+      "description": "Canonical portable agent roles (architect, builder, simplifier, critic, verifier) for GUI and CLI workflows.",
+      "version": "0.1.0",
+      "source": "./plugins/roles"
+    },
+    {
+      "name": "scientific-literature",
+      "description": "Curated scientific literature, clinical trials, and FDA skills from google-deepmind/science-skills.",
+      "version": "0.2.0",
+      "source": "./plugins/scientific-literature"
+    },
+    {
+      "name": "adding-dbt-unit-test",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/adding-dbt-unit-test",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "astral-ty",
+      "license": "Apache-2.0 OR MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/astral-sh/agent-plugins",
+        "path": "plugins/astral/skills/ty",
+        "ref": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "sha": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "astral-uv",
+      "license": "Apache-2.0 OR MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/astral-sh/agent-plugins",
+        "path": "plugins/astral/skills/uv",
+        "ref": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "sha": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "building-dbt-semantic-layer",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/building-dbt-semantic-layer",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "colima",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/abiosoft/colima",
+        "path": "skills",
+        "ref": "49dfe87aecc1645905d0fb8a0e43ce29e12138f6",
+        "sha": "49dfe87aecc1645905d0fb8a0e43ce29e12138f6",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "configuring-dbt-mcp-server",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/configuring-dbt-mcp-server",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "dagster-expert",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dagster-io/skills",
+        "path": "plugins/dagster/skills/dagster-expert",
+        "ref": "e3ce007d86159e75ead5763fccbfb807b6cec10b",
+        "sha": "e3ce007d86159e75ead5763fccbfb807b6cec10b",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-agent-config",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-agent-config",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-agent-deploy",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-agent-deploy",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-agent-run",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-agent-run",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-build-strategies",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-build-strategies",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-compose-patterns",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-compose-patterns",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-destructive-guardrails",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-destructive-guardrails",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-project-foundations",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-project-foundations",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-sandboxes-create-kit-v3",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/sandbox-kit-spec",
+        "path": "skills/create-kit-v3",
+        "ref": "4d932451613f8df89c8468e2bb7c5286882897ca",
+        "sha": "4d932451613f8df89c8468e2bb7c5286882897ca",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-sandboxes-lifecycle",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-sandboxes-lifecycle",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "docker-sandboxes-network-credentials",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills",
+        "path": "skills/docker-sandboxes-network-credentials",
+        "ref": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "sha": "caeee2024f7527d890a29dd1732b62a112f56d0e",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "getsentry-agents-md",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/getsentry/skills",
+        "path": "skills/agents-md",
+        "ref": "a582c51ee29d0f35e6ac321340796f77d43da733",
+        "sha": "a582c51ee29d0f35e6ac321340796f77d43da733",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "lean-bisect",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/lean-bisect",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "lean-mwe",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/lean-mwe",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "lean-nightly-testing",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/nightly-testing",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "lean-pr",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/lean-pr",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "lean-proof",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/lean-proof",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "lean-setup",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/lean-setup",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "maintaining-dbt-documentation",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/maintaining-dbt-documentation",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "mathlib-build",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/mathlib-build",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "mathlib-pr",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/mathlib-pr",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "mathlib-review",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/leanprover/skills",
+        "path": "skills/mathlib-review",
+        "ref": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "sha": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "modal",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/modal-labs/modal-client",
+        "path": "py/modal/skills/modal",
+        "ref": "8d5894dd67ead013e9ed44a34310c7614ea0faac",
+        "sha": "8d5894dd67ead013e9ed44a34310c7614ea0faac",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "querying-the-dbt-information-schema",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/querying-the-dbt-information-schema",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "receiving-code-review",
+      "license": "MIT",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/obra/superpowers",
+        "path": "skills/receiving-code-review",
+        "ref": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "sha": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "running-dbt-commands",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/running-dbt-commands",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-alphagenome-atlas-website-links",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/alphagenome_atlas_website_links",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-alphagenome-single-variant-analysis",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/alphagenome_single_variant_analysis",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-alphagenome-variant-impact-score",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/alphagenome_variant_impact_score",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-clinical-trials-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/clinical_trials_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-clinvar-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/clinvar_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-dbsnp-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/dbsnp_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-embl-ebi-ols",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/embl_ebi_ols",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-encode-ccres-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/encode_ccres_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-ensembl-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/ensembl_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-gnomad-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/gnomad_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-gtex-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/gtex_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-jaspar-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/jaspar_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-literature-search-arxiv",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/literature_search_arxiv",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-literature-search-biorxiv",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/literature_search_biorxiv",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-literature-search-europepmc",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/literature_search_europepmc",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-literature-search-openalex",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/literature_search_openalex",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-openfda-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/openfda_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-opentargets-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/opentargets_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-pubmed-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/pubmed_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-quickgo-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/quickgo_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-ucsc-conservation-and-tfbs",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/ucsc_conservation_and_tfbs",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "science-unibind-database",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/google-deepmind/science-skills",
+        "path": "skills/unibind_database",
+        "ref": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "sha": "370f8f33e5bb27dffe8289ea9bdec436686613ce",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "troubleshooting-dbt-job-errors",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/troubleshooting-dbt-job-errors",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "using-dbt-for-analytics-engineering",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/using-dbt-for-analytics-engineering",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    },
+    {
+      "name": "using-dbt-state",
+      "license": "Apache-2.0",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dbt-labs/dbt-agent-skills",
+        "path": "skills/dbt/skills/using-dbt-state",
+        "ref": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "sha": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+        "tag_pattern": "v{version}"
+      }
+    }
+  ]
+}
