@@ -45,7 +45,7 @@ All single-repo skill and bundle specs live directly in `openspec/` with no exte
 3. Tag and create a GitHub release:
 
 ```sh
-git tag -a v1.0.0 -m "Release v1.0.0"
-git push origin refs/tags/v1.0.0
-gh release create v1.0.0 --verify-tag --generate-notes
+git tag -a v0.1.0 -m "Release v0.1.0"
+git push origin refs/tags/v0.1.0
+gh release create v0.1.0 --verify-tag --generate-notes
 ```
