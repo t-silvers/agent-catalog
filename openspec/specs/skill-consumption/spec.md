@@ -59,7 +59,7 @@ Curated skill groups SHALL live under `plugins/<bundle>/apm.yml` as public-safe,
 #### Scenario: Install a stack bundle without excluded hazardous upstream skills
 
 - **WHEN** a consumer project declares `t-silvers/agent-skills` as `agent-skills` and adds `{ name: dbt, marketplace: agent-skills }` or `{ name: dev-baseline, marketplace: agent-skills }` in `apm.yml` and runs bare `apm install`
-- **THEN** APM resolves only the bundle's member skills (`mise`, `taskfile-authoring`, `test-and-ci-scoping` for `dev-baseline`) from `marketplace.json` with zero hooks.
+- **THEN** APM resolves only the bundle's member skills (`mise`, `taskfile`, `test-and-ci-scoping` for `dev-baseline`) from `marketplace.json` with zero hooks.
 
 ### Requirement: Global control-plane skill without duplicate role loading
 

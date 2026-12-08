@@ -25,10 +25,10 @@ This repository includes adapted and vendored third-party documentation and skil
 
 ## 4. Go Task Documentation Snapshots (`go-task/task`)
 
-- **Path:** `.apm/skills/taskfile-authoring/references/*.md`
+- **Path:** `.apm/skills/taskfile/references/*.md`
 - **Upstream:** <https://github.com/go-task/task>
 - **License:** MIT (Copyright (c) Andrey Nering and contributors)
-- **Notes:** Topic snapshots synced via `.apm/skills/taskfile-authoring/scripts/update.sh` with root-relative links rewritten to `https://taskfile.dev/...`.
+- **Notes:** Topic snapshots synced via `.apm/skills/taskfile/scripts/update.sh` with root-relative links rewritten to `https://taskfile.dev/...`.
 
 ## 5. Documentation Pattern Attributions
 

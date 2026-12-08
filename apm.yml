@@ -21,6 +21,9 @@ marketplace:
     - name: architect
       description: Decompose an open-ended feature, system boundary, module interface, or migration into a read-only implementation contract before editing code.
       source: ./.apm/skills/architect
+    - name: bats
+      description: Write, review, refactor, and lint modern Bats (bats-core) shell and CLI test suites with ShellCheck and shfmt.
+      source: ./.apm/skills/bats
     - name: blind-funnel-review
       description: Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.
       source: ./.apm/skills/blind-funnel-review
@@ -36,6 +39,9 @@ marketplace:
     - name: oss-community-docs
       description: Author and audit public open-source community, governance, and repository health files.
       source: ./.apm/skills/oss-community-docs
+    - name: repo-doctor
+      description: Audit and retrofit existing or legacy repositories onto the modern mise, uv, ruff, ty, Biome, Go Task, and reusable-CI foundation.
+      source: ./.apm/skills/repo-doctor
     - name: simplifier
       description: Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.
       source: ./.apm/skills/simplifier
@@ -45,9 +51,9 @@ marketplace:
     - name: skill-manager
       description: Equip consumer repos declaratively via apm.yml, coarse meta-bundles, and apm export-patch.
       source: ./.apm/skills/skill-manager
-    - name: taskfile-authoring
+    - name: taskfile
       description: Write, review, refactor, and lint Go Task Taskfile.yml workflows.
-      source: ./.apm/skills/taskfile-authoring
+      source: ./.apm/skills/taskfile
     - name: technical-docs
       description: Author, structure, audit, rewrite, and reconstruct technical docs with Diátaxis, TGDP, Google style, and code-first coverage ledgers.
       source: ./.apm/skills/technical-docs

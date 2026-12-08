@@ -8,7 +8,7 @@ Defines the runtime bundle structure, cross-stack multi-agent verification polic
 
 ### Requirement: Clean runtime bundle and sibling handoffs
 
-The catalog SHALL ship a harness-neutral `.apm/skills/test-and-ci-scoping/` runtime bundle containing `SKILL.md` and two flat reference files (`references/profiling-and-hygiene.md` and `references/ci-and-concurrency-policy.md`), with zero evaluation files or repo-specific hardcoded tokens inside `.apm/skills/test-and-ci-scoping/`, and SHALL declare symmetric soft handoffs with standalone fallbacks for `mise`/`taskfile-authoring` and repository harness docs.
+The catalog SHALL ship a harness-neutral `.apm/skills/test-and-ci-scoping/` runtime bundle containing `SKILL.md` and two flat reference files (`references/profiling-and-hygiene.md` and `references/ci-and-concurrency-policy.md`), with zero evaluation files or repo-specific hardcoded tokens inside `.apm/skills/test-and-ci-scoping/`, and SHALL declare symmetric soft handoffs with standalone fallbacks for `mise`/`taskfile` and repository harness docs.
 
 #### Scenario: Runtime bundle publishes cleanly
 

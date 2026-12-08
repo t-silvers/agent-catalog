@@ -3,7 +3,7 @@ name: critic
 description: Use when performing an independent, read-only adversarial review of a code diff, plan, skill, rule, formal proof, notebook, or analytical report to expose correctness defects, invariant violations, ungrounded claims, or escape hatches. Do not use for editing files, implementing fixes, simplifying code, executing test commands, or running workspace-blind panel debates.
 metadata:
   author: t-silvers
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Critic
@@ -26,7 +26,7 @@ Score every candidate issue `0–100` against `AGENTS.md`, repo specs, actual ca
 
 Artifact-specific lenses:
 
-- **Code:** Untested error paths, mutation/aliasing bugs, shadowed state, silent error swallowing, trust/secret leaks, weakened tests.
+- **Code:** Untested error paths, invariant bypasses via direct constructors or secondary entry points (e.g., `NaN`/Inf, duplicates, ties, cross-group mixing), non-discriminating test oracles where distinct metrics/branches collapse to identical outputs, mutation/aliasing bugs, shadowed state, silent error swallowing, trust/secret leaks, weakened tests.
 - **Plans, skills & rules:** Behavioral backfires, cargo-culting or over-defensiveness, harness/subagent assumptions that fail in real cases, self-grading incentives.
 - **Formal proofs:** Any `sorry`, `admit`, custom `axiom`, `unsafe`, `implemented_by`, or mismatch between stated theorem and specification.
 - **Data/ML & notebooks:** Train/test leakage, unseeded randomness, non-deterministic evaluation, metric cherry-picking.

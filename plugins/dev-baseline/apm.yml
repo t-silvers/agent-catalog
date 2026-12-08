@@ -5,7 +5,7 @@ dependencies:
   apm:
     - name: mise
       marketplace: agent-skills
-    - name: taskfile-authoring
+    - name: taskfile
       marketplace: agent-skills
     - name: test-and-ci-scoping
       marketplace: agent-skills

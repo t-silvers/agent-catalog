@@ -50,7 +50,7 @@ Define the opinionated authoring, configuration, offline documentation, and scaf
 
 ### Requirement: Task runner boundary and bundled scaffold preset
 
-`.apm/skills/mise/SKILL.md` SHALL prefer Go Task (`Taskfile.yml`, deferring to `taskfile-authoring` when available) for project workflows, permit lightweight `[tasks]` when appropriate, and use `~/.config/mise/tasks/` for inherited chores and `scaffold:*` presets. The skill SHALL bundle executable `.apm/skills/mise/assets/scaffolds/python` and instruct agents to run `~/.config/mise/tasks/scaffold/python` or ask permission before installing it there.
+`.apm/skills/mise/SKILL.md` SHALL prefer Go Task (`Taskfile.yml`, deferring to `taskfile` when available) for project workflows, permit lightweight `[tasks]` when appropriate, and use `~/.config/mise/tasks/` for inherited chores and `scaffold:*` presets. The skill SHALL bundle executable `.apm/skills/mise/assets/scaffolds/python` and instruct agents to run `~/.config/mise/tasks/scaffold/python` or ask permission before installing it there.
 
 #### Scenario: Scaffold a new Python project using the preset workflow
 

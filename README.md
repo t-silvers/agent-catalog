@@ -29,21 +29,23 @@ flowchart LR
 
 ## Authored skills (`.apm/skills/`)
 
-| Skill                                                           | Purpose                                                                                                                             |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| [architect](.apm/skills/architect/SKILL.md)                     | Decompose open-ended features, boundaries, and migrations into read-only implementation contracts before editing code.              |
-| [blind-funnel-review](.apm/skills/blind-funnel-review/SKILL.md) | Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis. |
-| [builder](.apm/skills/builder/SKILL.md)                         | Implement specified features, bugfixes, and migrations across code and tests without escape hatches.                                |
-| [critic](.apm/skills/critic/SKILL.md)                           | Perform independent, strictly read-only adversarial review of diffs, formal proofs, notebooks, and reports.                         |
-| [mise](.apm/skills/mise/SKILL.md)                               | Configure tools, versions, and environment variables with `mise`.                                                                   |
-| [oss-community-docs](.apm/skills/oss-community-docs/SKILL.md)   | Author and audit public open-source community, governance, and repository health files.                                             |
-| [simplifier](.apm/skills/simplifier/SKILL.md)                   | Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.                     |
-| [skill-authoring](.apm/skills/skill-authoring/SKILL.md)         | Author, review, and catalog skills in this repository.                                                                              |
-| [skill-manager](.apm/skills/skill-manager/SKILL.md)             | Equip consumer repos declaratively via `apm.yml`, coarse meta-bundles, and `apm export-patch`.                                      |
-| [taskfile-authoring](.apm/skills/taskfile-authoring/SKILL.md)   | Write, review, and lint Go Task `Taskfile.yml` workflows.                                                                           |
-| [technical-docs](.apm/skills/technical-docs/SKILL.md)           | Author, structure, audit, rewrite, and reconstruct technical docs (Diátaxis, TGDP, Google style, code-first coverage ledgers).      |
-| [test-and-ci-scoping](.apm/skills/test-and-ci-scoping/SKILL.md) | Audit and harden test suites, check tiers, and CI gates.                                                                            |
-| [verifier](.apm/skills/verifier/SKILL.md)                       | Run deterministic verification checks and empirical probes, classifying `0`/`1`/`2` receipts cleanly.                               |
+| Skill                                                           | Purpose                                                                                                                                    |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [architect](.apm/skills/architect/SKILL.md)                     | Decompose open-ended features, boundaries, and migrations into read-only implementation contracts before editing code.                     |
+| [bats](.apm/skills/bats/SKILL.md)                               | Write, review, and lint modern `bats-core` shell and CLI test suites with `shellcheck` and `shfmt -ln bats`.                               |
+| [blind-funnel-review](.apm/skills/blind-funnel-review/SKILL.md) | Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.        |
+| [builder](.apm/skills/builder/SKILL.md)                         | Implement specified features, bugfixes, and migrations across code and tests without escape hatches.                                       |
+| [critic](.apm/skills/critic/SKILL.md)                           | Perform independent, strictly read-only adversarial review of diffs, formal proofs, notebooks, and reports.                                |
+| [mise](.apm/skills/mise/SKILL.md)                               | Configure tools, versions, and environment variables with `mise`.                                                                          |
+| [oss-community-docs](.apm/skills/oss-community-docs/SKILL.md)   | Author and audit public open-source community, governance, and repository health files.                                                    |
+| [repo-doctor](.apm/skills/repo-doctor/SKILL.md)                 | Audit and retrofit existing or legacy repositories onto the modern `mise`, `uv`, `ruff`, `ty`, Biome, Go Task, and reusable-CI foundation. |
+| [simplifier](.apm/skills/simplifier/SKILL.md)                   | Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.                            |
+| [skill-authoring](.apm/skills/skill-authoring/SKILL.md)         | Author, review, and catalog skills in this repository.                                                                                     |
+| [skill-manager](.apm/skills/skill-manager/SKILL.md)             | Equip consumer repos declaratively via `apm.yml`, coarse meta-bundles, and `apm export-patch`.                                             |
+| [taskfile](.apm/skills/taskfile/SKILL.md)                       | Write, review, and lint Go Task `Taskfile.yml` workflows.                                                                                  |
+| [technical-docs](.apm/skills/technical-docs/SKILL.md)           | Author, structure, audit, rewrite, and reconstruct technical docs (Diátaxis, TGDP, Google style, code-first coverage ledgers).             |
+| [test-and-ci-scoping](.apm/skills/test-and-ci-scoping/SKILL.md) | Audit and harden test suites, check tiers, and CI gates.                                                                                   |
+| [verifier](.apm/skills/verifier/SKILL.md)                       | Run deterministic verification checks and empirical probes, classifying `0`/`1`/`2` receipts cleanly.                                      |
 
 ## Equip a project with skills
 
