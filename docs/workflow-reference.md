@@ -19,6 +19,8 @@ When a project omits `marketplaces`, APM falls back to your user-level `~/.apm/m
 apm install --root <sandbox-dir> --frozen
 ```
 
+- **Sandbox write-root requirement (harness-agnostic):** APM `v0.39.x` writes its lifecycle lockfile under `~/.apm-local/.apm-lifecycle.lock` (with no environment-variable override). Any sandboxed harness executing `apm install` or `apm audit` should grant write access to both `~/.apm` and `~/.apm-local` in its sandbox policy.
+
 - **CI posture:** Skills are a local/eval runtime artifact rather than a code test dependency—consumer repos using `t-silvers/github-actions/.github/workflows/reusable-ci.yml` (`v0.4.0`+) do not run an `apm-check` gate or require APM CI secrets.
 
 ## User vs project scopes

@@ -13,6 +13,3 @@ experimental = true
 
 [settings.pypi]
 uvx = true
-
-[env]
-DO_NOT_TRACK = "1"
