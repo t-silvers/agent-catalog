@@ -36,6 +36,7 @@ flowchart LR
 | [blind-funnel-review](.apm/skills/blind-funnel-review/SKILL.md) | Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.        |
 | [builder](.apm/skills/builder/SKILL.md)                         | Implement specified features, bugfixes, and migrations across code and tests without escape hatches.                                       |
 | [critic](.apm/skills/critic/SKILL.md)                           | Perform independent, strictly read-only adversarial review of diffs, formal proofs, notebooks, and reports.                                |
+| [dlt](.apm/skills/dlt/SKILL.md)                                 | Build, refactor, and debug idiomatic OSS `dlt` extract-load pipelines with `mise` environments and GC hygiene.                             |
 | [mise](.apm/skills/mise/SKILL.md)                               | Configure tools, versions, and environment variables with `mise`.                                                                          |
 | [oss-community-docs](.apm/skills/oss-community-docs/SKILL.md)   | Author and audit public open-source community, governance, and repository health files.                                                    |
 | [repo-doctor](.apm/skills/repo-doctor/SKILL.md)                 | Audit and retrofit existing or legacy repositories onto the modern `mise`, `uv`, `ruff`, `ty`, Biome, Go Task, and reusable-CI foundation. |

@@ -31,6 +31,11 @@
       "source": "./.apm/skills/critic"
     },
     {
+      "name": "dlt",
+      "description": "Build, refactor, and debug idiomatic OSS dlt extract-load pipelines with mise environments and GC hygiene.",
+      "source": "./.apm/skills/dlt"
+    },
+    {
       "name": "mise",
       "description": "Configure tools, versions, and environment variables with mise-en-place.",
       "source": "./.apm/skills/mise"
