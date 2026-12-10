@@ -606,7 +606,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:6592c6c26d6a0538e75c6c6cfe52f16b39092bdf67a417f04ac60fd14f538405
+  content_hash: sha256:378c33bf42e595ba455a610afed0893f1a00bc671465020a6066339d237ae400
 - kind: project-relative
   target: antigravity
   value: .agents/skills/taskfile
@@ -1017,7 +1017,7 @@ local_deployed_file_hashes:
   .agents/skills/skill-authoring/references/specification.md: sha256:b9079c0c10b7930e8c6a20ff2bc10cda2a3343c55185120e3f1116a1a529b220
   .agents/skills/skill-authoring/references/using-scripts.md: sha256:0ab0ecde32e3606b310d356c0dace5f8737c6ad4b7ba17c08a1ea0c5278a9159
   .agents/skills/skill-authoring/scripts/update.sh: sha256:4f078722aa5abe9a3150b4e424fa37805e8e171a5daf57bdb37824b187a58ac9
-  .agents/skills/skill-manager/SKILL.md: sha256:6592c6c26d6a0538e75c6c6cfe52f16b39092bdf67a417f04ac60fd14f538405
+  .agents/skills/skill-manager/SKILL.md: sha256:378c33bf42e595ba455a610afed0893f1a00bc671465020a6066339d237ae400
   .agents/skills/taskfile/SKILL.md: sha256:f2c4ebe37b5ae02cb1aee5af6a2ae6ea2c9ebdca175abd4b7241a34c57ad2f9c
   .agents/skills/taskfile/assets/Taskfile.local.yml: sha256:00af955644b30c9b7935ecdb38296432d06e04e74d64e5b2f6b14292836d705e
   .agents/skills/taskfile/assets/watch-ci.sh: sha256:74cf8c98b33290025813231fe16c5676babce3c030506ecea56e65e7527a6bb6

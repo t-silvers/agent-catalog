@@ -24,6 +24,7 @@ Prefer `plugins/` meta-bundles over listing individual skills one by one, keepin
 
 - **Core, Roles & Docs:** `dev-baseline` (`mise`, `taskfile`, `test-and-ci-scoping`), `astral` (`astral-uv`, `astral-ty`), `roles` (`architect`, `builder`, `simplifier`, `critic`, `verifier`), `docs` (`technical-docs`, `getsentry-agents-md`), `oss-docs` (`technical-docs`, `oss-community-docs`, `getsentry-agents-md`).
 - **Data & Containers:** `dbt` (4), `dbt-platform` (5), `docker` (4), `docker-sandboxes` (3), `docker-agent` (3).
+- **Read-Only MCP Bundles:** `dlt-mcp` (read-only `dlt-mcp[duckdb]` + `dlt` skill), `duckdb-mcp` (read-only `mcp-server-motherduck` for local DuckDB/Parquet SQL). Because these ship self-defined stdio MCPs transitively, install with `apm install --trust-transitive-mcp` (or persist consent via `apm approve <pkg>`).
 - **Formal & Science:** `lean` (4), `mathlib` (5), `scientific-literature` (7), `genomics` (15).
 - **Opt-in individual skills:** Cherry-pick standalone specialists only when needed (`bats` for shell/CLI test suites, `repo-doctor` for legacy repo retrofits, `blind-funnel-review`, `modal`, `receiving-code-review`, `colima`, `dagster-expert`).
 
