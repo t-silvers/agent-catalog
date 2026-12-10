@@ -78,6 +78,9 @@ marketplace:
     - name: dev-baseline
       description: Everyday project engineering baseline skills (mise toolchains, Go Task Taskfiles, test and CI scoping).
       source: ./plugins/dev-baseline
+    - name: dlt-mcp
+      description: Read-only OSS dlt pipeline and DuckDB schema/state inspection MCP server (paired with the dlt skill).
+      source: ./plugins/dlt-mcp
     - name: docker
       description: Core Docker authoring and safety skills (project foundations, build strategies, Compose patterns, destructive guardrails).
       source: ./plugins/docker
@@ -90,6 +93,9 @@ marketplace:
     - name: docs
       description: Curated documentation skills for personal and internal repositories (technical docs, legacy codebase reconstruction, and AGENTS.md).
       source: ./plugins/docs
+    - name: duckdb-mcp
+      description: Read-only local DuckDB and Parquet SQL inspection MCP server (motherduckdb/mcp-server-motherduck).
+      source: ./plugins/duckdb-mcp
     - name: genomics
       description: Curated AlphaGenome and human genetics database skills from google-deepmind/science-skills.
       source: ./plugins/genomics

@@ -1,0 +1,17 @@
+name: dlt-mcp
+version: 0.1.0
+description: Read-only OSS dlt pipeline and DuckDB schema/state inspection MCP server (paired with the dlt skill).
+dependencies:
+  apm:
+    - name: dlt
+      marketplace: agent-catalog
+  mcp:
+    - name: dlt
+      registry: false
+      transport: stdio
+      command: uvx
+      args:
+        - --from
+        - dlt-mcp[duckdb]
+        - dlt-mcp
+      startup_timeout_sec: 45
