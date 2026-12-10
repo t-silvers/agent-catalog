@@ -1,6 +1,6 @@
 ---
 name: repo-doctor
-description: Use when auditing or retrofitting an existing or legacy repository onto the modern mise, uv, ruff, ty, Biome, Go Task, and reusable-CI foundation. Do not use for greenfield scaffolding from project-template or routine single-feature edits in already-aligned repos.
+description: Use when auditing or retrofitting an existing or legacy repository onto the modern mise, uv, ruff, ty, Biome, Go Task, and reusable-CI foundation. Do not use for greenfield scaffolding from project-templates or routine single-feature edits in already-aligned repos.
 metadata:
   author: t-silvers
   version: "0.1.0"
