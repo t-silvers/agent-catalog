@@ -30,6 +30,16 @@ tasks:
     cmds:
       - apm install --frozen
 
+  apm:install:global:
+    desc: Install user-scope APM skills and MCPs via fnox secrets
+    cmds:
+      - fnox exec --redact -- apm install -g {{.CLI_ARGS}}
+
+  apm:update:global:
+    desc: Update user-scope APM skills and MCPs via fnox secrets
+    cmds:
+      - fnox exec --redact -- apm update -g {{.CLI_ARGS}}
+
   apm:check:
     desc: Verify APM lockfile and run APM audit
     deps: [apm:install]

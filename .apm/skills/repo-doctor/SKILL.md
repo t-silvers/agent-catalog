@@ -34,7 +34,7 @@ Determine whether the repository commits agent support (`AGENTS.md`, `apm.yml`, 
 
 Never copy `install_requires` blindly from legacy `setup.cfg`—legacy manifests routinely omit runtime dependencies or list wrong PyPI distribution names.
 
-1. Parse AST third-party imports across `src/` and `tests/` and diff against existing declarations.
+1. Parse AST third-party imports across `src/` and `tests/` and diff against existing declarations (and run `deptry .` when available to catch unused or undeclared dependencies).
 2. Map import names to actual PyPI distributions (e.g., `github` → `PyGithub`, `yaml` → `PyYAML`, `sklearn` → `scikit-learn`, `cv2` → `opencv-python`, `PIL` → `Pillow`).
 3. Put test-only imports (e.g., `pytest`, `tqdm`) in `[dependency-groups] dev`.
 
@@ -54,6 +54,7 @@ Never copy `install_requires` blindly from legacy `setup.cfg`—legacy manifests
   - Preserve established stdlib `unittest` runners (`uv run --locked python -m unittest discover -s tests -v`) rather than forcing `pytest`.
   - For repos with no `tests/` directory yet, guard `test` with Go Task `preconditions:` (`sh: test -d tests` + clear `msg:`) instead of failing with cryptic `pytest` exit code 5.
   - For repos wrapping external runtimes (`conda`/`mamba`, `Rscript`, Wolfram, Apptainer), split `task test` (`pytest -m 'not integration'`) from `task test:integration` (`pytest -m integration`).
+  - When a repo initializes or uses OpenSpec (`openspec/`), replace default `openspec init` boilerplate in `openspec/config.yaml` with real project `context:`/`rules:` and wire `openspec validate --all --strict` into `Taskfile.yml`'s `check` task.
 
 ### Step 5 — Lock, Sync & Capture Real-Venv Static Baselines
 
