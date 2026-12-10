@@ -282,7 +282,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:5a8e90b8ab0155522e08b68f80dec76bc32694d9d88b256ffba659908bb37ca4
+  content_hash: sha256:13fa28927dd24a7b990159c88d49c9b4aa9c33683d737b00ac2a59db16dd553e
 - kind: project-relative
   target: antigravity
   value: .agents/skills/mise
@@ -987,7 +987,7 @@ local_deployed_file_hashes:
   .agents/skills/blind-funnel-review/references/failure-modes-and-audit.md: sha256:f7884a46b73867abdbb47fbf1ffb5160e02d96ee2ea963997a950154577bead1
   .agents/skills/builder/SKILL.md: sha256:593756cf067a71749a25e2c9baba8bbcbde3ff406103ec02d940728fdda97d91
   .agents/skills/critic/SKILL.md: sha256:42421df3618ffe2a0ec128b6d2970e0ddd3012e7919a38878dd040d8907cd928
-  .agents/skills/dlt/SKILL.md: sha256:5a8e90b8ab0155522e08b68f80dec76bc32694d9d88b256ffba659908bb37ca4
+  .agents/skills/dlt/SKILL.md: sha256:13fa28927dd24a7b990159c88d49c9b4aa9c33683d737b00ac2a59db16dd553e
   .agents/skills/mise/SKILL.md: sha256:68386ccec7c9092dc115ca5d3c7d9017126d9f4218966e9ad9e100d25756e76e
   .agents/skills/mise/assets/scaffolds/python: sha256:9f87c1ef7fdefaf92d30a9a3748d49e6b2c10487e520bf239b6f8734081692ad
   .agents/skills/mise/references/agents.md: sha256:b3bc5986aa81140d93d349f6165de9f164290c4b6a8e9f828782ff67ce6827d3
