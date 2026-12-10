@@ -1,7 +1,7 @@
 ---
 name: dlt
 description: Use when building, refactoring, or debugging Python extract-load pipelines with OSS dlt (sources, resources, transformers, DuckDB/DuckLake/SQL/filesystem destinations). Do not use for dbt SQL transforms or general non-dlt scripts.
-compatibility: Requires Python with `dlt` installed (optional `plumb` for static/GC checks).
+compatibility: Requires Python with `dlt` installed.
 metadata:
   author: t-silvers
   version: "0.1.0"
@@ -24,6 +24,6 @@ Write idiomatic, config-driven OSS `dlt` extract-load pipelines with zero unnece
 
 - **Destination-agnostic inspection (`pipeline.dataset()`):** Never import raw destination drivers (`duckdb`, `psycopg`, etc.) for validation or inspection—always attach via `p = dlt.attach(pipeline_name=...)` and inspect `ds = p.dataset()` (`ds.tables`, `ds.row_counts().fetchall()`, `ds["<table>"].limit(5).fetchall()` or `.arrow()`), plus `p.default_schema.to_pretty_yaml()` and `p.state`.
 - **Stage-isolated debugging:** On any failure or stall, inspect `p.last_trace` first to isolate `extract` vs. `normalize` vs. `load`. For slow or memory-heavy runs, enable `dlt.progress.log(dump_system_stats=False)` (or install `psutil` for CPU/RAM stats).
-- **Quick shell triage:** `task info`, `task abort`, `task clean:dev` (prefix with `mise -E dev exec --` to inspect/abort dev), `dlt pipeline <name> info | trace | failed-jobs | schema`, and (when `plumb` is available) `plumb check <files...>` or `plumb dlt . --pipelines-dir "$DLT_DATA_DIR/pipelines"`.
+- **Quick shell triage:** `task info`, `task abort`, `task clean:dev` (prefix with `mise -E dev exec --` to inspect/abort dev), and `dlt pipeline <name> info | trace | failed-jobs | schema`.
 - **Adding upstream verified/core sources:** Run `dlt init --non-interactive --disable-telemetry <source> <destination>` (with `--eject` for editable core sources), then remove any generated `requirements.txt` and protect `.gitignore`.
 - **Execution rule:** Inside `Taskfile.yml` and activated shells, call bare `python` / `dlt` / `pydoc`; in non-interactive agent shells, prefix with `mise exec --` so both `mise.toml` `[env]` and `.venv` load together.
