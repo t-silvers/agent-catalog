@@ -1,5 +1,5 @@
 {
-  "name": "agent-skills",
+  "name": "agent-catalog",
   "description": "Project-scoped agent skills",
   "owner": {
     "name": "t-silvers"
@@ -57,7 +57,7 @@
     },
     {
       "name": "skill-authoring",
-      "description": "Create, update, and review skills in the agent-skills catalog.",
+      "description": "Create, update, and review skills in the agent-catalog.",
       "source": "./.apm/skills/skill-authoring"
     },
     {

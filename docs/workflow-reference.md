@@ -4,15 +4,15 @@
 
 ## Local preview and registration
 
-For normal project installs, declare `source: t-silvers/agent-skills` in the project's `apm.yml` so APM locks portable Git revisions from `marketplace.json`.
+For normal project installs, declare `source: t-silvers/agent-catalog` in the project's `apm.yml` so APM locks portable Git revisions from `marketplace.json`.
 
-To test unreleased local edits from this checkout before pushing, declare a temporary `marketplaces:` entry in a scratch project's `apm.yml` pointing at this checkout's local `./apm.yml` (or use a throwaway alias—never overwrite your global `agent-skills` alias in `~/.apm/marketplaces.json` with a local `file://` path).
+To test unreleased local edits from this checkout before pushing, declare a temporary `marketplaces:` entry in a scratch project's `apm.yml` pointing at this checkout's local `./apm.yml` (or use a throwaway alias—never overwrite your global `agent-catalog` alias in `~/.apm/marketplaces.json` with a local `file://` path).
 
-When a project omits `marketplaces`, APM falls back to your user-level `~/.apm/marketplaces.json` (which should remain pointed at `t-silvers/agent-skills`). When a project declares `agent-skills` explicitly, that declaration takes precedence.
+When a project omits `marketplaces`, APM falls back to your user-level `~/.apm/marketplaces.json` (which should remain pointed at `t-silvers/agent-catalog`). When a project declares `agent-catalog` explicitly, that declaration takes precedence.
 
 ## Checking and refreshing consumer repos
 
-- **Local consumer refresh:** Inside any consumer repo, run `apm update --dry-run` to preview updates or `apm update <pkg>@agent-skills` / `apm update --yes` to update locked packages deliberately. Keeping skill lock refreshes intentional prevents unreviewed prompt drift across active projects or eval baselines.
+- **Local consumer refresh:** Inside any consumer repo, run `apm update --dry-run` to preview updates or `apm update <pkg>@agent-catalog` / `apm update --yes` to update locked packages deliberately. Keeping skill lock refreshes intentional prevents unreviewed prompt drift across active projects or eval baselines.
 - **Deterministic local & sandbox restores:** Run `apm install --frozen` and `apm audit --ci` in fresh clones. For isolated sandboxes or benchmark environments, materialize a locked bundle into a target root before dropping network egress:
 
 ```sh
@@ -25,8 +25,8 @@ apm install --root <sandbox-dir> --frozen
 
 ## User vs project scopes
 
-- **Global control plane (`skill-manager`):** Keep `~/.apm/marketplaces.json` pointing to `t-silvers/agent-skills` (not a local `file://` path) and restrict `~/.apm/apm.yml` to global control-plane skills (`skill-manager`). Never install `roles` or domain bundles globally via APM—if you want portable role skills globally, wire them via harness-level skill directories/configuration rather than `~/.apm/apm.yml`.
-- **GUI plugins vs. APM catalog:** Keep hosted or OAuth MCP integrations in your GUI harness plugins. Manage reusable domain skills and `plugins/` meta-bundles per project through `agent-skills` so unrelated skills do not bloat global context.
+- **Global control plane (`skill-manager`):** Keep `~/.apm/marketplaces.json` pointing to `t-silvers/agent-catalog` (not a local `file://` path) and restrict `~/.apm/apm.yml` to global control-plane skills (`skill-manager`). Never install `roles` or domain bundles globally via APM—if you want portable role skills globally, wire them via harness-level skill directories/configuration rather than `~/.apm/apm.yml`.
+- **GUI plugins vs. APM catalog:** Keep hosted or OAuth MCP integrations in your GUI harness plugins. Manage reusable domain skills and `plugins/` meta-bundles per project through `agent-catalog` so unrelated skills do not bloat global context.
 - **Promoting local skills & exporting patches:** Use native `apm export-patch` to export edits made to cataloged skills in a consumer project; copy a proven repo-local skill into `.apm/skills/<name>/`, register it in `apm.yml`, and run `task pack` (`apm pack --force`).
 - **APM guide (`apm-usage` skill + `apm-expert` agent):** Keep `microsoft/apm/packages/apm-guide#v0.39.2` project-scoped under `devDependencies.apm` rather than installing it in `~/.apm/apm.yml`.
 - **OpenSpec workflows:** Store your global profile in `~/.config/openspec/config.json` (`openspec config profile`). Run `openspec init --tools <harness> --scope global` for user-wide OpenSpec skills, or `--scope project` in shared repos—keep OpenSpec CLI as the sole installer for `openspec-*` skills so `openspec update` never conflicts with `apm.lock.yaml`.
@@ -34,7 +34,7 @@ apm install --root <sandbox-dir> --frozen
 
 ## Curated meta-bundles and two-layer installs
 
-- **Consumer `agent-skills` alias requirement:** Meta-bundles under `plugins/<bundle>/apm.yml` (such as `scientific-literature` and `genomics`) contain no `SKILL.md` or `.apm/` hooks and reference cataloged public skills via `marketplace: agent-skills` without duplicating commit SHAs. Any project installing a meta-bundle must declare this catalog under the alias `agent-skills` in its `apm.yml` `marketplaces:` block (`source: t-silvers/agent-skills`).
+- **Consumer `agent-catalog` alias requirement:** Meta-bundles under `plugins/<bundle>/apm.yml` (such as `scientific-literature` and `genomics`) contain no `SKILL.md` or `.apm/` hooks and reference cataloged public skills via `marketplace: agent-catalog` without duplicating commit SHAs. Any project installing a meta-bundle must declare this catalog under the alias `agent-catalog` in its `apm.yml` `marketplaces:` block (`source: t-silvers/agent-catalog`).
 - **Two-layer public + private installs:** Keep `plugins/` and `marketplace.json` strictly public-safe and hook-free so multi-target installs materialize cleanly under `.agents/skills/`. Consume private org or tool packages directly in the consuming project's `apm.yml` via authenticated Git subdirectory pins or local paths with zero embedded tokens.
 - **Upstream curation and runtime notes:** See [upstream-notes.md](upstream-notes.md) for intentional upstream exclusions, overlapping skill guidance, MCP boundaries, and runtime prerequisites (including `science-*` environment variables and Dagster notes).
 

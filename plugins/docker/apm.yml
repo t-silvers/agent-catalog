@@ -4,10 +4,10 @@ description: Core Docker authoring and safety skills (project foundations, build
 dependencies:
   apm:
     - name: docker-project-foundations
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: docker-build-strategies
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: docker-compose-patterns
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: docker-destructive-guardrails
-      marketplace: agent-skills
+      marketplace: agent-catalog

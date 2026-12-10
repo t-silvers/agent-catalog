@@ -4,12 +4,12 @@ description: Mathlib and upstream Lean contribution skills (build, PR workflow, 
 dependencies:
   apm:
     - name: mathlib-build
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: mathlib-pr
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: mathlib-review
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: lean-pr
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: lean-nightly-testing
-      marketplace: agent-skills
+      marketplace: agent-catalog

@@ -4,8 +4,8 @@ description: Docker Agent workflow skills (configuration, local execution, deplo
 dependencies:
   apm:
     - name: docker-agent-config
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: docker-agent-run
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: docker-agent-deploy
-      marketplace: agent-skills
+      marketplace: agent-catalog

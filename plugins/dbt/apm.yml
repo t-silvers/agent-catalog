@@ -4,10 +4,10 @@ description: Core dbt analytics engineering workflow skills (modeling, unit test
 dependencies:
   apm:
     - name: using-dbt-for-analytics-engineering
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: adding-dbt-unit-test
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: running-dbt-commands
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: maintaining-dbt-documentation
-      marketplace: agent-skills
+      marketplace: agent-catalog

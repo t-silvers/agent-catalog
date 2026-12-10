@@ -1,10 +1,10 @@
-# agent-skills
+# agent-catalog
 
-Public [APM](https://github.com/microsoft/apm) catalog for authored [Agent Skills](https://agentskills.io) and reviewed upstream skills (`t-silvers/agent-skills`, MIT licensed; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+Public [APM](https://github.com/microsoft/apm) catalog for authored [Agent Skills](https://agentskills.io) and reviewed upstream skills (`t-silvers/agent-catalog`, MIT licensed; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 ## Catalog flow
 
-All reusable skills—whether custom or public—pass through this catalog before reaching consumer projects. Never drop unreviewed upstream GitHub skill URLs directly into a project's `apm.yml`; review and pin them here first so every downstream project consumes a vetted, locked marketplace entry. Curated domain groups live under `plugins/<bundle>/apm.yml` as public-only, hook-free, target-agnostic meta-bundles that reference cataloged skills by `{ name, marketplace: agent-skills }` without duplicating commit SHAs. Single-repo domain skills live directly inside that project and graduate into `.apm/skills/` only if reused.
+All reusable skills—whether custom or public—pass through this catalog before reaching consumer projects. Never drop unreviewed upstream GitHub skill URLs directly into a project's `apm.yml`; review and pin them here first so every downstream project consumes a vetted, locked marketplace entry. Curated domain groups live under `plugins/<bundle>/apm.yml` as public-only, hook-free, target-agnostic meta-bundles that reference cataloged skills by `{ name, marketplace: agent-catalog }` without duplicating commit SHAs. Single-repo domain skills live directly inside that project and graduate into `.apm/skills/` only if reused.
 
 ```mermaid
 flowchart LR
@@ -13,7 +13,7 @@ flowchart LR
   bundles["Curated meta-bundles (plugins/*/apm.yml)"]
   manifest["Catalog apm.yml"]
   index["marketplace.json (task pack)"]
-  proj["Project apm.yml (marketplace: agent-skills)"]
+  proj["Project apm.yml (marketplace: agent-catalog)"]
   deployed["apm.lock.yaml + .agents/skills/"]
   local["Project-specific skills (single-repo domain)"]
 
@@ -50,7 +50,7 @@ flowchart LR
 
 ## Equip a project with skills
 
-In your target project's root, declare this GitHub repository as a marketplace under the alias `agent-skills` in `apm.yml` and list `plugins/` meta-bundles (`dev-baseline`, `astral`, `dbt`, `dbt-platform`, `docker`, `docker-sandboxes`, `docker-agent`, `lean`, `mathlib`, `docs`, `oss-docs`, `roles`, `scientific-literature`, `genomics`) or individual skills, then run bare `apm install`. Avoid positional `apm install <pkg>@agent-skills` (APM `v0.39.2` omits `marketplaces:` and writes raw or `file://` URLs into `apm.yml`). APM reads the committed `marketplace.json`, resolves bundle members transitively, and locks exact Git revisions so `apm install --frozen` works on any machine or sandbox—even after you continue editing this catalog.
+In your target project's root, declare this GitHub repository as a marketplace under the alias `agent-catalog` in `apm.yml` and list `plugins/` meta-bundles (`dev-baseline`, `astral`, `dbt`, `dbt-platform`, `docker`, `docker-sandboxes`, `docker-agent`, `lean`, `mathlib`, `docs`, `oss-docs`, `roles`, `scientific-literature`, `genomics`) or individual skills, then run bare `apm install`. Avoid positional `apm install <pkg>@agent-catalog` (APM `v0.39.2` omits `marketplaces:` and writes raw or `file://` URLs into `apm.yml`). APM reads the committed `marketplace.json`, resolves bundle members transitively, and locks exact Git revisions so `apm install --frozen` works on any machine or sandbox—even after you continue editing this catalog.
 
 ```yaml
 name: my-project
@@ -58,23 +58,23 @@ version: 0.1.0
 # Adjust targets to match your coding-agent harnesses
 targets: [antigravity, codex]
 marketplaces:
-  - name: agent-skills
-    source: t-silvers/agent-skills
+  - name: agent-catalog
+    source: t-silvers/agent-catalog
 dependencies:
   apm:
     # Install stack/domain bundles scoped to this repository:
-    - { name: dev-baseline, marketplace: agent-skills }
-    - { name: astral, marketplace: agent-skills }
+    - { name: dev-baseline, marketplace: agent-catalog }
+    - { name: astral, marketplace: agent-catalog }
     # Other bundles: dbt, dbt-platform, docker, docker-sandboxes, docker-agent,
     # lean, mathlib, docs, oss-docs, roles, scientific-literature, genomics.
     # Or cherry-pick standalone skills:
-    # - { name: modal, marketplace: agent-skills }
+    # - { name: modal, marketplace: agent-catalog }
 ```
 
 ### Public catalog vs. private packages & GUI plugins
 
 - **Two-layer project installs (public catalog + private packages):** `plugins/` and `marketplace.json` remain strictly public-safe and hook-free—never publish private repository URLs, tokens, or sibling local paths in `plugins/` or `marketplace.json`. When a project also consumes private org or tool packages, declare those separately in the consuming project's `apm.yml` via authenticated direct Git subdirectory pins (or local paths) with zero embedded tokens.
-- **GUI harness plugins vs. `agent-skills` catalog:** Reserve global GUI harness plugins for hosted or OAuth MCP integrations. Manage reusable domain skills and `plugins/` meta-bundles per project through `agent-skills` so `.agents/skills/` stays shared across harnesses without bloating unrelated sessions.
+- **GUI harness plugins vs. `agent-catalog` catalog:** Reserve global GUI harness plugins for hosted or OAuth MCP integrations. Manage reusable domain skills and `plugins/` meta-bundles per project through `agent-catalog` so `.agents/skills/` stays shared across harnesses without bloating unrelated sessions.
 
 Install from your project root, then commit `apm.yml`, `apm.lock.yaml`, and `.gitignore`:
 
@@ -154,7 +154,7 @@ task apm:check
 
 ### Invariants
 
-- Keep `t-silvers/agent-skills`, `plugins/`, and `marketplace.json` strictly public-safe and hook-free (no private repo URLs, personal filesystem paths, or tokens).
+- Keep `t-silvers/agent-catalog`, `plugins/`, and `marketplace.json` strictly public-safe and hook-free (no private repo URLs, personal filesystem paths, or tokens).
 - Never place `apm.yml` inside `.apm/skills/<name>/` or `SKILL.md` inside `plugins/<bundle>/`.
 - Keep `.apm/` and `openspec/` excluded from `biome.json` so frontmatter Markdown is never reformatted.
 - Preserve upstream license/copyright attributions in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) whenever vendoring third-party documentation or skills.

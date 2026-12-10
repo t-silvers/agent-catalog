@@ -4,8 +4,8 @@ description: Curated documentation and OSS community-health skills for public op
 dependencies:
   apm:
     - name: getsentry-agents-md
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: oss-community-docs
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: technical-docs
-      marketplace: agent-skills
+      marketplace: agent-catalog

@@ -4,16 +4,16 @@ description: Curated scientific literature, clinical trials, and FDA skills from
 dependencies:
   apm:
     - name: science-clinical-trials-database
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: science-literature-search-arxiv
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: science-literature-search-biorxiv
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: science-literature-search-europepmc
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: science-literature-search-openalex
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: science-openfda-database
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: science-pubmed-database
-      marketplace: agent-skills
+      marketplace: agent-catalog

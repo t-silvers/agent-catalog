@@ -4,8 +4,8 @@ description: Docker Sandboxes workflow skills (lifecycle, network credentials, s
 dependencies:
   apm:
     - name: docker-sandboxes-lifecycle
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: docker-sandboxes-network-credentials
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: docker-sandboxes-create-kit-v3
-      marketplace: agent-skills
+      marketplace: agent-catalog

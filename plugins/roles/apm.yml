@@ -4,12 +4,12 @@ description: Canonical portable agent roles (architect, builder, simplifier, cri
 dependencies:
   apm:
     - name: architect
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: builder
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: simplifier
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: critic
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: verifier
-      marketplace: agent-skills
+      marketplace: agent-catalog

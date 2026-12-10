@@ -4,8 +4,8 @@ description: Everyday project engineering baseline skills (mise toolchains, Go T
 dependencies:
   apm:
     - name: mise
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: taskfile
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: test-and-ci-scoping
-      marketplace: agent-skills
+      marketplace: agent-catalog

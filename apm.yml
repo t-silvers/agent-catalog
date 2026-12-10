@@ -1,6 +1,6 @@
-name: agent-skills
+name: agent-catalog
 version: 0.1.0
-description: Public APM catalog for authored and reviewed Agent Skills
+description: Public APM catalog for authored and reviewed Agent Skills and declarative MCP bundles
 author: t-silvers
 license: MIT
 targets:
@@ -49,7 +49,7 @@ marketplace:
       description: Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.
       source: ./.apm/skills/simplifier
     - name: skill-authoring
-      description: Create, update, and review skills in the agent-skills catalog.
+      description: Create, update, and review skills in the agent-catalog.
       source: ./.apm/skills/skill-authoring
     - name: skill-manager
       description: Equip consumer repos declaratively via apm.yml, coarse meta-bundles, and apm export-patch.

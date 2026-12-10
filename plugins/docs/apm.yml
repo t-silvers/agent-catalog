@@ -4,6 +4,6 @@ description: Curated documentation skills for personal and internal repositories
 dependencies:
   apm:
     - name: getsentry-agents-md
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: technical-docs
-      marketplace: agent-skills
+      marketplace: agent-catalog

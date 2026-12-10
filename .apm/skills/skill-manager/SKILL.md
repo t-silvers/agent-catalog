@@ -1,6 +1,6 @@
 ---
 name: skill-manager
-description: Use when equipping a consumer project with APM skills or meta-bundles from t-silvers/agent-skills, editing project apm.yml, running apm install/update/audit/export-patch, or graduating a repo-local skill into the catalog. Do not use for authoring, reviewing, or evaluating skills inside agent-skills itself.
+description: Use when equipping a consumer project with APM skills or meta-bundles from t-silvers/agent-catalog, editing project apm.yml, running apm install/update/audit/export-patch, or graduating a repo-local skill into the catalog. Do not use for authoring, reviewing, or evaluating skills inside agent-catalog itself.
 metadata:
   author: t-silvers
   version: "0.3.0"
@@ -8,13 +8,13 @@ metadata:
 
 # Skill Manager (APM Consumer Workflow)
 
-Equip consumer repositories with vetted skills and meta-bundles from `t-silvers/agent-skills` declaratively, keeping lockfiles portable and project context scoped to the repository's actual stack.
+Equip consumer repositories with vetted skills and meta-bundles from `t-silvers/agent-catalog` declaratively, keeping lockfiles portable and project context scoped to the repository's actual stack.
 
 ## Declarative Project Installs
 
-1. **Edit `apm.yml` directly**, declaring your harness `targets:` (e.g., `[antigravity, codex]`), the `agent-skills` marketplace (`source: t-silvers/agent-skills`), and `dependencies.apm` entries as `{ name: <skill-or-bundle>, marketplace: agent-skills }`.
+1. **Edit `apm.yml` directly**, declaring your harness `targets:` (e.g., `[antigravity, codex]`), the `agent-catalog` marketplace (`source: t-silvers/agent-catalog`), and `dependencies.apm` entries as `{ name: <skill-or-bundle>, marketplace: agent-catalog }`.
 2. **Run bare `apm install`** in the project root, then commit `apm.yml` and `apm.lock.yaml`. (An info notice about unpinned marketplace bundles in `apm.yml` is expected—exact commit SHAs are locked in `apm.lock.yaml` so `apm install --frozen` remains deterministic while `apm update` works cleanly.)
-3. **Never run positional `apm install <pkg>@agent-skills`:** APM `v0.39.2` omits `marketplaces:` and writes resolved raw or machine-local `file://` URLs into `apm.yml`, breaking fresh clones and sandboxes.
+3. **Never run positional `apm install <pkg>@agent-catalog`:** APM `v0.39.2` omits `marketplaces:` and writes resolved raw or machine-local `file://` URLs into `apm.yml`, breaking fresh clones and sandboxes.
 4. **Restore and verify deterministically:** Use `apm install --frozen` and `apm audit --ci` in fresh clones (or `apm install --root <dir> --frozen` for isolated sandboxes/evals). Before refreshing after a catalog removal, run `apm prune` before `apm update --yes`.
 5. **Never bypass APM or mutate `.agents/skills/`:** Do not drop unreviewed public GitHub skill URLs into project `apm.yml` or run tool-native skill installers/updaters (`npx skills add`, `modal skills update`, etc.) inside an APM-managed repository—they drift against `apm.lock.yaml` and break `apm audit --ci`; refresh via `apm update` instead unless the user explicitly overrides this rule.
 
@@ -36,5 +36,5 @@ Prefer `plugins/` meta-bundles over listing individual skills one by one, keepin
 ## Local Patches, Graduation & Handoffs
 
 - **Export edits to cataloged skills:** Run `apm export-patch` from the project root instead of maintaining ad-hoc edits inside `.agents/skills/`.
-- **Graduate a proven repo-local skill:** Copy the validated skill directory into `<agent-skills>/.apm/skills/<name>/`, add it to `agent-skills/apm.yml` under `marketplace.packages`, and run `apm pack --force` (`task pack`).
-- **Author, review, or vet upstream skills inside `agent-skills`:** Follow `skill-authoring` when available; otherwise follow `agent-skills/README.md`.
+- **Graduate a proven repo-local skill:** Copy the validated skill directory into `<agent-catalog>/.apm/skills/<name>/`, add it to `agent-catalog/apm.yml` under `marketplace.packages`, and run `apm pack --force` (`task pack`).
+- **Author, review, or vet upstream skills inside `agent-catalog`:** Follow `skill-authoring` when available; otherwise follow `agent-catalog/README.md`.

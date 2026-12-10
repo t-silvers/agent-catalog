@@ -40,4 +40,4 @@ Skills that track external docs SHALL keep any bundled `scripts/update.sh` scrip
 #### Scenario: Consumer project asks to add a public upstream skill
 
 - **WHEN** an agent is asked to add an existing public skill to a consumer project
-- **THEN** it checks `agent-skills` first, vets and catalogs the upstream skill in `agent-skills/apm.yml` (40-char commit SHA, SPDX `license`, publisher-prefixed name if generic) plus `task pack`, and equips the project from `marketplace: agent-skills` rather than adding an unreviewed URL directly.
+- **THEN** it checks `agent-catalog` first, vets and catalogs the upstream skill in `agent-catalog/apm.yml` (40-char commit SHA, SPDX `license`, publisher-prefixed name if generic) plus `task pack`, and equips the project from `marketplace: agent-catalog` rather than adding an unreviewed URL directly.

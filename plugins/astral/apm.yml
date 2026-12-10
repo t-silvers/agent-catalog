@@ -4,6 +4,6 @@ description: Astral Python toolchain skills (uv package/project management and t
 dependencies:
   apm:
     - name: astral-uv
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: astral-ty
-      marketplace: agent-skills
+      marketplace: agent-catalog

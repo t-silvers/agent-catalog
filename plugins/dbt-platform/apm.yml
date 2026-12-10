@@ -4,12 +4,12 @@ description: dbt platform and operations skills (semantic layer, MCP server, inf
 dependencies:
   apm:
     - name: building-dbt-semantic-layer
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: configuring-dbt-mcp-server
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: querying-the-dbt-information-schema
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: troubleshooting-dbt-job-errors
-      marketplace: agent-skills
+      marketplace: agent-catalog
     - name: using-dbt-state
-      marketplace: agent-skills
+      marketplace: agent-catalog
