@@ -33,6 +33,12 @@ marketplace:
     - name: critic
       description: Perform independent, strictly read-only adversarial review of diffs, formal proofs, notebooks, or reports with line-anchored blocking findings.
       source: ./.apm/skills/critic
+    - name: dagster
+      description: Author and validate thin, deterministic Dagster asset graphs, dagster-dbt integrations, and dg.Config schemas.
+      source: ./.apm/skills/dagster
+    - name: dbt-duckdb
+      description: Build portable dbt-duckdb staging and mart layers over DuckDB, DuckLake (persisted catalog), and MotherDuck.
+      source: ./.apm/skills/dbt-duckdb
     - name: dlt
       description: Build, refactor, and debug idiomatic OSS dlt extract-load pipelines with mise environments and GC hygiene.
       source: ./.apm/skills/dlt
