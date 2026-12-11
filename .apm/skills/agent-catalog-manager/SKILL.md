@@ -1,6 +1,6 @@
 ---
 name: agent-catalog-manager
-description: Use when equipping a consumer project or user scope with APM skills, meta-bundles, MCP servers, or bundled workflows from t-silvers/agent-catalog, editing apm.yml, running apm install/update/audit/export-patch (with fnox for secret-backed MCPs), or graduating a repo-local skill/workflow into the catalog. Do not use for authoring, reviewing, or evaluating skills inside agent-catalog itself.
+description: Use when equipping a consumer project or user scope with APM skills, meta-bundles, or MCP servers from t-silvers/agent-catalog, editing apm.yml, running apm install/update/audit/export-patch (with fnox for secret-backed MCPs), or graduating a repo-local skill into the catalog. Do not use for authoring, reviewing, or evaluating skills inside agent-catalog itself.
 metadata:
   author: t-silvers
   version: "0.4.0"
@@ -8,7 +8,7 @@ metadata:
 
 # Agent Catalog Manager (APM Consumer Workflow)
 
-Equip consumer repositories—and, when explicitly approved, user scope—with vetted skills, meta-bundles, declarative MCP servers, and bundled agent workflows from `t-silvers/agent-catalog`, keeping lockfiles portable and context scoped to the repository's actual stack.
+Equip consumer repositories—and, when explicitly approved, user scope—with vetted skills, meta-bundles, and declarative MCP servers from `t-silvers/agent-catalog`, keeping lockfiles portable and context scoped to the repository's actual stack.
 
 ## Declarative Project Installs (Skills, Bundles, & MCPs)
 
@@ -20,7 +20,7 @@ Equip consumer repositories—and, when explicitly approved, user scope—with v
 4. **Restore and verify deterministically:** Use `apm install --frozen` (adding `--trust-transitive-mcp` if the repo declares transitive MCP bundles) and `apm audit --ci` in fresh clones (or `apm install --root <dir> --frozen` for isolated sandboxes/evals). Before refreshing after a catalog removal or rename, run `apm prune` before `apm update --yes`.
 5. **Never bypass APM or mutate `.agents/skills/`:** Do not drop unreviewed public GitHub skill URLs into project `apm.yml` or run tool-native skill installers/updaters (`npx skills add`, `modal skills update`, etc.) inside an APM-managed repository—they drift against `apm.lock.yaml` and break `apm audit --ci`; refresh via `apm update` instead unless the user explicitly overrides this rule.
 
-## Stack, MCP, & Workflow Catalog
+## Stack & MCP Catalog
 
 Prefer `plugins/` meta-bundles over listing individual skills one by one, keeping installed skills and MCPs scoped to the repository's actual stack and domain:
 
@@ -34,16 +34,16 @@ Prefer `plugins/` meta-bundles over listing individual skills one by one, keepin
   - Resolve secrets at install time with `fnox exec --redact -- apm install -g` (or `task apm:install:global` in `agent-catalog`).
   - If Codex reports a conflicting native MCP connection in `~/.codex/config.toml`, remove or rename the manual entry first—APM's `--force` intentionally never overwrites pre-existing native user connections.
 - **Formal & Science:** `lean` (4), `mathlib` (5), `scientific-literature` (7), `genomics` (15).
-- **Opt-in individual skills & bundled workflows:** Cherry-pick standalone specialists only when needed (`dlt`, `dbt-duckdb`, `dagster`, `phased-refactor` [bundles `assets/workflow.lobster` + `assets/workflow.prose.md`], `bats`, `repo-doctor`, `blind-funnel-review`, `modal`, `receiving-code-review`, `colima`, `dagster-expert`).
+- **Opt-in individual skills:** Cherry-pick standalone specialists only when needed (`dlt`, `dbt-duckdb`, `dagster`, `bats`, `repo-doctor`, `blind-funnel-review`, `modal`, `receiving-code-review`, `colima`, `dagster-expert`).
 
 ## Global Scope & Zero Duplicate Roles
 
-- Keep `~/.apm/apm.yml` restricted to global control-plane skills (`agent-catalog-manager`, optionally `phased-refactor`) and shared read-only registry MCPs (such as `io.github.upstash/context7`).
+- Keep `~/.apm/apm.yml` restricted to global control-plane skills (`agent-catalog-manager`) and shared read-only registry MCPs (such as `io.github.upstash/context7`).
 - **Never install `roles` or domain bundles globally via APM:** keep domain bundles project-scoped so unrelated sessions stay focused; reserve GUI harness plugins for hosted/OAuth MCP integrations.
 - Treat `~/.apm/` and `~/.config/` as read-only unless the user explicitly consents before any global edit.
 
 ## Local Patches, Graduation & Handoffs
 
 - **Export edits to cataloged skills:** Run `apm export-patch` from the project root instead of maintaining ad-hoc edits inside `.agents/skills/`.
-- **Graduate a proven repo-local skill or workflow:** Copy the validated skill directory (including any `assets/`, `references/`, or `scripts/`) into `<agent-catalog>/.apm/skills/<name>/`, add it to `agent-catalog/apm.yml` under `marketplace.packages`, and run `apm pack --force` (`task pack`).
+- **Graduate a proven repo-local skill:** Copy the validated skill directory (including any `assets/`, `references/`, or `scripts/`) into `<agent-catalog>/.apm/skills/<name>/`, add it to `agent-catalog/apm.yml` under `marketplace.packages`, and run `apm pack --force` (`task pack`).
 - **Author, review, or vet upstream skills inside `agent-catalog`:** Follow `skill-authoring` when available; otherwise follow `agent-catalog/README.md`.

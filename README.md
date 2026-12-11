@@ -31,7 +31,7 @@ flowchart LR
 
 | Skill                                                               | Purpose                                                                                                                                    |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| [agent-catalog-manager](.apm/skills/agent-catalog-manager/SKILL.md) | Equip consumer repos and user scope declaratively with skills, meta-bundles, MCPs (`fnox`), and bundled workflows.                         |
+| [agent-catalog-manager](.apm/skills/agent-catalog-manager/SKILL.md) | Equip consumer repos and user scope declaratively with skills, meta-bundles, and MCPs (`fnox`).                                            |
 | [architect](.apm/skills/architect/SKILL.md)                         | Decompose open-ended features, boundaries, and migrations into read-only implementation contracts before editing code.                     |
 | [bats](.apm/skills/bats/SKILL.md)                                   | Write, review, and lint modern `bats-core` shell and CLI test suites with `shellcheck` and `shfmt -ln bats`.                               |
 | [blind-funnel-review](.apm/skills/blind-funnel-review/SKILL.md)     | Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.        |
@@ -42,7 +42,6 @@ flowchart LR
 | [dlt](.apm/skills/dlt/SKILL.md)                                     | Build, refactor, and debug idiomatic OSS `dlt` extract-load pipelines with `mise` environments and GC hygiene.                             |
 | [mise](.apm/skills/mise/SKILL.md)                                   | Configure tools, versions, and environment variables with `mise`.                                                                          |
 | [oss-community-docs](.apm/skills/oss-community-docs/SKILL.md)       | Author and audit public open-source community, governance, and repository health files.                                                    |
-| [phased-refactor](.apm/skills/phased-refactor/SKILL.md)             | Orchestrate cold-start Lobster + OpenProse + Codex phased refactors with Beads preflight, Tier-3 pauses, and a read-only diff Critic.      |
 | [repo-doctor](.apm/skills/repo-doctor/SKILL.md)                     | Audit and retrofit existing or legacy repositories onto the modern `mise`, `uv`, `ruff`, `ty`, Biome, Go Task, and reusable-CI foundation. |
 | [simplifier](.apm/skills/simplifier/SKILL.md)                       | Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.                            |
 | [skill-authoring](.apm/skills/skill-authoring/SKILL.md)             | Author, review, and catalog skills in this repository.                                                                                     |

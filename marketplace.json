@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "agent-catalog-manager",
-      "description": "Equip consumer repos and user scope declaratively with skills, meta-bundles, MCP servers (with fnox), and bundled workflows from agent-catalog.",
+      "description": "Equip consumer repos and user scope declaratively with skills, meta-bundles, and MCP servers (with fnox) from agent-catalog.",
       "source": "./.apm/skills/agent-catalog-manager"
     },
     {
@@ -59,11 +59,6 @@
       "name": "oss-community-docs",
       "description": "Author and audit public open-source community, governance, and repository health files.",
       "source": "./.apm/skills/oss-community-docs"
-    },
-    {
-      "name": "phased-refactor",
-      "description": "Run deterministic cold-start phased brownfield refactors using Lobster (workflow.lobster) and OpenProse (workflow.prose.md) with Codex, Beads handoffs, Tier-3 approval gates, and a read-only diff Critic.",
-      "source": "./.apm/skills/phased-refactor"
     },
     {
       "name": "repo-doctor",
