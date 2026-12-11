@@ -29,24 +29,27 @@ flowchart LR
 
 ## Authored skills (`.apm/skills/`)
 
-| Skill                                                           | Purpose                                                                                                                                    |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| [architect](.apm/skills/architect/SKILL.md)                     | Decompose open-ended features, boundaries, and migrations into read-only implementation contracts before editing code.                     |
-| [bats](.apm/skills/bats/SKILL.md)                               | Write, review, and lint modern `bats-core` shell and CLI test suites with `shellcheck` and `shfmt -ln bats`.                               |
-| [blind-funnel-review](.apm/skills/blind-funnel-review/SKILL.md) | Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.        |
-| [builder](.apm/skills/builder/SKILL.md)                         | Implement specified features, bugfixes, and migrations across code and tests without escape hatches.                                       |
-| [critic](.apm/skills/critic/SKILL.md)                           | Perform independent, strictly read-only adversarial review of diffs, formal proofs, notebooks, and reports.                                |
-| [dlt](.apm/skills/dlt/SKILL.md)                                 | Build, refactor, and debug idiomatic OSS `dlt` extract-load pipelines with `mise` environments and GC hygiene.                             |
-| [mise](.apm/skills/mise/SKILL.md)                               | Configure tools, versions, and environment variables with `mise`.                                                                          |
-| [oss-community-docs](.apm/skills/oss-community-docs/SKILL.md)   | Author and audit public open-source community, governance, and repository health files.                                                    |
-| [repo-doctor](.apm/skills/repo-doctor/SKILL.md)                 | Audit and retrofit existing or legacy repositories onto the modern `mise`, `uv`, `ruff`, `ty`, Biome, Go Task, and reusable-CI foundation. |
-| [simplifier](.apm/skills/simplifier/SKILL.md)                   | Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.                            |
-| [skill-authoring](.apm/skills/skill-authoring/SKILL.md)         | Author, review, and catalog skills in this repository.                                                                                     |
-| [skill-manager](.apm/skills/skill-manager/SKILL.md)             | Equip consumer repos declaratively via `apm.yml`, coarse meta-bundles, and `apm export-patch`.                                             |
-| [taskfile](.apm/skills/taskfile/SKILL.md)                       | Write, review, and lint Go Task `Taskfile.yml` workflows.                                                                                  |
-| [technical-docs](.apm/skills/technical-docs/SKILL.md)           | Author, structure, audit, rewrite, and reconstruct technical docs (Diátaxis, TGDP, Google style, code-first coverage ledgers).             |
-| [test-and-ci-scoping](.apm/skills/test-and-ci-scoping/SKILL.md) | Audit and harden test suites, check tiers, and CI gates.                                                                                   |
-| [verifier](.apm/skills/verifier/SKILL.md)                       | Run deterministic verification checks and empirical probes, classifying `0`/`1`/`2` receipts cleanly.                                      |
+| Skill                                                               | Purpose                                                                                                                                    |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [agent-catalog-manager](.apm/skills/agent-catalog-manager/SKILL.md) | Equip consumer repos and user scope declaratively with skills, meta-bundles, MCPs (`fnox`), and bundled workflows.                         |
+| [architect](.apm/skills/architect/SKILL.md)                         | Decompose open-ended features, boundaries, and migrations into read-only implementation contracts before editing code.                     |
+| [bats](.apm/skills/bats/SKILL.md)                                   | Write, review, and lint modern `bats-core` shell and CLI test suites with `shellcheck` and `shfmt -ln bats`.                               |
+| [blind-funnel-review](.apm/skills/blind-funnel-review/SKILL.md)     | Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.        |
+| [builder](.apm/skills/builder/SKILL.md)                             | Implement specified features, bugfixes, and migrations across code and tests without escape hatches.                                       |
+| [critic](.apm/skills/critic/SKILL.md)                               | Perform independent, strictly read-only adversarial review of diffs, formal proofs, notebooks, and reports.                                |
+| [dagster](.apm/skills/dagster/SKILL.md)                             | Author and validate thin, deterministic Dagster asset graphs, `dagster-dbt` integrations, and `dg.Config` schemas.                         |
+| [dbt-duckdb](.apm/skills/dbt-duckdb/SKILL.md)                       | Build portable `dbt-duckdb` staging and mart layers over DuckDB, DuckLake (persisted catalog), and MotherDuck.                             |
+| [dlt](.apm/skills/dlt/SKILL.md)                                     | Build, refactor, and debug idiomatic OSS `dlt` extract-load pipelines with `mise` environments and GC hygiene.                             |
+| [mise](.apm/skills/mise/SKILL.md)                                   | Configure tools, versions, and environment variables with `mise`.                                                                          |
+| [oss-community-docs](.apm/skills/oss-community-docs/SKILL.md)       | Author and audit public open-source community, governance, and repository health files.                                                    |
+| [phased-refactor](.apm/skills/phased-refactor/SKILL.md)             | Orchestrate cold-start Lobster + OpenProse + Codex phased refactors with Beads preflight, Tier-3 pauses, and a read-only diff Critic.      |
+| [repo-doctor](.apm/skills/repo-doctor/SKILL.md)                     | Audit and retrofit existing or legacy repositories onto the modern `mise`, `uv`, `ruff`, `ty`, Biome, Go Task, and reusable-CI foundation. |
+| [simplifier](.apm/skills/simplifier/SKILL.md)                       | Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.                            |
+| [skill-authoring](.apm/skills/skill-authoring/SKILL.md)             | Author, review, and catalog skills in this repository.                                                                                     |
+| [taskfile](.apm/skills/taskfile/SKILL.md)                           | Write, review, and lint Go Task `Taskfile.yml` workflows.                                                                                  |
+| [technical-docs](.apm/skills/technical-docs/SKILL.md)               | Author, structure, audit, rewrite, and reconstruct technical docs (Diátaxis, TGDP, Google style, code-first coverage ledgers).             |
+| [test-and-ci-scoping](.apm/skills/test-and-ci-scoping/SKILL.md)     | Audit and harden test suites, check tiers, and CI gates.                                                                                   |
+| [verifier](.apm/skills/verifier/SKILL.md)                           | Run deterministic verification checks and empirical probes, classifying `0`/`1`/`2` receipts cleanly.                                      |
 
 ## Equip a project with skills
 

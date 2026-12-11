@@ -6,6 +6,11 @@
   },
   "plugins": [
     {
+      "name": "agent-catalog-manager",
+      "description": "Equip consumer repos and user scope declaratively with skills, meta-bundles, MCP servers (with fnox), and bundled workflows from agent-catalog.",
+      "source": "./.apm/skills/agent-catalog-manager"
+    },
+    {
       "name": "architect",
       "description": "Decompose an open-ended feature, system boundary, module interface, or migration into a read-only implementation contract before editing code.",
       "source": "./.apm/skills/architect"
@@ -56,6 +61,11 @@
       "source": "./.apm/skills/oss-community-docs"
     },
     {
+      "name": "phased-refactor",
+      "description": "Run deterministic cold-start phased brownfield refactors using Lobster (workflow.lobster) and OpenProse (workflow.prose.md) with Codex, Beads handoffs, Tier-3 approval gates, and a read-only diff Critic.",
+      "source": "./.apm/skills/phased-refactor"
+    },
+    {
       "name": "repo-doctor",
       "description": "Audit and retrofit existing or legacy repositories onto the modern mise, uv, ruff, ty, Biome, Go Task, and reusable-CI foundation.",
       "source": "./.apm/skills/repo-doctor"
@@ -69,11 +79,6 @@
       "name": "skill-authoring",
       "description": "Create, update, and review skills in the agent-catalog.",
       "source": "./.apm/skills/skill-authoring"
-    },
-    {
-      "name": "skill-manager",
-      "description": "Equip consumer repos declaratively via apm.yml, coarse meta-bundles, and apm export-patch.",
-      "source": "./.apm/skills/skill-manager"
     },
     {
       "name": "taskfile",

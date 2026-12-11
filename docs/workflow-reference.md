@@ -25,7 +25,7 @@ apm install --root <sandbox-dir> --frozen
 
 ## User vs project scopes
 
-- **Global control plane (`skill-manager`):** Keep `~/.apm/marketplaces.json` pointing to `t-silvers/agent-catalog` (not a local `file://` path) and restrict `~/.apm/apm.yml` to global control-plane skills (`skill-manager`). Never install `roles` or domain bundles globally via APM—if you want portable role skills globally, wire them via harness-level skill directories/configuration rather than `~/.apm/apm.yml`.
+- **Global control plane (`agent-catalog-manager`):** Keep `~/.apm/marketplaces.json` pointing to `t-silvers/agent-catalog` (not a local `file://` path) and restrict `~/.apm/apm.yml` to global control-plane skills (`agent-catalog-manager`, optionally `phased-refactor`) and shared read-only registry MCPs (installed via `fnox exec --redact -- apm install -g`). Never install `roles` or domain bundles globally via APM—if you want portable role skills globally, wire them via harness-level skill directories/configuration rather than `~/.apm/apm.yml`.
 - **GUI plugins vs. APM catalog:** Keep hosted or OAuth MCP integrations in your GUI harness plugins. Manage reusable domain skills and `plugins/` meta-bundles per project through `agent-catalog` so unrelated skills do not bloat global context.
 - **Promoting local skills & exporting patches:** Use native `apm export-patch` to export edits made to cataloged skills in a consumer project; copy a proven repo-local skill into `.apm/skills/<name>/`, register it in `apm.yml`, and run `task pack` (`apm pack --force`).
 - **APM guide (`apm-usage` skill + `apm-expert` agent):** Keep `microsoft/apm/packages/apm-guide#v0.39.2` project-scoped under `devDependencies.apm` rather than installing it in `~/.apm/apm.yml`.

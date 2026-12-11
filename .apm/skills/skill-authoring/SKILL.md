@@ -17,7 +17,7 @@ All reusable skills—whether custom or public—pass through `agent-catalog` be
 
 - **GUI plugins vs. APM catalog:** Reserve global GUI harness plugins for hosted or OAuth MCP integrations. Route reusable project-scoped skills and curated `plugins/` meta-bundles through `agent-catalog` so unrelated domain skills do not bloat global context.
 - **Public catalog vs. private packages:** Keep `agent-catalog`, `plugins/`, and `marketplace.json` strictly public-safe and hook-free; declare any private org or tool packages separately in the consuming repo's `apm.yml` (authenticated Git subdirs or local paths, zero embedded tokens).
-- **Consumer equipping vs. catalog authoring:** Follow `skill-manager` for routine consumer `apm.yml` equipping and `apm export-patch`. Author repo-specific skills directly in a consumer project and graduate them into `agent-catalog/.apm/skills/<name>/` only when reused across 2+ projects. Never edit or review a deployed copy under `.agents/skills/`.
+- **Consumer equipping vs. catalog authoring:** Follow `agent-catalog-manager` for routine consumer `apm.yml` equipping (skills, bundles, MCPs) and `apm export-patch`. Author repo-specific skills directly in a consumer project and graduate them into `agent-catalog/.apm/skills/<name>/` only when reused across 2+ projects. Never edit or review a deployed copy under `.agents/skills/`.
 
 ## Authoring Discipline
 
