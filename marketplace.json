@@ -122,7 +122,7 @@
     {
       "name": "dlt-mcp",
       "description": "Read-only OSS dlt pipeline and DuckDB schema/state inspection MCP server (paired with the dlt skill).",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "./plugins/dlt-mcp"
     },
     {
@@ -148,12 +148,6 @@
       "description": "Curated documentation skills for personal and internal repositories (technical docs, legacy codebase reconstruction, and AGENTS.md).",
       "version": "0.3.0",
       "source": "./plugins/docs"
-    },
-    {
-      "name": "duckdb-mcp",
-      "description": "Read-only local DuckDB and Parquet SQL inspection MCP server (motherduckdb/mcp-server-motherduck).",
-      "version": "0.1.0",
-      "source": "./plugins/duckdb-mcp"
     },
     {
       "name": "genomics",

@@ -12,4 +12,6 @@ apm_modules/
 .task/**
 /Taskfile.local.yml
 /mise.local.toml
+mise.*.local.toml
+.miserc.local.toml
 __pycache__/

@@ -3,7 +3,7 @@ name: skill-authoring
 description: Use when creating, updating, or reviewing Agent Skills in the agent-catalog, or adding reviewed upstream skills to its APM marketplace. Do not use for routine consumer project installation or unrelated project code outside skill authoring.
 metadata:
   author: t-silvers
-  version: "0.6.0"
+  version: "0.6.1"
 ---
 
 # Skill Authoring & Catalog Workflow
@@ -13,7 +13,7 @@ Author, refine, review, and catalog Agent Skills in the `agent-catalog` reposito
 ## Single-Funnel Catalog Flow
 
 All reusable skills—whether custom or public—pass through `agent-catalog` before reaching consumer projects:
-`(custom .apm/skills/ | reviewed public skills | curated plugins/*/apm.yml meta-bundles) -> agent-catalog/apm.yml -> marketplace.json (apm pack --force) -> consumer project apm.yml (marketplace: agent-catalog) -> apm.lock.yaml + .agents/skills/`.
+`(custom .apm/skills/ | reviewed public skills | curated plugins/*/apm.yml bundles) -> agent-catalog/apm.yml -> marketplace.json (apm pack --force) -> consumer project apm.yml (marketplace: agent-catalog) -> apm.lock.yaml + .agents/skills/`.
 
 - **GUI plugins vs. APM catalog:** Reserve global GUI harness plugins for hosted or OAuth MCP integrations. Route reusable project-scoped skills and curated `plugins/` meta-bundles through `agent-catalog` so unrelated domain skills do not bloat global context.
 - **Public catalog vs. private packages:** Keep `agent-catalog`, `plugins/`, and `marketplace.json` strictly public-safe and hook-free; declare any private org or tool packages separately in the consuming repo's `apm.yml` (authenticated Git subdirs or local paths, zero embedded tokens).
@@ -46,11 +46,11 @@ For nontrivial new skills or upgrades, use the OpenSpec workflow (`openspec-expl
 3. Confirm the repository URL, subdirectory, exact **40-character commit SHA** (never a floating branch like `main`), and SPDX `license`. Use a publisher-prefixed name in `apm.yml` whenever the upstream skill name is generic (e.g., `astral-uv`).
 4. Add the entry under `marketplace.packages` in `apm.yml` with `source:`, `subdir:`, `ref:`, and `license:`, then run `task pack` (`apm pack --force`) to regenerate `marketplace.json`.
 
-## Publish a Curated Meta-Bundle (`plugins/<bundle>/apm.yml`)
+## Publish a Curated Bundle (`plugins/<bundle>/apm.yml`)
 
-Use `plugins/<bundle>/apm.yml` to group already-cataloged public skills for ergonomic one-line consumer installs—never add an `apm.yml` inside `.apm/skills/<name>/` (HYBRID skill coupling remains forbidden):
+Use `plugins/<bundle>/apm.yml` to group already-cataloged public skills (and, for `plugins/*-mcp/`, pinned read-only stdio MCP servers) for ergonomic one-line consumer installs—never add an `apm.yml` inside `.apm/skills/<name>/` (HYBRID skill coupling remains forbidden):
 
-1. Keep the bundle **pure, public-only, hook-free, and target-agnostic**: include only `name`, `version`, `description`, and `dependencies.apm` entries referencing cataloged public skills via `{ name: <skill>, marketplace: agent-catalog }` (zero duplicated commit SHAs, no `SKILL.md`, no `.apm/` hooks or primitives, and no private repo URLs or sibling paths).
+1. Keep the bundle **public-only, hook-free, and target-agnostic**: include only `name`, `version`, `description`, `dependencies.apm` entries referencing cataloged public skills via `{ name: <skill>, marketplace: agent-catalog }` (zero duplicated commit SHAs), and—for dedicated read-only MCP bundles (`plugins/*-mcp/apm.yml`)—credential-free, version-pinned stdio `dependencies.mcp` declarations with no harness-specific unknown keys. Never add `SKILL.md`, `.apm/` hooks or primitives, hardcoded secrets, private repo URLs, or sibling paths.
 2. Register `- name: <bundle>`, `description: ...`, and `source: ./plugins/<bundle>` under `marketplace.packages` in root `apm.yml` (keeping `description` identical between `plugins/<bundle>/apm.yml` and root `apm.yml`) and run `task pack`.
 3. Consumers installing the bundle must register this catalog under the alias `agent-catalog`.
 

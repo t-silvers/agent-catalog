@@ -13,7 +13,7 @@ Write crisp, deterministic, black-box CLI and shell test suites with modern `bat
 
 ## Modern Bats Defaults & Anti-Zany Guardrails
 
-1. **Pin a modern floor:** Start every `.bats` file with `#!/usr/bin/env bats` and `bats_require_minimum_version 1.11.0`. This unlocks native `run -0`, `run !`, `run -<code`, `--separate-stderr`, `$BATS_TEST_TMPDIR`, and `$BATS_FILE_TMPDIR` without external helper libraries.
+1. **Pin a modern floor:** Start every `.bats` file with `#!/usr/bin/env bats` and `bats_require_minimum_version 1.11.0`. This unlocks native `run -0`, `run !`, `run -<code>`, `--separate-stderr`, `$BATS_TEST_TMPDIR`, and `$BATS_FILE_TMPDIR` without external helper libraries.
 2. **Prefer native assertions over submodule bloat:** Use `run -0`, `run !`, `run -2`, `[ "$output" = "..." ]`, and `[[ "$output" == *"..."* ]]` directly. Do **not** vendor `bats-support` / `bats-assert` / `bats-file` submodules unless the repository already depends on them.
 3. **Never write bare `! cmd` inside `@test` (`SC2314` / `SC2315`):** Bats tracks failures via `set -e` + `trap ERR`, which Bash suppresses under `!`. Always assert expected failure with `run ! <cmd>` (or fold negation inside brackets: `[ ! -e "$path" ]`, `[[ "$output" != *"bad"* ]]`).
 4. **Isolate every test in `$BATS_TEST_TMPDIR`:** Never write into the repository tree, `/tmp` with fixed names, or real `$HOME`. Override `HOME="$BATS_TEST_TMPDIR/home"` when testing tools that inspect user config, and stub external binaries (`gh`, `curl`, `sbatch`) in `$BATS_TEST_TMPDIR/bin` via scoped `env PATH="$fake_bin:$PATH"`.

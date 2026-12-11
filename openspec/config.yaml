@@ -1,1 +1,14 @@
 schema: spec-driven
+
+context: |
+  Public MIT APM marketplace (`t-silvers/agent-catalog`) publishing authored Agent Skills
+  (`.apm/skills/`), reviewed 40-char-SHA upstream skills, and curated public-safe bundles
+  (`plugins/*/apm.yml`) into `marketplace.json`. Keep all published skills and bundles
+  hook-free, target-agnostic, and free of personal paths, private URLs, or secrets.
+
+rules:
+  proposal:
+    - Confirm whether a skill is reusable across 2+ repositories before adding it to `.apm/skills/`.
+    - Keep `plugins/` and `marketplace.json` strictly public-safe, hook-free, and target-agnostic.
+  tasks:
+    - Run `task pack`, `apm install`, `task format`, `task check`, `task apm:check`, and `task pack:check` after modifying skills or bundles.

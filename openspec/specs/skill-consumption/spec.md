@@ -8,7 +8,7 @@ Equip downstream projects with authored and reviewed upstream skills from this p
 
 ### Requirement: Publish a portable marketplace catalog
 
-`apm.yml` SHALL declare all qualified local skills, pure meta-bundles (`./plugins/<bundle>`), and reviewed upstream skills (repo, subdir, 40-char SHA, SPDX license — including `modal` from `modal-labs/modal-client`) under `marketplace.packages`. `task pack` (`apm pack --force`) SHALL generate root `marketplace.json` so downstream projects restore selections portably via `apm install --frozen` or `apm install --root <dir> --frozen`.
+`apm.yml` SHALL declare all qualified local skills, curated bundles (`./plugins/<bundle>`), and reviewed upstream skills (repo, subdir, 40-char SHA, SPDX license — including `modal` from `modal-labs/modal-client`) under `marketplace.packages`. `task pack` (`apm pack --force`) SHALL generate root `marketplace.json` so downstream projects restore selections portably via `apm install --frozen` or `apm install --root <dir> --frozen`.
 
 #### Scenario: Equip a project from the published marketplace
 
@@ -20,9 +20,9 @@ Equip downstream projects with authored and reviewed upstream skills from this p
 - **WHEN** a downstream repository lists `{ name: modal, marketplace: agent-catalog }` in `apm.yml` and runs `apm install`
 - **THEN** APM installs the pinned upstream `modal-labs/modal-client/py/modal/skills/modal` `SKILL.md` into `.agents/skills/modal/` and records a reproducible lockfile entry without invoking `modal skills install` in the downstream repo.
 
-### Requirement: Publish pure meta-bundles under plugins/
+### Requirement: Publish curated skill and read-only MCP bundles under plugins/
 
-Curated skill groups SHALL live under `plugins/<bundle>/apm.yml` as public-safe, hook-free, target-agnostic APM meta-bundles (no `SKILL.md`, no `.apm/` hooks/primitives, and no private repo URLs or sibling paths), referencing cataloged public skills solely via `{ name: <skill>, marketplace: agent-catalog }` without duplicating SHAs, with descriptions synced to root `apm.yml`. `biome.json` SHALL include `plugins/*/apm.yml`.
+Curated groups SHALL live under `plugins/<bundle>/apm.yml` as public-safe, hook-free, target-agnostic APM bundles (no `SKILL.md`, `.apm/` hooks, secrets, or private URLs), referencing cataloged skills via `{ name, marketplace: agent-catalog }` and—for dedicated `plugins/*-mcp/apm.yml` bundles—credential-free stdio `dependencies.mcp` servers, with descriptions synced to root `apm.yml`. `biome.json` SHALL include `plugins/*/apm.yml`.
 
 #### Scenario: Install a curated meta-bundle in a consumer project
 
@@ -63,9 +63,9 @@ Curated skill groups SHALL live under `plugins/<bundle>/apm.yml` as public-safe,
 
 ### Requirement: Global control-plane skill without duplicate role loading
 
-`apm.yml` SHALL catalog `skill-manager` (`./.apm/skills/skill-manager`) for optional global installation (`~/.apm/apm.yml`) while keeping `roles` and domain bundles out of global APM installs so harnesses never double-load role skills.
+`apm.yml` SHALL catalog `agent-catalog-manager` (`./.apm/skills/agent-catalog-manager`) for optional global installation (`~/.apm/apm.yml`) while keeping `roles` and domain bundles out of global APM installs so harnesses never double-load role skills.
 
-#### Scenario: Equip global control plane with skill-manager only
+#### Scenario: Equip global control plane with agent-catalog-manager only
 
-- **WHEN** a workstation registers `t-silvers/agent-catalog` in `~/.apm/marketplaces.json` and installs `skill-manager` via `~/.apm/apm.yml`
-- **THEN** `skill-manager` is available globally to guide declarative project `apm.yml` authoring while `roles` and domain bundles remain unmanaged by global APM.
+- **WHEN** a workstation registers `t-silvers/agent-catalog` in `~/.apm/marketplaces.json` and installs `agent-catalog-manager` via `~/.apm/apm.yml`
+- **THEN** `agent-catalog-manager` is available globally to guide declarative project `apm.yml` authoring while `roles` and domain bundles remain unmanaged by global APM.

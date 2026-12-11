@@ -6,6 +6,7 @@
 set -euo pipefail
 
 # Installs python and uv into project mise.toml; keep project workflows in Taskfile.yml.
+# shellcheck disable=SC2154
 mise use --path mise.toml "python@${usage_version}" uv@latest
 mise settings set --local python.uv_venv_auto "create|source"
 

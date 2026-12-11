@@ -4,13 +4,13 @@ Public [APM](https://github.com/microsoft/apm) catalog for authored [Agent Skill
 
 ## Catalog flow
 
-All reusable skills—whether custom or public—pass through this catalog before reaching consumer projects. Never drop unreviewed upstream GitHub skill URLs directly into a project's `apm.yml`; review and pin them here first so every downstream project consumes a vetted, locked marketplace entry. Curated domain groups live under `plugins/<bundle>/apm.yml` as public-only, hook-free, target-agnostic meta-bundles that reference cataloged skills by `{ name, marketplace: agent-catalog }` without duplicating commit SHAs. Single-repo domain skills live directly inside that project and graduate into `.apm/skills/` only if reused.
+All reusable skills—whether custom or public—pass through this catalog before reaching consumer projects. Never drop unreviewed upstream GitHub skill URLs directly into a project's `apm.yml`; review and pin them here first so every downstream project consumes a vetted, locked marketplace entry. Curated domain groups and credential-free read-only MCP bundles live under `plugins/<bundle>/apm.yml` as public-only, hook-free, target-agnostic bundles referencing cataloged skills by `{ name, marketplace: agent-catalog }` without duplicating commit SHAs. Single-repo domain skills live directly inside that project and graduate into `.apm/skills/` only if reused.
 
 ```mermaid
 flowchart LR
   custom["Authored skills (.apm/skills/)"]
   public["Public skills (SHA & license review)"]
-  bundles["Curated meta-bundles (plugins/*/apm.yml)"]
+  bundles["Curated bundles (plugins/*/apm.yml)"]
   manifest["Catalog apm.yml"]
   index["marketplace.json (task pack)"]
   proj["Project apm.yml (marketplace: agent-catalog)"]
@@ -52,7 +52,7 @@ flowchart LR
 
 ## Equip a project with skills
 
-In your target project's root, declare this GitHub repository as a marketplace under the alias `agent-catalog` in `apm.yml` and list `plugins/` meta-bundles (`dev-baseline`, `astral`, `dbt`, `dbt-platform`, `docker`, `docker-sandboxes`, `docker-agent`, `lean`, `mathlib`, `docs`, `oss-docs`, `roles`, `scientific-literature`, `genomics`) or individual skills, then run bare `apm install`. Avoid positional `apm install <pkg>@agent-catalog` (APM `v0.39.2` omits `marketplaces:` and writes raw or `file://` URLs into `apm.yml`). APM reads the committed `marketplace.json`, resolves bundle members transitively, and locks exact Git revisions so `apm install --frozen` works on any machine or sandbox—even after you continue editing this catalog.
+In your target project's root, declare this GitHub repository as a marketplace under the alias `agent-catalog` in `apm.yml` and list `plugins/` bundles (`dev-baseline`, `astral`, `dbt`, `dbt-platform`, `dlt-mcp`, `docker`, `docker-sandboxes`, `docker-agent`, `lean`, `mathlib`, `docs`, `oss-docs`, `roles`, `scientific-literature`, `genomics`) or individual skills, then run bare `apm install`. For direct MCP-bearing bundles (`dlt-mcp`), bare `apm install` deploys immediately when no `executables:` block exists; to enable pinned `sha256:` enforcement (`executables.allow`), run `apm approve <pkg>` for every desired executable-bearing bundle (`apm approve --pending` lists keys) and re-run bare `apm install` (depth-2+ transitive MCP servers park automatically as `untrusted-transitive` until approved; `--trust-transitive-mcp` is ephemeral for one run only and fails `apm audit --ci`). Avoid positional `apm install <pkg>@agent-catalog` (APM `v0.39.2` omits `marketplaces:` and writes raw or `file://` URLs into `apm.yml`). APM reads the committed `marketplace.json`, resolves bundle members transitively, and locks exact Git revisions so `apm install --frozen` works on any machine or sandbox—even after you continue editing this catalog.
 
 ```yaml
 name: my-project
@@ -67,8 +67,9 @@ dependencies:
     # Install stack/domain bundles scoped to this repository:
     - { name: dev-baseline, marketplace: agent-catalog }
     - { name: astral, marketplace: agent-catalog }
-    # Other bundles: dbt, dbt-platform, docker, docker-sandboxes, docker-agent,
+    # Other skill bundles: dbt, dbt-platform, docker, docker-sandboxes, docker-agent,
     # lean, mathlib, docs, oss-docs, roles, scientific-literature, genomics.
+    # Read-only MCP bundle: dlt-mcp (optionally pin via `apm approve dlt-mcp` + `apm install`).
     # Or cherry-pick standalone skills:
     # - { name: modal, marketplace: agent-catalog }
 ```
@@ -152,6 +153,10 @@ task check
 
 # Verify APM lockfile and run APM audit locally
 task apm:check
+
+# Install or update user-scope (~/.apm/apm.yml) skills and secret-backed MCPs via fnox
+task apm:install:global
+task apm:update:global
 ```
 
 ### Invariants

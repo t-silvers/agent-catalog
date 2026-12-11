@@ -33,9 +33,9 @@ Skills that track external docs SHALL keep any bundled `scripts/update.sh` scrip
 - **WHEN** the maintainer executes `.apm/skills/mise/scripts/update.sh`
 - **THEN** it fetches the configured upstream `jdx/mise/main/docs/*.md` topic pages into `.apm/skills/mise/references/` atomically, rewrites VitePress root-relative links (`](/...)`) to `](https://mise.jdx.dev/...)`, and preserves previous snapshots if any download fails.
 
-### Requirement: Single-funnel catalog enforcement and pure meta-bundles
+### Requirement: Single-funnel catalog enforcement and curated bundles
 
-`.apm/skills/skill-authoring/SKILL.md` SHALL enforce the single-funnel catalog flow, keep `plugins/` and `marketplace.json` strictly public-safe and hook-free (zero HYBRID `apm.yml` coupling inside `.apm/skills/<name>/`), route consumer equipping to `skill-manager`, distinguish GUI MCP plugins from APM skills, and ship topic-routed official references refreshed by `.apm/skills/skill-authoring/scripts/update.sh`.
+`.apm/skills/skill-authoring/SKILL.md` SHALL enforce the single-funnel catalog flow, keep `plugins/` and `marketplace.json` public-safe and hook-free (zero HYBRID `apm.yml` inside `.apm/skills/<name>/`; credential-free read-only stdio MCP bundles allowed under `plugins/*-mcp/`), route consumer equipping to `agent-catalog-manager`, distinguish GUI plugins from APM skills, and ship references refreshed by `scripts/update.sh`.
 
 #### Scenario: Consumer project asks to add a public upstream skill
 

@@ -99,9 +99,6 @@ marketplace:
     - name: docs
       description: Curated documentation skills for personal and internal repositories (technical docs, legacy codebase reconstruction, and AGENTS.md).
       source: ./plugins/docs
-    - name: duckdb-mcp
-      description: Read-only local DuckDB and Parquet SQL inspection MCP server (motherduckdb/mcp-server-motherduck).
-      source: ./plugins/duckdb-mcp
     - name: genomics
       description: Curated AlphaGenome and human genetics database skills from google-deepmind/science-skills.
       source: ./plugins/genomics
