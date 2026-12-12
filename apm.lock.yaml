@@ -66,7 +66,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:d8f659eaa02d65c8d51c1550a1fae0d353e4edaa6ff4c14d6d12b5fb88716696
+  content_hash: sha256:f40edec1ebe841e18bb92ea9e36e67d05943eb3c0c9d14fc221e2e5942f782b9
 - kind: project-relative
   target: antigravity
   value: .agents/skills/apm-usage
@@ -1019,7 +1019,7 @@ local_deployed_files:
 - .agents/skills/verifier
 - .agents/skills/verifier/SKILL.md
 local_deployed_file_hashes:
-  .agents/skills/agent-catalog-manager/SKILL.md: sha256:d8f659eaa02d65c8d51c1550a1fae0d353e4edaa6ff4c14d6d12b5fb88716696
+  .agents/skills/agent-catalog-manager/SKILL.md: sha256:f40edec1ebe841e18bb92ea9e36e67d05943eb3c0c9d14fc221e2e5942f782b9
   .agents/skills/architect/SKILL.md: sha256:f0b14bdd1da310177710745db65c2a20f50da0c8976093e6b453d7e5fe0a4b90
   .agents/skills/bats/SKILL.md: sha256:4a5f5eaa699c4e0889ab8ba6c4bcc1bdbb2cd4b8e18f2458087f230a6e27a449
   .agents/skills/blind-funnel-review/SKILL.md: sha256:d6f1d627c6a60c2dcb3b5f0242c2409fd16b6432ebf20fe76c26bb4a881bea66

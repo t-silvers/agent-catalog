@@ -3,7 +3,7 @@ name: agent-catalog-manager
 description: Use when equipping a consumer project or user scope with APM skills, meta-bundles, or MCP servers from t-silvers/agent-catalog, editing apm.yml, running apm install/approve/update/audit/export-patch (with fnox for secret-backed MCPs), or graduating a repo-local skill into the catalog. Do not use for authoring, reviewing, or evaluating skills inside agent-catalog itself.
 metadata:
   author: t-silvers
-  version: "0.4.2"
+  version: "0.4.3"
 ---
 
 # Agent Catalog Manager (APM Consumer Workflow)
@@ -33,7 +33,7 @@ Prefer `plugins/` bundles over listing individual skills one by one, keeping ins
 - **Read-Only MCP Bundles:**
   - `dlt-mcp`: pinned read-only `dlt-mcp[duckdb]==0.3.0` + `dlt` skill for inspecting live `dlt` pipelines and DuckDB schemas/state.
 - **Registry MCPs with Secrets (`dependencies.mcp` + `fnox`):**
-  - Declare env placeholders (`"${CONTEXT7_API_KEY}"`) in `apm.yml`—never commit literal API keys into `apm.yml`, `.codex/config.toml`, or `mcp_config.json`.
+  - Declare registry MCPs as bare registry IDs (e.g., `- io.github.upstash/context7`) in `apm.yml` so APM resolves required env vars from the shell environment rather than overriding them with literal `"${VAR}"` strings; never commit literal API keys into `apm.yml`, `.codex/config.toml`, or `mcp_config.json`.
   - Resolve secrets at install time with `fnox exec --redact -- apm install -g` (or `task apm:install:global` inside `agent-catalog`).
   - If Codex reports a conflicting native MCP connection in `~/.codex/config.toml`, remove or rename the manual entry first—APM's `--force` intentionally never overwrites pre-existing native user connections.
 - **Formal & Science:** `lean` (4), `mathlib` (5), `scientific-literature` (7), `genomics` (15).
