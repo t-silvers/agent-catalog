@@ -534,7 +534,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:0cf195193db330a9ced26d3cbc8639687c2b8e8d025a25c993a40096460303ab
+  content_hash: sha256:87d5f708510583b94c9ad9f26da6ba577c1a82f653aea39ba7f92408360bc066
 - kind: project-relative
   target: antigravity
   value: .agents/skills/repo-doctor
@@ -1069,7 +1069,7 @@ local_deployed_file_hashes:
   .agents/skills/oss-community-docs/SKILL.md: sha256:851b1df016c668dd2d46aa5b31ea7bfff0ebcb05d474ccc433ebfdd6ea11a825
   .agents/skills/oss-community-docs/references/community-templates.md: sha256:95a2beba8f014abd30f5e1c4b4e8100ea0afa13a9b4ad7e5efa5c146381063f9
   .agents/skills/oss-community-docs/references/governance-and-security.md: sha256:150f4e7cff65a1a219a4ddaa842a99c3d761204af5aabfabf533e976f2392f98
-  .agents/skills/python-clean-contracts/SKILL.md: sha256:0cf195193db330a9ced26d3cbc8639687c2b8e8d025a25c993a40096460303ab
+  .agents/skills/python-clean-contracts/SKILL.md: sha256:87d5f708510583b94c9ad9f26da6ba577c1a82f653aea39ba7f92408360bc066
   .agents/skills/repo-doctor/SKILL.md: sha256:afec214a85010327943f3d2ba42d1901ac3011ebb6545aedf48ce1a33c03a2ca
   .agents/skills/simplifier/SKILL.md: sha256:4a1c94e77c5b06466a0877d5992766af218df5ceac712fa85ad07d5bdc1a9495
   .agents/skills/skill-authoring/SKILL.md: sha256:d4e85aba46f018e7359d2188efdf6807bd20c2dea37a01138ee55b151c9c9bad

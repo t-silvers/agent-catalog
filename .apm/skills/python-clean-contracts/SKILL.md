@@ -54,7 +54,7 @@ Keep analytical report repositories clean, reproducible, and separated by concer
 1. **Core Compute:** Simulation generators, model fitters, and heavy statistical routines belong in their owning library packages (`src/<lib>/`), never as cross-venv scripts dropped into report roots. Standalone research compendia without an external library live cleanly under `src/<pkg>/`.
 2. **Normalized Evidence Bundle:** Emit one self-contained bundle per run (`build/evidence/{bundle.json, tables/*.csv, figures/*.{pdf,png}, provenance.json}`) validated by a strict schema.
 3. **Presentation Surfaces:**
-   - **Manuscript:** Author in Quarto (`paper/manuscript.qmd` + `paper/references.bib`) consuming the normalized bundle to render `.md`, standalone Texifier-ready `.tex` (`keep-tex: true`), and `.pdf` (via TinyTeX).
+   - **Manuscript:** Author in Quarto (`paper/manuscript.qmd` + `paper/references.bib` + `paper/_quarto.yml` with `output-dir: ../build` and `pdf: keep-tex: false`) consuming the normalized bundle to render `.md` (`--to gfm`), standalone Texifier-ready `.tex` (`--to latex`), and `.pdf` (`--to pdf` via TinyTeX) as sequential format steps.
    - **Interactive Vignette:** Keep `notebooks/vignette.py` thin with one top-level `import marimo`, at most one cell `import marimo as mo`, one bundle loader cell, and zero duplicated aliased `marimo` imports; verify via `marimo check` and an `app.run()` smoke test.
 
 ## Boundary Handoffs
