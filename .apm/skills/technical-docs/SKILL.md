@@ -1,9 +1,9 @@
 ---
 name: technical-docs
-description: Use when writing, structuring, auditing, rewriting, or reconstructing user- or developer-facing technical documentation (README, quickstart, tutorial, how-to, concept, reference, troubleshooting, runbook, changelog, release notes, or full legacy-codebase doc reconstruction campaigns with code-first evidence and coverage ledgers). Do not use for OSS community/governance files (CONTRIBUTING, SECURITY, Code of Conduct), ADRs, AGENTS.md, or OpenSpec specs/changes.
+description: Use when writing, structuring, auditing, rewriting, or reconstructing user- or developer-facing technical documentation (README, quickstart, tutorial, how-to, concept, reference, troubleshooting, runbook, changelog, release notes, or full legacy-codebase doc reconstruction campaigns with code-first evidence and coverage ledgers). Do not use for OSS community/governance files (CONTRIBUTING, SECURITY, Code of Conduct), ADRs, AGENTS.md, OpenSpec specs/changes, or Quarto/Pandoc analytical manuscripts and notebooks.
 metadata:
   author: t-silvers
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Technical Documentation Authoring, Audits & Reconstruction
@@ -53,7 +53,8 @@ When `openspec/` is present in the target repository:
 ## Boundaries & Sibling Handoffs
 
 - Follow `oss-community-docs` when available (otherwise draft minimal, truthful public-health files without fabricating maintainer contacts) for `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `GOVERNANCE.md`, and issue/PR templates.
-- For Architecture Decision Records and deprecation RFCs, record context, decision, alternatives, and consequences concisely (or keep change-scoped design rationale inside `openspec/changes/*/design.md`).
+- Follow `quarto-manuscript` (and `python-clean-contracts` for upstream evidence bundles) when available for reproducible analytical manuscripts (`paper/manuscript.qmd`, Pandoc/TinyTeX `.md`/`.tex`/`.pdf` pipelines) and Marimo vignettes; prose clarity mechanics still apply when copyediting prose, without imposing Diátaxis quadrants or overwriting Quarto/Pandoc syntax.
+- Follow `architect` when available for up-front boundary contracts and Day-N matklad `ARCHITECTURE.md` maps; record durable cross-cutting Architecture Decision Records via `adrs init` / `adrs new` (leaving change-scoped design rationale inside `openspec/changes/*/design.md`).
 - Follow `getsentry-agents-md` when available (otherwise keep root instructions concise and pointer-based) for `AGENTS.md` or `CLAUDE.md` agent instruction files.
 
 ## Reference Routing

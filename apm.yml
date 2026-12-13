@@ -51,12 +51,21 @@ marketplace:
     - name: oss-community-docs
       description: Author and audit public open-source community, governance, and repository health files.
       source: ./.apm/skills/oss-community-docs
+    - name: project-kickoff
+      description: Bootstrap greenfield repositories from project-templates, choose starter vs. Reference App stacks, attach OpenSpec, and record non-default Day-0 ADRs.
+      source: ./.apm/skills/project-kickoff
     - name: python-clean-contracts
       description: Design and refactor Python data contracts, Single-Hop Scientific Integrity checks, declarative freeze-locks, and 3-stage Quarto/Marimo reports without bloat or security theater.
       source: ./.apm/skills/python-clean-contracts
+    - name: quarto-manuscript
+      description: Author and debug reproducible Quarto manuscripts, BibTeX/TinyTeX PDF and Texifier-ready LaTeX pipelines, declarative evidence.lock.json bundles, and thin Marimo vignettes.
+      source: ./.apm/skills/quarto-manuscript
     - name: repo-doctor
-      description: Audit and retrofit existing or legacy repositories onto the modern mise, uv, ruff, ty, Biome, Go Task, and reusable-CI foundation.
+      description: Audit and retrofit existing or legacy repositories onto the modern mise, uv, ruff, ty, Go Task, and reusable-CI foundation (plus Biome for config-heavy/JS repos).
       source: ./.apm/skills/repo-doctor
+    - name: safe-outputs-gate
+      description: Design and run a two-stage structured-schema review gate that deduplicates, sanitizes, and approves agent-generated findings before publishing external issues or comments.
+      source: ./.apm/skills/safe-outputs-gate
     - name: simplifier
       description: Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.
       source: ./.apm/skills/simplifier

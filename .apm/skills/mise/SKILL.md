@@ -4,7 +4,7 @@ description: Use when configuring, installing, pinning, updating, or debugging t
 compatibility: Requires mise-en-place (`mise`).
 metadata:
   author: t-silvers
-  version: "0.7.0"
+  version: "0.7.1"
 ---
 
 # mise usage
@@ -37,6 +37,7 @@ Manage project tool versions, environment settings, secrets, and lightweight sca
    - For new Python projects, run `mise run scaffold:python` if `~/.config/mise/tasks/scaffold/python` exists; otherwise ask explicit permission before installing [assets/scaffolds/python](assets/scaffolds/python) into `~/.config/mise/tasks/scaffold/python`.
 6. **Verify outside an activated shell and keep CI lean.**
    - Use `mise use --dry-run --path mise.toml ...` to preview edits and `mise unuse --path mise.toml --no-prune <tool>` to remove declarations without deleting cached copies used by other repos.
+   - For non-tool environment prerequisites (native headers, daemons, CLI auth), declare `[doctor.checks.<name>]` (`run`, `description`, `hint`, `depends`, `os`, `timeout`) in `mise.toml` and verify with `mise doctor project` (supports `--json` and discards command output to protect secrets).
    - Verify resolved tools and commands with `mise trust` (after reviewing a fresh checkout), `mise current` / `mise which <tool>`, and `mise exec -- <cmd>`. If a non-interactive shell hits `No version is set for shim` for a transitive helper tool, scope the command with `mise x <tool>@<ver> -- <cmd>` instead of mutating `~/.config/mise/config.toml` without permission.
    - In CI, use `jdx/mise-action@v5` and exclude local-only dev tools via job-level `env: MISE_DISABLE_TOOLS` (supports backend-qualified names such as `github:owner/repo`) instead of introducing a second tool installer—**never rely on `install_args:` alone** when later steps call `mise exec`, because `install_args:` only scopes the action's initial install and `mise exec` will auto-install omitted tools uncached.
    - In Python + `uv` CI jobs, `jdx/mise-action` exports `[env]` and tool `PATH` before `uv sync --locked` creates `.venv`; run subsequent commands via `uv run --no-sync <cmd>` (or `mise exec --no-deps -- <cmd>` when job-level `MISE_DISABLE_TOOLS` is set) so `.venv` activates without triggering extra `mise` installs or `[deps.uv]`'s non-locked `uv sync`.

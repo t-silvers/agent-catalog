@@ -4,7 +4,7 @@ description: Use when writing, reviewing, refactoring, or linting Bats (bats-cor
 metadata:
   author: t-silvers
   tags: bats
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Bats Test Authoring
@@ -34,7 +34,7 @@ setup_file() {
 @test "cli succeeds cleanly and isolates external tools" {
   local fake_bin="$BATS_TEST_TMPDIR/bin"
   mkdir -p "$fake_bin"
-  cat > "$fake_bin/curl" << 'EOF'
+  cat >"$fake_bin/curl" <<'EOF'
 #!/usr/bin/env bash
 printf 'ok:%s\n' "$*"
 EOF
@@ -56,7 +56,7 @@ EOF
 Wire both static checks into `lint` and CI alongside `bats`:
 
 1. **ShellCheck (native Bats dialect):** Run `shellcheck tests/*.bats` **without** `-s bash` so ShellCheck auto-detects `#!/usr/bin/env bats` and enforces Bats-specific rules (`SC2314`, `SC2315`) plus standard quoting/word-splitting checks.
-2. **shfmt (`-ln bats`):** Format with `shfmt -w -i 2 -ci -ln bats tests/*.bats` and check in lint/CI with `shfmt -d -i 2 -ci -ln bats tests/*.bats`.
+2. **shfmt (`-ln bats`):** Format with `shfmt -w -i 2 -ci -ln bats tests` and check in lint/CI with `shfmt -d -i 2 -ci -ln bats tests`.
 3. **Avoid `bash -c '...'` wrappers for simple assertions:** Write pipeline captures directly (`bad=$(... || true); [ -z "$bad" ]`) to avoid noisy `SC2016` warnings or disable comments.
 
 ## Boundaries & Sibling Handoffs

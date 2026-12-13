@@ -67,5 +67,5 @@ Before completing any docs edit:
 
 - Every relative Markdown link between `README.md` and `docs/` resolves to an existing file and valid heading anchor.
 - All filenames are descriptive kebab-case matching their titles.
-- Every tracked Markdown file passes the repository's configured formatter/linter (for example Biome, markdownlint, or Vale) when present.
+- Every tracked Markdown file passes the repository's configured formatter/linter (for example Biome, markdownlint, or Vale) when present, honoring repo exclusions (`.agents/`, `openspec/`, `.qmd`) without forcing Biome onto repos that intentionally omit it.
 - Code blocks specify language tags (`sh`, `yaml`, `json`, `python`, `text`) and contain no hardcoded credentials or machine-local personal paths.

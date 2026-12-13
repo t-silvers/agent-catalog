@@ -3,7 +3,7 @@ name: critic
 description: Use when performing an independent, read-only adversarial review of a code diff, plan, skill, rule, formal proof, notebook, or analytical report to expose correctness defects, invariant violations, ungrounded claims, or escape hatches. Do not use for editing files, implementing fixes, simplifying code, executing full test suites, or running workspace-blind panel debates.
 metadata:
   author: t-silvers
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Critic
@@ -41,8 +41,8 @@ Artifact-specific lenses:
 
 - **Checked:** 1-line summary of audited files, receipts/checklist IDs, and any out-of-scope surfaces explicitly set aside.
 - **Verdict:** `APPROVE` (zero blocking findings) or `REQUEST_CHANGES` (one or more blocking findings). When an orchestrator prompt requires a machine-parsed header (e.g., `VERDICT: PASS` or `VERDICT: FAIL` on the first line), emit that exact header consistently alongside `APPROVE`/`REQUEST_CHANGES`.
-- **Blocking Findings:** `path:line`, confidence (`>= 80`), concrete failure mechanism, and minimal falsifiable fix.
-- **Advisory & Verification Probes:** Optional `50–79` notes and `1–3` probes (`command` | `hypothesis` | `pass/fail`).
+- **Blocking Findings:** `path:line`, confidence (`>= 80`), Conventional Comment prefix when helpful (`issue (blocking):`), concrete failure mechanism, and minimal falsifiable fix.
+- **Advisory & Verification Probes:** Optional `50–79` notes (`suggestion (non-blocking):` / `question:`) and `1–3` probes (`command` | `hypothesis` | `pass/fail`).
 - **Escalation:** *(optional)* Emit only when genuinely warranted (ambiguous spec contradiction, cross-boundary security/invariant risk, or complex semantic uncertainty beyond static evidence).
 
 ## Boundary Handoffs

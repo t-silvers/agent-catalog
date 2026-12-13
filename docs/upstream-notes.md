@@ -43,5 +43,11 @@ Exception-only reference notes for upstream Agent Package Manager (APM) catalog 
 
 ## Code review and refactoring
 
-- **`github/awesome-copilot` (`review-and-refactor`, excluded):** Superseded by authored `critic` and `simplifier` role skills.
+- **`github/awesome-copilot` (`review-and-refactor`, `code-exemplars-blueprint-generator`, excluded):** `review-and-refactor` is superseded by authored `critic` and `simplifier`; `code-exemplars-blueprint-generator` is a Copilot-specific pseudo-templated prompt string rather than a harness-neutral Agent Skill (superseded by matklad `ARCHITECTURE.md` and live CI-tested Reference Apps).
 - **`receiving-code-review` (`obra/superpowers`, `skills/receiving-code-review`, MIT):** Cataloged as an opt-in, harness-neutral skill covering code-review _reception_ (anti-sycophancy technical verification, YAGNI checks, clarifying multi-item feedback before partial edits, and GitHub inline review thread replies), complementing authored `critic` (giving review) and `builder` (implementing agreed contracts).
+
+## Testing, MCP & evaluation exclusions
+
+- **`HypothesisWorks/hypothesis` (`.claude/commands/hypothesis.md`, excluded):** Packaged as a Claude Code slash command under MPL-2.0 rather than a harness-neutral `SKILL.md` Agent Skill bundle; revisit if upstream publishes an official Agent Skill or author a standalone MIT property-testing skill once reused across ≥2 projects.
+- **`motherduckdb/mcp-server-motherduck` (not bundled in `plugins/`):** Requires either a project-specific `--db-path /path/to/file.duckdb` or a credentialed `MOTHERDUCK_TOKEN` (`--db-path md:`), so it belongs in per-project config (injected via `fnox` read-scaling tokens) rather than a public credential-free `plugins/*-mcp/` bundle. Keep `plugins/dlt-mcp/` pinned to upstream `dlt-mcp[duckdb]==0.3.0` without forking.
+- **`wshobson/agents` (`PluginEval` LLM/Monte-Carlo layers, excluded):** Upstream's own docs disclose that its LLM-judge and Monte-Carlo layers are unvalidated against human labels; keep skill verification anchored to deterministic static checks (`skills-ref validate`, `apm audit --ci`, and frontmatter/link lint).

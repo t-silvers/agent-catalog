@@ -3,7 +3,7 @@ name: python-clean-contracts
 description: Use when designing, refactoring, or auditing Python data contracts, serialization boundaries, analytical report pipelines, or module structure for clean, non-bloated scientific engineering. Do not use for untrusted multi-tenant web security hardening, low-level numerical kernel optimization, or non-Python codebases.
 metadata:
   author: t-silvers
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Python Clean Contracts & Scientific Code Design
@@ -59,6 +59,7 @@ Keep analytical report repositories clean, reproducible, and separated by concer
 
 ## Boundary Handoffs
 
+- Detailed Quarto manuscript, BibTeX/TinyTeX build, `evidence.lock.json`, and Marimo vignette authoring: `quarto-manuscript`.
 - Up-front boundary or module decomposition: `architect`.
 - Implementing feature/refactor changes: `builder`.
 - Post-green simplification and deduplication: `simplifier`.
