@@ -264,7 +264,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:593756cf067a71749a25e2c9baba8bbcbde3ff406103ec02d940728fdda97d91
+  content_hash: sha256:f1fc58c6fc01e28258a31e0cbccd997598a9a022cba0dcb8969bd342fe86ea5d
 - kind: project-relative
   target: antigravity
   value: .agents/skills/critic
@@ -282,7 +282,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:42421df3618ffe2a0ec128b6d2970e0ddd3012e7919a38878dd040d8907cd928
+  content_hash: sha256:02211ec3be49ee5052cf2f9565e8f39cd8f29ecea2e39b74283d158e64525d75
 - kind: project-relative
   target: antigravity
   value: .agents/skills/dagster
@@ -519,6 +519,24 @@ deployments:
   content_hash: sha256:150f4e7cff65a1a219a4ddaa842a99c3d761204af5aabfabf533e976f2392f98
 - kind: project-relative
   target: antigravity
+  value: .agents/skills/python-clean-contracts
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/python-clean-contracts/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:0cf195193db330a9ced26d3cbc8639687c2b8e8d025a25c993a40096460303ab
+- kind: project-relative
+  target: antigravity
   value: .agents/skills/repo-doctor
   runtime: null
   scope: project
@@ -552,7 +570,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:f8ddbc0bd9b9346bed4fcfdb0243b671e72b4219ca8a78765a14987367c6628e
+  content_hash: sha256:4a1c94e77c5b06466a0877d5992766af218df5ceac712fa85ad07d5bdc1a9495
 - kind: project-relative
   target: antigravity
   value: .agents/skills/skill-authoring
@@ -973,6 +991,8 @@ local_deployed_files:
 - .agents/skills/oss-community-docs/SKILL.md
 - .agents/skills/oss-community-docs/references/community-templates.md
 - .agents/skills/oss-community-docs/references/governance-and-security.md
+- .agents/skills/python-clean-contracts
+- .agents/skills/python-clean-contracts/SKILL.md
 - .agents/skills/repo-doctor
 - .agents/skills/repo-doctor/SKILL.md
 - .agents/skills/simplifier
@@ -1026,8 +1046,8 @@ local_deployed_file_hashes:
   .agents/skills/blind-funnel-review/assets/panelist-system-prompt.md: sha256:8cb07f118aff386868d69225590bb1192879b0b77ee43e71c5993c039f9156b5
   .agents/skills/blind-funnel-review/assets/round-prompt-template.md: sha256:9527f1c384b801d09dcd01ab1ff0a46e89e2b922fe5f7ec474fdfb7a823e6bcb
   .agents/skills/blind-funnel-review/references/failure-modes-and-audit.md: sha256:f7884a46b73867abdbb47fbf1ffb5160e02d96ee2ea963997a950154577bead1
-  .agents/skills/builder/SKILL.md: sha256:593756cf067a71749a25e2c9baba8bbcbde3ff406103ec02d940728fdda97d91
-  .agents/skills/critic/SKILL.md: sha256:42421df3618ffe2a0ec128b6d2970e0ddd3012e7919a38878dd040d8907cd928
+  .agents/skills/builder/SKILL.md: sha256:f1fc58c6fc01e28258a31e0cbccd997598a9a022cba0dcb8969bd342fe86ea5d
+  .agents/skills/critic/SKILL.md: sha256:02211ec3be49ee5052cf2f9565e8f39cd8f29ecea2e39b74283d158e64525d75
   .agents/skills/dagster/SKILL.md: sha256:c566790ca3e43d14b1afaefb62887db63b8a0c43966c8553206328c670498047
   .agents/skills/dbt-duckdb/SKILL.md: sha256:f246dd2721a34d86bb5c62c15db46bddefb5247f8d1b034aa8a437340a18e188
   .agents/skills/dlt/SKILL.md: sha256:6014e86553ed4b36e079b91d5132f32f7e6794eb83f144ac719a654ba829dbb6
@@ -1049,8 +1069,9 @@ local_deployed_file_hashes:
   .agents/skills/oss-community-docs/SKILL.md: sha256:851b1df016c668dd2d46aa5b31ea7bfff0ebcb05d474ccc433ebfdd6ea11a825
   .agents/skills/oss-community-docs/references/community-templates.md: sha256:95a2beba8f014abd30f5e1c4b4e8100ea0afa13a9b4ad7e5efa5c146381063f9
   .agents/skills/oss-community-docs/references/governance-and-security.md: sha256:150f4e7cff65a1a219a4ddaa842a99c3d761204af5aabfabf533e976f2392f98
+  .agents/skills/python-clean-contracts/SKILL.md: sha256:0cf195193db330a9ced26d3cbc8639687c2b8e8d025a25c993a40096460303ab
   .agents/skills/repo-doctor/SKILL.md: sha256:afec214a85010327943f3d2ba42d1901ac3011ebb6545aedf48ce1a33c03a2ca
-  .agents/skills/simplifier/SKILL.md: sha256:f8ddbc0bd9b9346bed4fcfdb0243b671e72b4219ca8a78765a14987367c6628e
+  .agents/skills/simplifier/SKILL.md: sha256:4a1c94e77c5b06466a0877d5992766af218df5ceac712fa85ad07d5bdc1a9495
   .agents/skills/skill-authoring/SKILL.md: sha256:d4e85aba46f018e7359d2188efdf6807bd20c2dea37a01138ee55b151c9c9bad
   .agents/skills/skill-authoring/assets/update.sh: sha256:bca78bc84921945ba56ffb658d6bf0235331a69b8a5dbbea1836d42349edcdbd
   .agents/skills/skill-authoring/references/best-practices.md: sha256:f176904160b69baf4dc1de4972303512ce1dfc0da9770df49485d0a764b6195b

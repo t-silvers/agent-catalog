@@ -61,6 +61,11 @@
       "source": "./.apm/skills/oss-community-docs"
     },
     {
+      "name": "python-clean-contracts",
+      "description": "Design and refactor Python data contracts, Single-Hop Scientific Integrity checks, declarative freeze-locks, and 3-stage Quarto/Marimo reports without bloat or security theater.",
+      "source": "./.apm/skills/python-clean-contracts"
+    },
+    {
       "name": "repo-doctor",
       "description": "Audit and retrofit existing or legacy repositories onto the modern mise, uv, ruff, ty, Biome, Go Task, and reusable-CI foundation.",
       "source": "./.apm/skills/repo-doctor"
