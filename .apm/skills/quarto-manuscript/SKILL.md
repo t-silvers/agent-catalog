@@ -8,7 +8,7 @@ metadata:
 
 # Reproducible Quarto Manuscripts & Marimo Vignettes
 
-Author reproducible research reports and technical white papers around a single authoritative Quarto manuscript (`paper/manuscript.qmd`) and a thin reactive Marimo vignette (`notebooks/vignette.py`) backed by one normalized evidence bundle.
+Author reproducible research reports and technical white papers around a single authoritative Quarto manuscript (`paper/manuscript.qmd`) and a thin reactive Marimo vignette (`notebooks/report.py` or `notebooks/vignette.py`) backed by one normalized evidence bundle.
 
 ## 1. Choose the Right Repository Shape
 
@@ -35,15 +35,15 @@ Use `paper/manuscript.qmd` as the **single authoritative prose source**—never 
    - `paper/references.bib`: canonical BibTeX entries (avoid raw bare URLs where bibliographic citations belong).
    - `paper/.gitignore`: ignore Quarto scratch/cache artifacts (`**/.quarto/`, `**/*.quarto_ipynb`, `*_files/`, `*.aux`, `*.log`, `*.out`, `*.toc`, `*.fls`, `*.fdb_latexmk`) so rendering leaves `git status` clean.
 2. **Sequential format rendering (Texifier-ready `.tex`):** Render formats as separate, sequential Go Task targets rather than multi-format parallel Quarto runs (avoiding shared LaTeX intermediate races):
-   - `paper:md`: `quarto render paper/manuscript.qmd --to gfm --output manuscript.md`
-   - `paper:tex`: `quarto render paper/manuscript.qmd --to latex --output manuscript.tex` (produces standalone Texifier-ready LaTeX in `build/manuscript.tex`)
-   - `paper:pdf`: `quarto render paper/manuscript.qmd --to pdf --output manuscript.pdf` (using `mise`-pinned `quarto-cli` and `tinytex`)
-   - `paper:clean`: remove only `build/manuscript.{md,tex,pdf}` without wiping `build/evidence/` or exported notebook HTML.
-3. **Prose diffs & co-author review:** When reviewing prose revisions across commits or sharing tracked changes with non-Git co-authors, diff the rendered Markdown output (`build/manuscript.md` from `task paper:md`) with `pandiff` (e.g., `pandiff old.md new.md -o diff.docx`) rather than running raw `pandoc` on `.qmd` cell options/shortcodes or cluttering `.qmd` sources with inline review markup.
+   - `paper:md`: `quarto render paper/manuscript.qmd --to gfm` (writes `build/manuscript.md` via `output-dir: ../build`)
+   - `paper:tex`: `quarto render paper/manuscript.qmd --to latex` (produces standalone Texifier-ready LaTeX in `build/manuscript.tex`)
+   - `paper:pdf`: `quarto render paper/manuscript.qmd --to pdf` (compiles `build/manuscript.pdf` using `mise`-pinned `quarto-cli` and `tinytex`)
+   - `paper:clean`: remove only `build/manuscript.*` without wiping `build/evidence/` or exported notebook HTML.
+3. **Prose diffs & co-author review:** When reviewing prose revisions across commits or sharing tracked changes with co-authors, diff the rendered Markdown output (`build/manuscript.md` from `task paper:md`) with `git diff` (or an optional external prose-diff tool if installed) rather than running raw `pandoc` on `.qmd` cell options/shortcodes or cluttering `.qmd` sources with inline review markup.
 
 ## 4. Thin Reactive Marimo Vignettes (`notebooks/`)
 
-Keep `notebooks/vignette.py` (or `notebooks/report.py`) a pure, lightweight inspection view over the same normalized bundle:
+Keep `notebooks/report.py` (or `notebooks/vignette.py`) a pure, lightweight inspection view over the same normalized bundle:
 
 1. **Single-import discipline:** Use exactly **one** top-level `import marimo` and **at most one** cell-level `import marimo as mo`—never duplicate aliased `marimo` imports across cells.
 2. **Single bundle input:** Load one `REPORT_BUNDLE` path (defaulting cleanly to `build/evidence/bundle.json`) in one loader cell; never re-hash upstream pipelines or read 5+ scattered environment variables inside notebook cells.

@@ -54,7 +54,7 @@ When `openspec/` is present in the target repository:
 
 - Follow `oss-community-docs` when available (otherwise draft minimal, truthful public-health files without fabricating maintainer contacts) for `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `GOVERNANCE.md`, and issue/PR templates.
 - Follow `quarto-manuscript` (and `python-clean-contracts` for upstream evidence bundles) when available for reproducible analytical manuscripts (`paper/manuscript.qmd`, Pandoc/TinyTeX `.md`/`.tex`/`.pdf` pipelines) and Marimo vignettes; prose clarity mechanics still apply when copyediting prose, without imposing Diátaxis quadrants or overwriting Quarto/Pandoc syntax.
-- Follow `architect` when available for up-front boundary contracts and Day-N matklad `ARCHITECTURE.md` maps; record durable cross-cutting Architecture Decision Records via `adrs init` / `adrs new` (leaving change-scoped design rationale inside `openspec/changes/*/design.md`).
+- Follow `architect` when available for up-front boundary contracts and Day-N matklad `ARCHITECTURE.md` maps; record durable cross-cutting Architecture Decision Records via `adrs init docs/decisions && adrs new --format madr --no-edit "<decision>"` (leaving change-scoped design rationale inside `openspec/changes/*/design.md`).
 - Follow `getsentry-agents-md` when available (otherwise keep root instructions concise and pointer-based) for `AGENTS.md` or `CLAUDE.md` agent instruction files.
 
 ## Reference Routing

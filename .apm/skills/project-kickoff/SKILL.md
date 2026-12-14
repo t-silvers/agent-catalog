@@ -6,16 +6,16 @@ metadata:
   version: "0.1.0"
 ---
 
-# Project Kickoff (Layer 2 Day-0 Bootstrap)
+# Project Kickoff (Day-0 Bootstrap)
 
 Guide Day-0 repository selection and execute the deterministic bootstrap sequence cleanly—keeping starters minimal and tool-neutral while routing durable architectural choices to the right layer.
 
 ## 1. Stack & Footprint Judgment (Before Running Copier)
 
-1. **Read authoritative routing sources first:** Inspect `project-templates/catalog.yaml` (`when_to_use`, `when_not_to_use`, `alternatives`, and optional `reference_repos` when present) and standing portfolio stack ADRs (e.g., your portfolio's `docs/decisions/` or external OpenSpec Store when available). Never guess Copier flags or duplicate portfolio rationale into new repos.
+1. **Read authoritative routing sources first:** Inspect `project-templates/catalog.yaml` (`when_to_use`, `when_not_to_use`, and `alternatives`) and standing portfolio stack ADRs (e.g., your portfolio's `docs/decisions/` or external OpenSpec Store when available). Never guess Copier flags or duplicate portfolio rationale into new repos.
 2. **Choose Starter vs. Reference App cleanly:**
    - Use a `project-templates` starter (`python-base`, `python-pkg`, `dlt`, `dbt`, `report`, `jax`, `textual`, `shell`) when the stack matches its `when_to_use` cleanly and the target directory is empty or `.git/`-only.
-   - For fast-churning or lower-frequency stacks without a starter (e.g., HTTP APIs, MLOps), start from `python-base` / `python-pkg` anchored to a live CI-tested Reference App (listed under optional `reference_repos` when configured) and its domain skill rather than inventing ad-hoc boilerplate.
+   - For fast-churning or lower-frequency stacks without a starter (e.g., HTTP APIs, MLOps), start from `python-base` / `python-pkg` anchored to a live CI-tested Reference App and its domain skill rather than inventing ad-hoc boilerplate.
    - **Never use Copier to merge shared files into an existing non-empty repo:** only the zero-collision `github` overlay applies to existing repos, and **only** after verifying every path in its `files_created` list is absent (otherwise merge manually; never pass `--overwrite` or `--skip-if-exists` over shared files).
 3. **Confirm OpenSpec storage footprint & visibility:**
    - **Private or opted-in active repos:** attach OpenSpec in-repo via `openspec init` and customize `openspec/config.yaml` with real stack context and rules.
@@ -25,7 +25,7 @@ Guide Day-0 repository selection and execute the deterministic bootstrap sequenc
 
 ## 2. Deterministic Day-0 Bootstrap Sequence
 
-Execute strictly in order (or invoke the workspace's deterministic Layer 2 bootstrap script when available):
+Execute strictly in order (or invoke the workspace's deterministic bootstrap script when available):
 
 1. **Preflight target directory:** Confirm the target directory is empty or contains only `.git/` (abort to `repo-doctor` / manual merge if project files already exist).
 2. **Render starter:** Run `copier copy --defaults gh:t-silvers/project-templates <target-dir> -d template=<starter> -d project_name="<Name>"` (passing any required starter answers explicitly so Copier never blocks on interactive prompts).
@@ -37,7 +37,7 @@ Execute strictly in order (or invoke the workspace's deterministic Layer 2 boots
 
 ## 3. Non-Default Day-0 Bets & Domain Handoff
 
-- **Durable Day-0 bets only:** If the project deliberately deviates from or extends standing portfolio defaults (e.g., choosing an alternative library or storage layout), record a concise ADR via `adrs init && adrs new "<decision>"` (in `docs/decisions/` or the external OpenSpec Store)—never bury durable Day-0 trade-offs solely inside transient `openspec/changes/<id>/design.md`.
+- **Durable Day-0 bets only:** If the project deliberately deviates from or extends standing portfolio defaults (e.g., choosing an alternative library or storage layout), record a concise ADR via `adrs init docs/decisions && adrs new --format madr --no-edit "<decision>"` (in `docs/decisions/` or the external OpenSpec Store)—never bury durable Day-0 trade-offs solely inside transient `openspec/changes/<id>/design.md`.
 - **Hand off to domain authoring:** Once baseline checks are green, hand off to `openspec-propose` / `openspec-explore` for the first behavioral specification and to `architect` for initial module contracts.
 
 ## Boundaries & Sibling Handoffs

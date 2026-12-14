@@ -28,7 +28,7 @@ Run read-only git checks **before modifying a single file**:
 Keep public repos clean and decoupled by default (a guiding principle, not a hard ban: repos may commit self-contained `AGENTS.md` or `openspec/` when useful, provided core builds/CI stay decoupled and zero secrets, machine-local paths, or private-store references enter tracked files):
 
 - **Repos without committed agent files:** Scope `[tool.ruff] include = ["src/**/*.py", "tests/**/*.py"]` (plus explicit `biome.json` `files.includes` if the repo uses Biome) so contributors can keep untracked local `AGENTS.md`/`.agents/` without breaking lint or polluting public history.
-- **Repos opting into committed agent/OpenSpec/APM files:** Add `extend-exclude = [".agents", "openspec"]` under `[tool.ruff]`, `exclude = [".agents", "openspec", "docs"]` under `[tool.ty.src]`, gitignore `.agents/skills/`, `.apm-local/`, and `apm_modules/`, and mark `apm.lock.yaml linguist-generated=true` in `.gitattributes`. When Biome is present, never set `vcs.useIgnoreFile: true` and exclude `"!!.agents"`, `"!!.apm-local"`, `"!!apm_modules"`, `"!!.beads"`, and `"!!openspec"` so Biome 2's Markdown formatter never flattens YAML frontmatter or drifts `apm audit --ci`.
+- **Repos opting into committed agent/OpenSpec/APM files:** Add `extend-exclude = [".agents", "openspec"]` under `[tool.ruff]`, configure `[tool.ty.src]` with either explicit `include = ["src", "tests"]` or `exclude = [".agents", "openspec", "docs"]`, gitignore `.agents/skills/`, `.apm-local/`, and `apm_modules/`, and mark `apm.lock.yaml linguist-generated=true` in `.gitattributes`. When Biome is present, never set `vcs.useIgnoreFile: true` and exclude `"!!.agents"`, `"!!.apm-local"`, `"!!apm_modules"`, `"!!.beads"`, and `"!!openspec"` so Biome 2's Markdown formatter never flattens YAML frontmatter or drifts `apm audit --ci`.
 
 ### Step 2 — AST Import Audit & Import-to-PyPI Mapping
 
@@ -62,8 +62,8 @@ Never copy `install_requires` blindly from legacy `setup.cfg`—legacy manifests
 ### Step 5 — Lock, Sync & Capture Real-Venv Static Baselines
 
 1. Run `uv lock && uv sync --locked` **before** running `ty check` (running `ty` without a synced `.venv` inflates false `import-not-found` errors).
-2. Configure `[tool.ty.src]` explicitly so bare `ty check` does not scan Sphinx `docs/conf.py` or scratch scripts:
-   - Default (`src` + clean `tests`): `[tool.ty.src] include = ["src", "tests"]`.
+2. Configure `[tool.ty.src]` explicitly so bare `ty check` skips `.agents/`, Sphinx `docs/conf.py`, and scratch scripts (using either `include` or `exclude` cleanly):
+   - Default (`src` + clean `tests`): `[tool.ty.src] include = ["src", "tests"]` (or `exclude = [".agents", "openspec", "docs"]` when checking additional tracked root/package directories while excluding `.agents`).
    - Legacy suites with heavy negative-type contract tests or duck-typed test doubles: `[tool.ty.src] include = ["src"]` keeps `src/` strict with zero `# ty: ignore` noise in tests.
 3. Configure `[tool.ruff.lint]` with **`extend-select`** (never bare `select`, which drops Ruff defaults): `["I", "UP", "B", "SIM", "E402", "B905", "PERF401", "C901", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLC0415"]`, explicit complexity caps (`max-complexity = 15`, `max-args = 7`, `max-branches = 12`, `max-returns = 6`, `max-statements = 50`), and `per-file-ignores` on `tests/**/*.py` for complexity/lazy-import codes. Preserve legacy tested `ValueError` contracts with targeted `# noqa: TRY004` and use `__all__` (not `X as X`, which triggers `PLC0414`) for explicit re-exports.
 

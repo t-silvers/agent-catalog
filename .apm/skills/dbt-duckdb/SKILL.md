@@ -13,8 +13,8 @@ Keep SQL transforms declarative, portable across local DuckDB, DuckLake, and Mot
 
 ## Core Invariants
 
-1. **Clean workspace & `mise` environment separation:** In multi-stage repos, place `dbt` in its own subproject (e.g., `transform/` with `dbt_project.yml`, `profiles.yml`, `pyproject.toml`, `Taskfile.yml`) inside one root `uv` workspace (`uv.lock`) so extract-load and `dbt-duckdb` share the exact same `duckdb` binary version. Anchor `data_dir = "{{ config_root }}/data"` under `[vars]` in `mise.toml` (`DBT_TARGET = "prod"`), overlay `DBT_TARGET = "dev"` + `DBT_DUCKDB_PATH = "{{ vars.data_dir }}/scratch/dev.duckdb"` in `mise.dev.toml`, and invoke `uv run --locked dbt ...` (prefixed with `mise -E dev exec --` in non-interactive shells, creating `$(dirname "$DBT_DUCKDB_PATH")` before `dbt build`).
-2. **Portable `profiles.yml` (zero host paths or tokens anywhere):** Drive all paths, thread caps, memory limits, and tokens strictly via `env_var(...)` (`DBT_TARGET`, `DBT_PROFILES_DIR`, `DBT_DUCKDB_PATH`, `DUCKLAKE_CATALOG`, `DUCKLAKE_STORAGE_DIR`, `DUCKDB_EXTENSION_DIR`, `MOTHERDUCK_DB`, `DBT_THREADS`, `DBT_DUCKDB_MEMORY_LIMIT`) and keep `DBT_SEND_ANONYMOUS_USAGE_STATS=false`. Never commit host paths (`/Users/`, `/Volumes/`, `/home/`, `/scratch/`, Windows drives) or literal tokens anywhere in `profiles.yml`—including `path`, `external_root`, `attach[].path`, `attach[].options.*`, `settings.*`, or `config_options.*`.
+1. **Clean workspace & `mise` environment separation:** In multi-stage repos, place `dbt` in its own subproject (e.g., `transform/` with `dbt_project.yml`, `profiles.yml`, `pyproject.toml`, `Taskfile.yml`) inside one root `uv` workspace (`uv.lock`) so extract-load and `dbt-duckdb` share the exact same `duckdb` binary version. Anchor `data_dir = "{{ config_root }}/data"` under `[vars]` in `mise.toml` (`DBT_TARGET = "prod"`, `DBT_PROFILES_DIR = "{{ config_root }}"`, `DBT_DUCKDB_PATH = "{{ vars.data_dir }}/warehouse.duckdb"`), overlay `DBT_TARGET = "dev"` + `DBT_DUCKDB_PATH = "{{ vars.data_dir }}/scratch/dev.duckdb"` in `mise.dev.toml`, and invoke `uv run --locked dbt ...` (prefixed with `mise -E dev exec --` in non-interactive shells, creating `$(dirname "$DBT_DUCKDB_PATH")` before `dbt build`).
+2. **Portable, fail-loud `profiles.yml` (zero host paths, silent fallbacks, or tokens):** Drive all paths, thread caps, memory limits, and tokens strictly via `env_var(...)` (`DBT_TARGET`, `DBT_PROFILES_DIR`, `DBT_DUCKDB_PATH`, `DUCKLAKE_CATALOG`, `DUCKLAKE_STORAGE_DIR`, `DUCKDB_EXTENSION_DIR`, `MOTHERDUCK_DB`, `DBT_THREADS`, `DBT_DUCKDB_MEMORY_LIMIT`) and keep `DBT_SEND_ANONYMOUS_USAGE_STATS=false`. Keep `path: "{{ env_var('DBT_DUCKDB_PATH') }}"` fail-loud without a silent fallback path so unconfigured shells never write to stray files. Never commit host paths (`/Users/`, `/Volumes/`, `/home/`, `/scratch/`, Windows drives) or literal tokens anywhere in `profiles.yml`—including `path`, `external_root`, `attach[].path`, `attach[].options.*`, `settings.*`, or `config_options.*`.
 3. **DuckLake persistence traps (`database:` is mandatory):**
    - When attaching a DuckLake catalog to an in-memory connection (`path: ":memory:"`—or when `path:` is omitted, empty, or `null`, which also defaults to `:memory:` in `dbt-duckdb`), **always set `database: <alias>` on the target**—otherwise `dbt` reads from DuckLake but writes views ephemerally into `:memory:` and discards them on exit.
    - For MotherDuck-managed DuckLake attachments, set `path: "md:<db>"` with `is_ducklake: true`.
@@ -34,32 +34,33 @@ my_project:
   outputs:
     dev:
       type: duckdb
-      path: "{{ env_var('DBT_DUCKDB_PATH', 'data/scratch/dev.duckdb') }}"
+      path: "{{ env_var('DBT_DUCKDB_PATH') }}"
       threads: "{{ env_var('DBT_THREADS', '2') | int }}"
       settings:
-        memory_limit: "{{ env_var('DBT_DUCKDB_MEMORY_LIMIT', '2GB') }}"
+        memory_limit: "{{ env_var('DBT_DUCKDB_MEMORY_LIMIT', '4GB') }}"
         preserve_insertion_order: false
     lake:
       type: duckdb
       path: ":memory:"
       database: lake
-      extensions: [ducklake]
+      threads: "{{ env_var('DBT_THREADS', '2') | int }}"
+      settings:
+        memory_limit: "{{ env_var('DBT_DUCKDB_MEMORY_LIMIT', '4GB') }}"
+        preserve_insertion_order: false
+      extensions:
+        - ducklake
       attach:
         - path: "ducklake:{{ env_var('DUCKLAKE_CATALOG') }}"
           alias: lake
           options:
             data_path: "{{ env_var('DUCKLAKE_STORAGE_DIR') }}"
-      threads: "{{ env_var('DBT_THREADS', '2') | int }}"
-      settings:
-        memory_limit: "{{ env_var('DBT_DUCKDB_MEMORY_LIMIT', '2GB') }}"
-        preserve_insertion_order: false
     motherduck:
       type: duckdb
       path: "md:{{ env_var('MOTHERDUCK_DB', 'main') }}"
       threads: "{{ env_var('DBT_THREADS', '4') | int }}"
     prod:
       type: duckdb
-      path: "{{ env_var('DBT_DUCKDB_PATH', 'data/prod.duckdb') }}"
+      path: "{{ env_var('DBT_DUCKDB_PATH') }}"
       threads: "{{ env_var('DBT_THREADS', '4') | int }}"
       settings:
         memory_limit: "{{ env_var('DBT_DUCKDB_MEMORY_LIMIT', '4GB') }}"

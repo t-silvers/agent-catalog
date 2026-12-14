@@ -110,7 +110,7 @@ Property-based tests find real boundary and parity bugs quickly when scoped clea
 
 ### Language-Agnostic PBT Scoping Rules
 
-1. **Opt in—never force PBT dependencies into minimal Tier-1 templates.** Adopt PBT where algebraic, serialization, parser, or invariant properties justify generated inputs.
+1. **Opt in—never force PBT dependencies into minimal starter templates.** Adopt PBT where algebraic, serialization, parser, or invariant properties justify generated inputs.
 2. **Split `fast` inner-loop and `thorough` boundary profiles.** Keep the default local inner-loop profile small, deterministic (fixed seed / derandomized), and free of wall-clock per-example deadlines so loaded shared hosts never flake; raise example counts in boundary/CI runs via an explicit profile env var (e.g., `HYPOTHESIS_PROFILE=thorough`).
 3. **Isolate PBT caches out of the repo root and across worktrees.** Never let default example databases dirty tracked repo roots (`.hypothesis/`, `proptest-regressions/`) during normal test runs or collide across concurrent worktrees. Disable persistent DB writes in the `fast` profile and relocate any storage directory under the repo's ignored test cache directory (respecting explicit env overrides).
 4. **Keep stateful state-machine tests strictly test-only and outside `test:fast`.** Reserve stateful PBT (`RuleBasedStateMachine` and cross-stack equivalents) for high-churn multi-step stateful invariants; mark them integration/stateful so the inner-loop unit tier stays `< 2–3s`.

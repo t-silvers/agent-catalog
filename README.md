@@ -152,7 +152,7 @@ task pack
 # Verify marketplace.json matches apm.yml (requires network)
 task pack:check
 
-# Run full offline checks (Biome, JSON schemas, mise, openspec validate --all --strict)
+# Run full offline checks (Biome, JSON schemas, mise, skill lint, openspec validate --all --strict)
 task check
 
 # Verify APM lockfile and run APM audit locally

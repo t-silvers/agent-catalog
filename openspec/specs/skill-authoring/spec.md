@@ -17,7 +17,7 @@ Authored skills under `.apm/skills/<name>/` SHALL contain only runtime bundle fi
 
 ### Requirement: Model-free repository verification
 
-`task check` SHALL run Biome linting, JSON Schema validation (`Taskfile.yml`, `renovate.json`), `mise fmt --check`, and `openspec validate --all --strict`. `task apm:check` SHALL run `apm install --frozen` and `apm audit --ci`, and `task pack:check` SHALL run `apm pack --check-clean`. `.apm/` SHALL remain excluded in `biome.json` so frontmatter Markdown is never reformatted.
+`task check` SHALL run Biome linting, JSON Schema validation (`Taskfile.yml`, `renovate.json`), `mise fmt --check`, offline `.apm/skills/` static lint (`.github/scripts/lint-skills.py`), and `openspec validate --all --strict`. `task apm:check` SHALL run `apm install --frozen` and `apm audit --ci`, and `task pack:check` SHALL run `apm pack --check-clean`. `.apm/` SHALL remain excluded in `biome.json` so frontmatter Markdown is never reformatted.
 
 #### Scenario: Run repository checks
 

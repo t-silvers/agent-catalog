@@ -6,13 +6,18 @@ Define the opinionated authoring, Biome linting, intra-task style ordering, Go T
 
 ## Requirements
 
-### Requirement: Biome linting by default
+### Requirement: Opt-in Biome YAML linting
 
-`.apm/skills/taskfile/SKILL.md` SHALL require Biome YAML linting/formatting (`2`-space indent, single quotes, `nursery.noDuplicateMapKeys: "error"`, explicit `files.includes` avoiding frontmatter Markdown and nested fixtures) when creating, adopting, or hardening Taskfiles, and recommend Biome in unlinted repos. Routine edits in `yamllint` repos SHALL keep `yamllint` passing without altering `.yamllint`; explicit refactors MAY scope `rules.line-length.ignore` strictly to Taskfiles.
+`.apm/skills/taskfile/SKILL.md` SHALL state that standard Python repos omit Biome by default, and SHALL require scoped Biome YAML linting (`2`-space indent, single quotes, `nursery.noDuplicateMapKeys: "error"`, explicit `files.includes`) only in repos opting into Biome. Routine edits in `yamllint` repos SHALL keep `yamllint` passing without altering `.yamllint`; deliberate refactors MAY scope `rules.line-length.ignore` strictly to Taskfiles.
 
-#### Scenario: Adopt Task in a repository without a YAML linter
+#### Scenario: Adopt Task in a standard Python repository
 
-- **WHEN** a user asks to add Go Task to a repository that has no Taskfile linter
+- **WHEN** a user asks to add Go Task to a standard Python repository that has not opted into Biome
+- **THEN** the agent validates `Taskfile.yml` with `check-jsonschema -v --builtin-schema vendor.taskfile` without adding `biome` or `biome.json`.
+
+#### Scenario: Adopt Task in a Biome-enabled repository
+
+- **WHEN** a user asks to add Go Task to a JS/TS, config-heavy, or Biome-enabled repository
 - **THEN** the agent configures `biome.json` (`2`-space indent, single quotes, `nursery.noDuplicateMapKeys: "error"`, explicit `files.includes`) for `Taskfile.yml` and included Taskfiles and wires `biome ci` into checks and CI before Task runs.
 
 #### Scenario: Routine edit in a repository already using yamllint
@@ -27,12 +32,12 @@ Define the opinionated authoring, Biome linting, intra-task style ordering, Go T
 
 ### Requirement: Taskfile JSON Schema validation
 
-`.apm/skills/taskfile/SKILL.md` SHALL require offline `check-jsonschema -v --builtin-schema vendor.taskfile` alongside `biome ci` when creating, adopting, or hardening Taskfiles, and `references/lint-enforcement.md` SHALL include it as a data-only check. On routine edits without it, agents SHALL probe runnable execution (`check-jsonschema --version` or `uvx`) before recommending adoption.
+`.apm/skills/taskfile/SKILL.md` SHALL require offline `check-jsonschema -v --builtin-schema vendor.taskfile` (paired with `biome ci` when the repository opts into Biome) when creating, adopting, or hardening Taskfiles, and `references/lint-enforcement.md` SHALL include it as a data-only check. On routine edits without it, agents SHALL probe runnable execution (`check-jsonschema --version` or `uvx`) before recommending adoption.
 
 #### Scenario: Adopt or harden Task in a repository
 
 - **WHEN** a user asks to add Go Task or harden Taskfile checks in a repository
-- **THEN** the agent pairs `biome ci` with `check-jsonschema -v --builtin-schema vendor.taskfile` over `Taskfile.yml` and included Taskfiles in both the project check task and CI before Task runs.
+- **THEN** the agent wires `check-jsonschema -v --builtin-schema vendor.taskfile` (paired with `biome ci` when Biome is opted in) over `Taskfile.yml` and included Taskfiles in both the project check task and CI before Task runs.
 
 #### Scenario: Routine edit in a repository without schema validation
 
@@ -55,7 +60,7 @@ For Git-managed repositories using Go Task, `.apm/skills/taskfile/SKILL.md` SHAL
 
 ### Requirement: Soft handoff to mise for tool installation
 
-When declaring `task`, `biome`, and `check-jsonschema`, `.apm/skills/taskfile/SKILL.md` SHALL instruct agents to follow the `mise` skill if the repository uses `mise` and `mise` is available, with a standalone fallback matching the repository's existing `[tools]` version policy or non-`mise` tool manager (or `pre-commit`'s `check-taskfile` hook).
+When declaring `task`, `check-jsonschema`, and (when opted in) `biome`, `.apm/skills/taskfile/SKILL.md` SHALL instruct agents to follow the `mise` skill if the repository uses `mise` and `mise` is available, with a standalone fallback matching the repository's existing `[tools]` version policy or non-`mise` tool manager (or `pre-commit`'s `check-taskfile` hook).
 
 #### Scenario: Declare task and biome in a mise-managed repository
 
