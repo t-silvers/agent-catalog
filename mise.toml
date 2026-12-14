@@ -8,6 +8,7 @@ fnox = "1.50.0"
 "pypi:check-jsonschema" = "0.40.0"
 task = "3.55.0"
 uv = "0.13.10"
+yq = "4.54.3"
 
 [settings]
 experimental = true

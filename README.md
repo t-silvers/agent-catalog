@@ -46,7 +46,6 @@ flowchart LR
 | [python-clean-contracts](.apm/skills/python-clean-contracts/SKILL.md) | Design and refactor Python data contracts, Single-Hop Scientific Integrity checks, declarative freeze-locks, and 3-stage Quarto/Marimo reports. |
 | [quarto-manuscript](.apm/skills/quarto-manuscript/SKILL.md)           | Author reproducible Quarto manuscripts, BibTeX/TinyTeX PDF and Texifier-ready LaTeX pipelines, `evidence.lock.json`, and thin Marimo vignettes. |
 | [repo-doctor](.apm/skills/repo-doctor/SKILL.md)                       | Audit and retrofit existing or legacy repositories onto the modern `mise`, `uv`, `ruff`, `ty`, Go Task, and reusable-CI foundation.             |
-| [safe-outputs-gate](.apm/skills/safe-outputs-gate/SKILL.md)           | Deduplicate, sanitize, and gate agent-generated findings via a two-stage structured-schema review before publishing external issues/comments.   |
 | [simplifier](.apm/skills/simplifier/SKILL.md)                         | Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.                                 |
 | [skill-authoring](.apm/skills/skill-authoring/SKILL.md)               | Author, review, and catalog skills in this repository.                                                                                          |
 | [taskfile](.apm/skills/taskfile/SKILL.md)                             | Write, review, and lint Go Task `Taskfile.yml` workflows.                                                                                       |

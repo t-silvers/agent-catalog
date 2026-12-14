@@ -63,9 +63,6 @@ marketplace:
     - name: repo-doctor
       description: Audit and retrofit existing or legacy repositories onto the modern mise, uv, ruff, ty, Go Task, and reusable-CI foundation (plus Biome for config-heavy/JS repos).
       source: ./.apm/skills/repo-doctor
-    - name: safe-outputs-gate
-      description: Design and run a two-stage structured-schema review gate that deduplicates, sanitizes, and approves agent-generated findings before publishing external issues or comments.
-      source: ./.apm/skills/safe-outputs-gate
     - name: simplifier
       description: Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.
       source: ./.apm/skills/simplifier
