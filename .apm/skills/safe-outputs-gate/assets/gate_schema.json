@@ -10,19 +10,24 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "disposition", "reason"],
+        "required": [
+          "id",
+          "disposition",
+          "reason",
+          "duplicate_of",
+          "sanitized_title",
+          "sanitized_body"
+        ],
         "properties": {
           "id": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "disposition": {
             "type": "string",
             "enum": ["publish", "dedup_reject", "scope_reject", "hygiene_hold"]
           },
           "reason": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "duplicate_of": {
             "type": ["string", "null"]

@@ -615,7 +615,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:f44fad8fe3cf60efc020bd299bc34df96164050a8cb5ef9900a84b59e7579ccc
+  content_hash: sha256:6f7f4dd640f673acbec61a2eda8814910fffd6c6ff492ce74ebeb6b469e9057b
 - kind: project-relative
   target: antigravity
   value: .agents/skills/simplifier
@@ -1144,7 +1144,7 @@ local_deployed_file_hashes:
   .agents/skills/quarto-manuscript/SKILL.md: sha256:a587bcc0e31554426ef69e9ab439969f838343447844369d12105befcb078474
   .agents/skills/repo-doctor/SKILL.md: sha256:791d9b7eef33d3e18e57c4380b25bd2a5b0093c016cc9a6012677fabbf373296
   .agents/skills/safe-outputs-gate/SKILL.md: sha256:a572121873c9555ddb765018848a0d16cf65ba796c2332ef17ba730310fc7a5c
-  .agents/skills/safe-outputs-gate/assets/gate_schema.json: sha256:f44fad8fe3cf60efc020bd299bc34df96164050a8cb5ef9900a84b59e7579ccc
+  .agents/skills/safe-outputs-gate/assets/gate_schema.json: sha256:6f7f4dd640f673acbec61a2eda8814910fffd6c6ff492ce74ebeb6b469e9057b
   .agents/skills/simplifier/SKILL.md: sha256:4a1c94e77c5b06466a0877d5992766af218df5ceac712fa85ad07d5bdc1a9495
   .agents/skills/skill-authoring/SKILL.md: sha256:d4e85aba46f018e7359d2188efdf6807bd20c2dea37a01138ee55b151c9c9bad
   .agents/skills/skill-authoring/assets/update.sh: sha256:bca78bc84921945ba56ffb658d6bf0235331a69b8a5dbbea1836d42349edcdbd

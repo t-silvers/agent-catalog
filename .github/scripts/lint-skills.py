@@ -20,8 +20,8 @@ TOKEN_WORD_RE = re.compile(r"[A-Za-z0-9]+")
 
 FORBIDDEN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("concrete host path", re.compile(r"(?:/Users|/Volumes)/[A-Za-z0-9._-]+")),
-    ("private taxonomy jargon (layer-number)", re.compile(r"\bLayer [0-9]\b")),
-    ("private taxonomy jargon (tier-number)", re.compile(r"\bTier-[0-9]\b")),
+    ("private taxonomy jargon (layer-number)", re.compile(r"\bLayer[- ][0-9]\b")),
+    ("private taxonomy jargon (tier-number)", re.compile(r"\bTier[- ][0-9]\b")),
     ("private RFC jargon (addendum-letter)", re.compile(r"\bAddendum [A-Z]\b")),
     ("private audit jargon (sweep-number)", re.compile(r"\bSweep [0-9]\b")),
 )
@@ -31,7 +31,7 @@ FORBIDDEN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 FORBIDDEN_TOKEN_HASHES: dict[str, str] = {
     "bfab1a9d209e115dbe6d9ffb286618d4c93b90ef757e088dc07525e08e4ef694": "personal username",
     "665582d46aa4b401e563b22959966298f886ad9da67318aabd698114ca261b21": "private spec store name",
-    "7b8a3f1af073c9b72ea0631011b870e4cd2938bede9fadadccdf876136c0bb1c": "private linter name",
+    "7b8a3f1af073c9b72ea0631011b870e4cd2938bede9fadadccdf876136c0bb1c": "personal linter name",
     "13b98d4ccaaad9669fafd61c7f70da5d5e7112ea4e250b7b76a35c98c1b49af1": "personal volume name",
 }
 
@@ -41,7 +41,13 @@ MAX_DESCRIPTION_LEN = 1024
 def unquote_yaml_scalar(raw: str) -> str:
     val = raw.strip()
     if len(val) >= 2 and val[0] == '"' and val[-1] == '"':
-        return bytes(val[1:-1], "utf-8").decode("unicode_escape")
+        try:
+            decoded = json.loads(val)
+            if isinstance(decoded, str):
+                return decoded
+        except json.JSONDecodeError:
+            pass
+        return val[1:-1].replace('\\"', '"').replace("\\\\", "\\")
     if len(val) >= 2 and val[0] == "'" and val[-1] == "'":
         return val[1:-1].replace("''", "'")
     if (val.startswith('"') and not val.endswith('"')) or (
@@ -364,7 +370,7 @@ def check_parity(root: Path, skill_names: list[str], errors: list[str]) -> list[
     skill_set = set(skill_names)
     apm_skill_pkgs = {
         pkg["name"]: pkg
-        for pkg in packages
+        for pkg in pkg_by_name.values()
         if pkg.get("source", "").startswith("./.apm/skills/")
     }
     for name in sorted(skill_set):
