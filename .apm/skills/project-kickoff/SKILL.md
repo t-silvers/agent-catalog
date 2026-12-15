@@ -17,10 +17,10 @@ Guide Day-0 repository selection and execute the deterministic bootstrap sequenc
    - Use a `project-templates` starter (`python-base`, `python-pkg`, `dlt`, `dbt`, `report`, `jax`, `textual`, `shell`) when the stack matches its `when_to_use` cleanly and the target directory is empty or `.git/`-only.
    - For fast-churning or lower-frequency stacks without a starter (e.g., HTTP APIs, MLOps), start from `python-base` / `python-pkg` anchored to a live CI-tested Reference App and its domain skill rather than inventing ad-hoc boilerplate.
    - **Never use Copier to merge shared files into an existing non-empty repo:** only the zero-collision `github` overlay applies to existing repos, and **only** after verifying every path in its `files_created` list is absent (otherwise merge manually; never pass `--overwrite` or `--skip-if-exists` over shared files).
-3. **Confirm OpenSpec storage footprint & visibility:**
-   - **Private or opted-in active repos:** attach OpenSpec in-repo via `openspec init` and customize `openspec/config.yaml` with real stack context and rules.
-   - **Public repos preferring a minimal tracked tree:** attach an external OpenSpec Store (`openspec workset` / `store-only`) without committing private-store references into public files.
-   - Never commit `AGENTS.md`, `ARCHITECTURE.md`, or `.beads/` stubs on Day 0 (`ARCHITECTURE.md` waits until Day-N ~3–5+ interacting modules; `beads` waits until multi-session dependency graphs earn it).
+3. **Confirm Day-0 workflow state (Stealth Beads & OpenSpec):**
+   - **Stealth Beads everywhere:** Initialize local stealth Beads on Day 0 (`bd init --stealth --init-if-missing --skip-agents --skip-hooks --non-interactive`) when `bd` is installed. Stealth mode keeps `.beads/` in `.git/info/exclude` (zero Git tracking pollution) while immediately giving multi-phase agent runs human-escalation gates, `upstream-request` tracking, and non-blocking nit logs.
+   - **OpenSpec (opt-in agent-governed change lifecycle):** Attach OpenSpec in-repo via `openspec init` for active/private repos (customizing `openspec/config.yaml` with real stack context), or attach an external OpenSpec Store (`openspec workset` / `store-only`) for public repos preferring a minimal tracked tree.
+   - Avoid committing premature `AGENTS.md` or `ARCHITECTURE.md` stubs on Day 0 (`ARCHITECTURE.md` waits until ~3–5+ interacting modules earn it).
 4. **Enforce the Agent Pivot Policy:** Once a core stack is chosen (e.g., `dlt` over `ingestr`, `dbt-duckdb` over raw SQL), never silently swap stacks mid-project; escalate a stack-pivot brief only upon hitting a structural wall (a `when_not_to_use` condition, ADR `## Revisit Trigger`, unsupported runtime capability, or fighting the framework's primary abstraction).
 
 ## 2. Deterministic Day-0 Bootstrap Sequence
@@ -30,10 +30,10 @@ Execute strictly in order (or invoke the workspace's deterministic bootstrap scr
 1. **Preflight target directory:** Confirm the target directory is empty or contains only `.git/` (abort to `repo-doctor` / manual merge if project files already exist).
 2. **Render starter:** Run `copier copy --defaults gh:t-silvers/project-templates <target-dir> -d template=<starter> -d project_name="<Name>"` (passing any required starter answers explicitly so Copier never blocks on interactive prompts).
 3. **Optional `github` overlay:** If adding standard CI + `.gitattributes`, preflight every path in `catalog.yaml`'s `github.files_created` (`test ! -e`), then run `copier copy --defaults gh:t-silvers/project-templates <target-dir> -d template=github`.
-4. **Initialize Git & toolchain:** Run `git init` (if `.git/` is absent), review `mise.toml`, then run `mise trust && mise install`.
+4. **Initialize Git, stealth Beads & toolchain:** Run `git init` (if `.git/` is absent), initialize stealth Beads when `bd` is installed (`bd init --stealth --init-if-missing --skip-agents --skip-hooks --non-interactive`), review `mise.toml`, then run `mise trust && mise install`.
 5. **Lock & verify baseline:** If `pyproject.toml` exists, run `mise exec -- uv lock && mise exec -- uv sync --locked`; then run `mise exec -- task check` and any repo-applicable local invariant linters.
-6. **Attach OpenSpec & optional APM:** Run `openspec init` (in-repo) or attach the external store (`openspec workset`). Equip stack-scoped skills via `apm.yml` (`agent-catalog-manager`) only when opted in; never install global roles or unrelated domain bundles.
-7. **Commit clean baseline:** Verify `git status` has zero stray caches or personal paths and create the initial baseline commit.
+6. **Optional OpenSpec & APM:** Attach OpenSpec (`openspec init` or `openspec workset`) and/or stack-scoped skills via `apm.yml` (`agent-catalog-manager`) when opted in; never install global roles or unrelated domain bundles.
+7. **Commit clean baseline:** Verify `git status` has zero stray caches, tracked `.beads/` files, or personal paths and create the initial baseline commit.
 
 ## 3. Non-Default Day-0 Bets & Domain Handoff
 
