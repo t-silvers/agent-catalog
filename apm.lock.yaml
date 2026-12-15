@@ -282,7 +282,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:027abf75f05f1d8b0e81925ff4ed595839a643c2eb8805650b7d591802a1d009
+  content_hash: sha256:4578809eb230dd1ce0a1e93537bd00ed9fa6a1f87ba4a9b75f4e695eb34cfddc
 - kind: project-relative
   target: antigravity
   value: .agents/skills/dagster
@@ -534,7 +534,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:0a6f973e7a42999828f28f2b5ba0e0b3a65ad9c30167f90d6a3690af5adcc80e
+  content_hash: sha256:792a7f98a15452587569fdd28bd4eb7596fc778a83e971278bcb4763debe8d19
 - kind: project-relative
   target: antigravity
   value: .agents/skills/python-clean-contracts
@@ -1087,7 +1087,7 @@ local_deployed_file_hashes:
   .agents/skills/blind-funnel-review/assets/round-prompt-template.md: sha256:9527f1c384b801d09dcd01ab1ff0a46e89e2b922fe5f7ec474fdfb7a823e6bcb
   .agents/skills/blind-funnel-review/references/failure-modes-and-audit.md: sha256:f7884a46b73867abdbb47fbf1ffb5160e02d96ee2ea963997a950154577bead1
   .agents/skills/builder/SKILL.md: sha256:f1fc58c6fc01e28258a31e0cbccd997598a9a022cba0dcb8969bd342fe86ea5d
-  .agents/skills/critic/SKILL.md: sha256:027abf75f05f1d8b0e81925ff4ed595839a643c2eb8805650b7d591802a1d009
+  .agents/skills/critic/SKILL.md: sha256:4578809eb230dd1ce0a1e93537bd00ed9fa6a1f87ba4a9b75f4e695eb34cfddc
   .agents/skills/dagster/SKILL.md: sha256:f0fdece83a7337d8433f7eb910e741a81cc62c2ad6e91ddcf8a286c514a525bc
   .agents/skills/dbt-duckdb/SKILL.md: sha256:3988b367d0e3d4d1350c906232dec05ea6ca589a9d2fa84d816d33cc0ec3c0bc
   .agents/skills/dlt/SKILL.md: sha256:3518b603bee55d43644d55808b3f3e95a2c184bafffb75a0713e94cb47b0b9c9
@@ -1109,7 +1109,7 @@ local_deployed_file_hashes:
   .agents/skills/oss-community-docs/SKILL.md: sha256:851b1df016c668dd2d46aa5b31ea7bfff0ebcb05d474ccc433ebfdd6ea11a825
   .agents/skills/oss-community-docs/references/community-templates.md: sha256:95a2beba8f014abd30f5e1c4b4e8100ea0afa13a9b4ad7e5efa5c146381063f9
   .agents/skills/oss-community-docs/references/governance-and-security.md: sha256:150f4e7cff65a1a219a4ddaa842a99c3d761204af5aabfabf533e976f2392f98
-  .agents/skills/project-kickoff/SKILL.md: sha256:0a6f973e7a42999828f28f2b5ba0e0b3a65ad9c30167f90d6a3690af5adcc80e
+  .agents/skills/project-kickoff/SKILL.md: sha256:792a7f98a15452587569fdd28bd4eb7596fc778a83e971278bcb4763debe8d19
   .agents/skills/python-clean-contracts/SKILL.md: sha256:493f614da2e501be4ab4cdf006bb47173880f138a5f1142c39bf3e180cb3073e
   .agents/skills/quarto-manuscript/SKILL.md: sha256:a587bcc0e31554426ef69e9ab439969f838343447844369d12105befcb078474
   .agents/skills/repo-doctor/SKILL.md: sha256:791d9b7eef33d3e18e57c4380b25bd2a5b0093c016cc9a6012677fabbf373296

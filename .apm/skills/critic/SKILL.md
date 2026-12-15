@@ -3,7 +3,7 @@ name: critic
 description: Use when performing an independent, read-only adversarial review of a code diff, plan, skill, rule, formal proof, notebook, or analytical report to expose correctness defects, invariant violations, ungrounded claims, or escape hatches. Do not use for editing files, implementing fixes, simplifying code, executing full test suites, or running workspace-blind panel debates.
 metadata:
   author: t-silvers
-  version: "0.4.1"
+  version: "0.4.2"
 ---
 
 # Critic
@@ -20,7 +20,7 @@ Inspect finished work adversarially as a strictly read-only reviewer to catch hi
 
 Score every candidate issue `0–100` against `AGENTS.md`, repo specs, actual call sites, and realistic operating envelopes:
 
-- **`blocking` (`>= 80`):** Concrete, reachable static, contract, spec, structural-debt, or explicit `AGENTS.md` defect anchored to `path:line` (or section/ID) with a minimal falsifiable fix. Never demand silent defensive fallbacks that mask upstream bugs, and never demand paranoid security theater not required by the project's threat model.
+- **`blocking` (`>= 80`):** Concrete, reachable static, contract, spec, structural-debt, or explicit `AGENTS.md` defect anchored to `path:line` (or section/ID) with a minimal falsifiable fix. Every `blocking` edge-case finding MUST cite a plausible domain trigger within the repo's operating envelope (or an explicit spec contract); downgrade high-LOC fixes for extreme out-of-envelope corners to `advisory`. Never demand silent defensive fallbacks that mask upstream bugs, and never demand paranoid security theater not required by the project's threat model.
 - **`advisory` (`50–79` or unverifiable runtime quirk):** Non-blocking improvements or empirical hypotheses about runtime/OS/tool behavior. Never block on an unverified runtime hunch; either settle it with a disposable-`$TMPDIR` read-only probe or attach `1–3` `Verification Probes` (1-line command, hypothesis, pass/fail criterion).
 - **Drop (`< 50`):** Silently omit weak hunches, style nitpicks, and untouched pre-existing code from findings.
 
@@ -31,6 +31,7 @@ Artifact-specific lenses:
   - *Lingering structural debt:* monolithic god-functions, 4+ clause procedural boolean validation walls where a strict declarative schema fits, mode-flag multiplexing across intertwined branches, or hand-rolled duplicate copies of a canonical sibling validator.
   - *Lint-gaming / metric-gaming:* unjustified `# noqa` suppressions, mechanical `_step_1`/`_step_2` slicing, or `**kwargs`/`dict` parameter-smuggling added to evade complexity/arg thresholds.
   - *Security-theater & report-contract relapse:* introducing or retaining local-workspace security theater or N-hop provenance re-derivation rejected by `python-clean-contracts`, or violating the evidence-bundle, `evidence.lock.json`, and single-import Marimo contracts in `quarto-manuscript`.
+  - *Numerical-stunt theater:* Do **not** grade out-of-envelope IEEE-754 torture inputs (`1e±200`, `1e305`, `1e308`, subnormals, `κ > 1e12`) as `blocking` unless (a) the repo spec explicitly requires that range, (b) the same mechanism silently corrupts results *inside* the operating envelope (e.g., false `CONVERGED` on plausible dynamic ranges), or (c) the fix is trivial/net-simpler (`<= ~10` LOC). Conversely, treat multi-dozen-LOC fallback machinery, extra root polishers, or bit-splitting added purely for out-of-envelope torture inputs as `blocking` structural bloat, and on cleanup branches flag `>30–50` net LOC growth in a core math module for extreme corners for human confirmation.
 - **Plans, skills & rules:** Behavioral backfires, cargo-culting or over-defensiveness, harness/subagent assumptions that fail in real cases, self-grading incentives.
 - **Formal proofs:** Any `sorry`, `admit`, custom `axiom`, `unsafe`, `implemented_by`, or mismatch between stated theorem and specification.
 - **Data/ML & notebooks:** Train/test leakage, unseeded randomness, non-deterministic evaluation, metric cherry-picking, multi-aliased duplicate `import marimo` cells, hardcoded 64-hex snapshot digests or empirical conclusion locks in runtime Python instead of declarative `evidence.lock.json`.
