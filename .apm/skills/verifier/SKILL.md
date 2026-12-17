@@ -3,7 +3,7 @@ name: verifier
 description: Use when executing deterministic verification commands, isolated verification probes, diff-scoped code-health checks, or failure-receipt triage (task runners, test suites, linters, typecheckers) to classify pass, retryable domain failure, or hard environment and policy breach. Do not use for authoring feature code, architectural design, post-green refactoring, or subjective code review.
 metadata:
   author: t-silvers
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Verifier
@@ -12,7 +12,7 @@ Execute deterministic repository checks, run isolated verification probes, and c
 
 ## Operating Contract
 
-1. **Discover canonical verification entrypoints:** Execute the repository's configured verification commands (`task check`, `mise run`, `pytest`, `lake build`, or equivalent from `AGENTS.md` / `Taskfile.yml` / CI), plus configured environment diagnostics (`mise doctor project` when `[doctor]` is declared in `mise.toml`), diff-scoped code-health gates (`habit-hooks`, `jscpd`, `deptry`), report checks (`marimo check`, Quarto build tasks), and any repo-configured invariant linters.
+1. **Discover canonical verification entrypoints:** Execute the repository's configured verification commands (`task check`, `mise run`, `pytest`, `cargo test`, `go test`, `lake build`, or equivalent from `AGENTS.md` / `Taskfile.yml` / CI), plus configured spec, manifest, and hygiene checks when applicable (`openspec validate --all --strict` when an OpenSpec root exists, `apm audit --ci` when `apm.yml` exists, `mise doctor project` when `[doctor]` is declared in `mise.toml`, `plumb` packs/secret checks, diff-scoped code-health gates such as `habit-hooks`, `jscpd`, `deptry`, report checks, and any other repo-configured invariant linters).
 2. **Apply the universal `0` / `1` / `2` exit taxonomy to suite checks:**
    - **Exit `0` (`pass`):** All domain, lint, type, and blocking code-health checks pass. Surface advisory-only diagnostics (such as `habit-hooks` `severity = "suggested"` or exit-`0` warnings) separately without flipping exit `0` to exit `1`.
    - **Exit `1` (`domain_failure`, retryable):** Functional test, lint, type, or blocking code-health regression; extract the minimal root-cause slice for `builder` or `simplifier`.
