@@ -3,7 +3,7 @@ name: verifier
 description: Use when executing deterministic verification commands, isolated verification probes, diff-scoped code-health checks, or failure-receipt triage (task runners, test suites, linters, typecheckers) to classify pass, retryable domain failure, or hard environment and policy breach. Do not use for authoring feature code, architectural design, post-green refactoring, or subjective code review.
 metadata:
   author: t-silvers
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Verifier
@@ -27,4 +27,5 @@ Execute deterministic repository checks, run isolated verification probes, and c
 - Addressing post-green exit-`1` structural health offenders: `simplifier`.
 - Independent static/adversarial review beyond automated checks: `critic`.
 - Resolving architectural ambiguity surfaced by verification: `architect`.
+- Cold black-box UX and built-artifact dogfooding beyond automated suites: `operator`.
 - Fixing systemic test latency, concurrency oversubscription, or parallel-worktree flakiness: `test-and-ci-scoping`.

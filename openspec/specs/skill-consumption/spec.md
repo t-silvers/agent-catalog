@@ -31,17 +31,17 @@ Curated groups SHALL live under `plugins/<bundle>/apm.yml` as public-safe, hook-
 
 ### Requirement: Curate domain science skills without colliding helpers
 
-`apm.yml` SHALL catalog the 22 curated domain skills from `google-deepmind/science-skills` pinned to an exact 40-character commit SHA with `Apache-2.0` license and `science-` name prefix, exposing `plugins/scientific-literature/apm.yml` (7 literature, clinical trials, and FDA skills, excluding ancient-epigraphy `science-predictingthepast`) and `plugins/genomics/apm.yml` (15 skills) while excluding colliding helper skills (`uv`, `credentials`, `workflow_skill_creator`).
+`apm.yml` SHALL catalog curated domain skills from `google-deepmind/science-skills` pinned to an exact 40-character commit SHA (`Apache-2.0`, `science-` prefix) and expose `plugins/scientific-literature/apm.yml` and `plugins/genomics/apm.yml` (see `marketplace.json` and `plugins/*/apm.yml` for current membership) while excluding `science-predictingthepast`, `uv`, `credentials`, and `workflow_skill_creator`.
 
 #### Scenario: Install curated scientific-literature bundle
 
 - **WHEN** a downstream project installs `{ name: scientific-literature, marketplace: agent-catalog }`
-- **THEN** APM installs the 7 curated literature, clinical trials, and FDA skills and installs none of `science-predictingthepast`, `uv`, `credentials`, or `workflow_skill_creator`.
+- **THEN** APM installs the curated literature, clinical trials, and FDA skills declared in `plugins/scientific-literature/apm.yml` and installs none of `science-predictingthepast`, `uv`, `credentials`, or `workflow_skill_creator`.
 
 #### Scenario: Install curated genomics bundle or cherry-pick one skill
 
 - **WHEN** a downstream project installs `{ name: genomics, marketplace: agent-catalog }` or cherry-picks an individual entry such as `{ name: science-clinvar-database, marketplace: agent-catalog }`
-- **THEN** APM resolves the 15 curated genomics skills (or only the single selected skill) from the same single-source pinned `apm.yml` -> `marketplace.json` definitions without deploying colliding helper skills.
+- **THEN** APM resolves the curated genomics skills declared in `plugins/genomics/apm.yml` (or only the single selected skill) from the same single-source pinned `apm.yml` -> `marketplace.json` definitions without deploying colliding helper skills.
 
 ### Requirement: Curate documentation skills and posture-scoped meta-bundles
 
@@ -54,7 +54,7 @@ Curated groups SHALL live under `plugins/<bundle>/apm.yml` as public-safe, hook-
 
 ### Requirement: Portable role skills and stack meta-bundles under plugins/
 
-`apm.yml` SHALL catalog the 5 canonical role skills (`architect`, `builder`, `simplifier`, `critic`, `verifier`) under `.apm/skills/` and pure, hook-free, target-agnostic meta-bundles under `plugins/<bundle>/apm.yml` (`roles`, `dbt`, `dbt-platform`, `docker`, `docker-sandboxes`, `docker-agent`, `lean`, `mathlib`, `astral`, `dev-baseline`), referencing cataloged skills via `{ name: <skill>, marketplace: agent-catalog }`.
+`apm.yml` SHALL catalog canonical portable role skills under `.apm/skills/` and pure, hook-free, target-agnostic meta-bundles under `plugins/<bundle>/apm.yml` referencing cataloged skills via `{ name: <skill>, marketplace: agent-catalog }` (see `marketplace.json` and `plugins/*/apm.yml` for current membership).
 
 #### Scenario: Install a stack bundle without excluded hazardous upstream skills
 

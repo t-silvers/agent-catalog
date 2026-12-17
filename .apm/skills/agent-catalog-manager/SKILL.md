@@ -3,7 +3,7 @@ name: agent-catalog-manager
 description: Use when equipping a consumer project or user scope with APM skills, meta-bundles, or MCP servers from t-silvers/agent-catalog, editing apm.yml, running apm install/approve/update/audit/export-patch (with fnox for secret-backed MCPs), or graduating a repo-local skill into the catalog. Do not use for authoring, reviewing, or evaluating skills inside agent-catalog itself.
 metadata:
   author: t-silvers
-  version: "0.4.5"
+  version: "0.4.6"
 ---
 
 # Agent Catalog Manager (APM Consumer Workflow)
@@ -26,18 +26,18 @@ Equip consumer repositories—and, when explicitly approved, user scope—with v
 
 ## Stack & MCP Catalog
 
-Prefer `plugins/` bundles over listing individual skills one by one, keeping installed skills and MCPs scoped to the repository's actual stack and domain:
+Prefer `plugins/` bundles over listing individual skills one by one, keeping installed skills and MCPs scoped to the repository's actual stack and domain. Inspect `marketplace.json` or `plugins/*/apm.yml` for current bundle membership, versions, and descriptions:
 
-- **Core, Roles & Docs:** `dev-baseline` (`mise`, `taskfile`, `test-and-ci-scoping`), `astral` (`astral-uv`, `astral-ty`), `roles` (`architect`, `builder`, `simplifier`, `critic`, `verifier`), `docs` (`technical-docs`, `getsentry-agents-md`), `oss-docs` (`technical-docs`, `oss-community-docs`, `getsentry-agents-md`).
-- **Data & Containers:** `dbt` (4), `dbt-platform` (5), `docker` (4), `docker-sandboxes` (3), `docker-agent` (3).
+- **Core, Roles & Docs:** `dev-baseline`, `astral`, `roles`, `docs`, `oss-docs`.
+- **Data & Containers:** `dbt`, `dbt-platform`, `docker`, `docker-sandboxes`, `docker-agent`.
 - **Read-Only MCP Bundles:**
-  - `dlt-mcp`: pinned read-only `dlt-mcp[duckdb]==0.3.0` + `dlt` skill for inspecting live `dlt` pipelines and DuckDB schemas/state.
+  - `dlt-mcp`: pinned read-only `dlt-mcp[duckdb]` + `dlt` skill for inspecting live `dlt` pipelines and DuckDB schemas/state (see `plugins/dlt-mcp/apm.yml` for the current pin).
 - **Registry MCPs with Secrets (`dependencies.mcp` + `fnox`):**
   - Declare registry MCPs as bare registry IDs (e.g., `- io.github.upstash/context7`) in `apm.yml` so APM resolves required env vars from the shell environment rather than overriding them with literal `"${VAR}"` strings; never commit literal API keys into `apm.yml`, `.codex/config.toml`, or `mcp_config.json`.
   - Resolve secrets at install time with `fnox exec --redact -- apm install -g` (or `task apm:install:global` inside `agent-catalog`).
   - If Codex reports a conflicting native MCP connection in `~/.codex/config.toml`, remove or rename the manual entry first—APM's `--force` intentionally never overwrites pre-existing native user connections.
-- **Formal & Science:** `lean` (4), `mathlib` (5), `scientific-literature` (7), `genomics` (15).
-- **Opt-in individual skills:** Cherry-pick standalone specialists only when needed (`python-clean-contracts`, `quarto-manuscript`, `project-kickoff`, `dlt`, `dbt-duckdb`, `dagster`, `bats`, `repo-doctor`, `blind-funnel-review`, `modal`, `receiving-code-review`, `colima`, `dagster-expert`).
+- **Formal & Science:** `lean`, `mathlib`, `scientific-literature`, `genomics`.
+- **Opt-in individual skills:** Cherry-pick standalone specialists only when needed (e.g., `python-clean-contracts`, `quarto-manuscript`, `project-kickoff`, `dlt`, `dbt-duckdb`, `dagster`, `bats`, `repo-doctor`, `blind-funnel-review`, `modal`, `receiving-code-review`, `colima`, `dagster-expert`—see `marketplace.json` for the complete list).
 
 ## Global Scope & Zero Duplicate Roles
 

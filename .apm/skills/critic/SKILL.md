@@ -3,7 +3,7 @@ name: critic
 description: Use when performing an independent, read-only adversarial review of a code diff, plan, skill, rule, formal proof, notebook, or analytical report to expose correctness defects, invariant violations, ungrounded claims, or escape hatches. Do not use for editing files, implementing fixes, simplifying code, executing full test suites, or running workspace-blind panel debates.
 metadata:
   author: t-silvers
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Critic
@@ -55,4 +55,5 @@ Artifact-specific lenses:
 - Applying requested fixes: `builder`.
 - Post-green simplification and deduplication: `simplifier`.
 - Running full verification suites or `Verification Probes`: `verifier`.
+- Cold black-box UX and built-artifact dogfooding (keep `critic` narrow on code and spec correctness): `operator`.
 - Workspace-blind panel debates: `blind-funnel-review`.

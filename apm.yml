@@ -48,6 +48,9 @@ marketplace:
     - name: mise
       description: Configure tools, versions, and environment variables with mise-en-place.
       source: ./.apm/skills/mise
+    - name: operator
+      description: Evaluate a built CLI, binary, library, or artifact cold through its public surface (--help, README, docs, companion tools) without reading source or tests.
+      source: ./.apm/skills/operator
     - name: oss-community-docs
       description: Author and audit public open-source community, governance, and repository health files.
       source: ./.apm/skills/oss-community-docs
@@ -64,7 +67,7 @@ marketplace:
       description: Audit and retrofit existing or legacy repositories onto the modern mise, uv, ruff, ty, Go Task, and reusable-CI foundation (plus Biome for config-heavy/JS repos).
       source: ./.apm/skills/repo-doctor
     - name: simplifier
-      description: Simplify, deduplicate, and reduce branch-diff complexity after tests pass without changing observable behavior.
+      description: Simplify, deduplicate, and reduce branch-diff, target-module, or whole-repo complexity after tests pass without changing observable behavior.
       source: ./.apm/skills/simplifier
     - name: skill-authoring
       description: Create, update, and review skills in the agent-catalog.
@@ -121,7 +124,7 @@ marketplace:
       description: Curated documentation and OSS community-health skills for public open-source repositories (technical docs, OSS community docs, and AGENTS.md).
       source: ./plugins/oss-docs
     - name: roles
-      description: Canonical portable agent roles (architect, builder, simplifier, critic, verifier) for GUI and CLI workflows.
+      description: Canonical portable agent roles (architect, builder, simplifier, critic, verifier, operator) for GUI and CLI workflows.
       source: ./plugins/roles
     - name: scientific-literature
       description: Curated scientific literature, clinical trials, and FDA skills from google-deepmind/science-skills.

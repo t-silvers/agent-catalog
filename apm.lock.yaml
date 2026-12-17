@@ -66,7 +66,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:8fab357409fdcbf90b278cb9c2e9451fd64feafca7aecc03b57c1b572c2d94e8
+  content_hash: sha256:51f3eec3b958f773f5c730ebb7de68cd4543d304fdafbb7851f8de2ca5ec0260
 - kind: project-relative
   target: antigravity
   value: .agents/skills/apm-usage
@@ -282,7 +282,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:175caa6237e78bbf955b143345c00c84b526b08401012dd4523b6165842c8624
+  content_hash: sha256:6cb00cc9fc169dd2f927f8750a4d9c8c89aa9a1140141313e77636aa0134b0a1
 - kind: project-relative
   target: antigravity
   value: .agents/skills/dagster
@@ -483,6 +483,24 @@ deployments:
   content_hash: sha256:942cb6ff76ca883c1eee906211f56ed5fdcc2d8b1599b4cd3270563cc3855a80
 - kind: project-relative
   target: antigravity
+  value: .agents/skills/operator
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/operator/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:03bff3b77ca015268171c8aacfe7ac01ce78e705bb97423c2b9ef17a9617c829
+- kind: project-relative
+  target: antigravity
   value: .agents/skills/oss-community-docs
   runtime: null
   scope: project
@@ -534,7 +552,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:792a7f98a15452587569fdd28bd4eb7596fc778a83e971278bcb4763debe8d19
+  content_hash: sha256:b747f599b1c0123302ffa1692c8358f568866f6a5c38973e9f9335e3948b40e8
 - kind: project-relative
   target: antigravity
   value: .agents/skills/python-clean-contracts
@@ -606,7 +624,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:062f954710849e5f5b25c9b0bd6b8430a329126f710db43f0871e59ae17b8607
+  content_hash: sha256:db0f704d5a9220d7cd8c5388fca7370fad3dc15315fabbc12bb9cab4c3354dfb
 - kind: project-relative
   target: antigravity
   value: .agents/skills/skill-authoring
@@ -876,7 +894,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:8c85030dc4a3e269a9ce761f51b2eabc5e89255d5f2a783f90fde57cea194b5b
+  content_hash: sha256:3d1b0bfc892ce124ee4ba4e08c9f2f0c969b0fc8ca0d8c12d3e7a4c0cec5167a
 - kind: project-relative
   target: antigravity
   value: .agents/skills/technical-docs/references/audit-and-ia.md
@@ -975,7 +993,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:ce10e76e4e0ba4ccbc153025f17713c90069818c4ad916b875970f082b313997
+  content_hash: sha256:ce44270774d3db9853f00202dd63adf097d63a0810485427052196d6e9e4cf5f
 - kind: project-relative
   target: codex
   value: .codex/agents/apm-expert.toml
@@ -1023,6 +1041,8 @@ local_deployed_files:
 - .agents/skills/mise/references/secrets.md
 - .agents/skills/mise/references/task-discovery.md
 - .agents/skills/mise/scripts/update.sh
+- .agents/skills/operator
+- .agents/skills/operator/SKILL.md
 - .agents/skills/oss-community-docs
 - .agents/skills/oss-community-docs/SKILL.md
 - .agents/skills/oss-community-docs/references/community-templates.md
@@ -1079,7 +1099,7 @@ local_deployed_files:
 - .agents/skills/verifier
 - .agents/skills/verifier/SKILL.md
 local_deployed_file_hashes:
-  .agents/skills/agent-catalog-manager/SKILL.md: sha256:8fab357409fdcbf90b278cb9c2e9451fd64feafca7aecc03b57c1b572c2d94e8
+  .agents/skills/agent-catalog-manager/SKILL.md: sha256:51f3eec3b958f773f5c730ebb7de68cd4543d304fdafbb7851f8de2ca5ec0260
   .agents/skills/architect/SKILL.md: sha256:5e04de733517e2ee1c610f86da91179f822a2fa38d564b1a09be6e59d9481754
   .agents/skills/bats/SKILL.md: sha256:626bb89d47df54609cb4a49dff2e77d96f9ded4cf9be0ad2d3473187dff6d7e2
   .agents/skills/blind-funnel-review/SKILL.md: sha256:d6f1d627c6a60c2dcb3b5f0242c2409fd16b6432ebf20fe76c26bb4a881bea66
@@ -1087,7 +1107,7 @@ local_deployed_file_hashes:
   .agents/skills/blind-funnel-review/assets/round-prompt-template.md: sha256:9527f1c384b801d09dcd01ab1ff0a46e89e2b922fe5f7ec474fdfb7a823e6bcb
   .agents/skills/blind-funnel-review/references/failure-modes-and-audit.md: sha256:f7884a46b73867abdbb47fbf1ffb5160e02d96ee2ea963997a950154577bead1
   .agents/skills/builder/SKILL.md: sha256:958789631e104c3424a1d93a2a7d18366ec8e52864ba79aefe76ffda3444131b
-  .agents/skills/critic/SKILL.md: sha256:175caa6237e78bbf955b143345c00c84b526b08401012dd4523b6165842c8624
+  .agents/skills/critic/SKILL.md: sha256:6cb00cc9fc169dd2f927f8750a4d9c8c89aa9a1140141313e77636aa0134b0a1
   .agents/skills/dagster/SKILL.md: sha256:f0fdece83a7337d8433f7eb910e741a81cc62c2ad6e91ddcf8a286c514a525bc
   .agents/skills/dbt-duckdb/SKILL.md: sha256:3988b367d0e3d4d1350c906232dec05ea6ca589a9d2fa84d816d33cc0ec3c0bc
   .agents/skills/dlt/SKILL.md: sha256:3518b603bee55d43644d55808b3f3e95a2c184bafffb75a0713e94cb47b0b9c9
@@ -1106,14 +1126,15 @@ local_deployed_file_hashes:
   .agents/skills/mise/references/secrets.md: sha256:f3c32e26c1af2ce2a1f3e0e0588fb9dc1012ea1ff55a57358f1d35461cf85a92
   .agents/skills/mise/references/task-discovery.md: sha256:88adda9d5679ba22b61ee34462d590235c3ea471b4a57d1f51266be9bdbc56f8
   .agents/skills/mise/scripts/update.sh: sha256:942cb6ff76ca883c1eee906211f56ed5fdcc2d8b1599b4cd3270563cc3855a80
+  .agents/skills/operator/SKILL.md: sha256:03bff3b77ca015268171c8aacfe7ac01ce78e705bb97423c2b9ef17a9617c829
   .agents/skills/oss-community-docs/SKILL.md: sha256:851b1df016c668dd2d46aa5b31ea7bfff0ebcb05d474ccc433ebfdd6ea11a825
   .agents/skills/oss-community-docs/references/community-templates.md: sha256:95a2beba8f014abd30f5e1c4b4e8100ea0afa13a9b4ad7e5efa5c146381063f9
   .agents/skills/oss-community-docs/references/governance-and-security.md: sha256:150f4e7cff65a1a219a4ddaa842a99c3d761204af5aabfabf533e976f2392f98
-  .agents/skills/project-kickoff/SKILL.md: sha256:792a7f98a15452587569fdd28bd4eb7596fc778a83e971278bcb4763debe8d19
+  .agents/skills/project-kickoff/SKILL.md: sha256:b747f599b1c0123302ffa1692c8358f568866f6a5c38973e9f9335e3948b40e8
   .agents/skills/python-clean-contracts/SKILL.md: sha256:493f614da2e501be4ab4cdf006bb47173880f138a5f1142c39bf3e180cb3073e
   .agents/skills/quarto-manuscript/SKILL.md: sha256:a587bcc0e31554426ef69e9ab439969f838343447844369d12105befcb078474
   .agents/skills/repo-doctor/SKILL.md: sha256:791d9b7eef33d3e18e57c4380b25bd2a5b0093c016cc9a6012677fabbf373296
-  .agents/skills/simplifier/SKILL.md: sha256:062f954710849e5f5b25c9b0bd6b8430a329126f710db43f0871e59ae17b8607
+  .agents/skills/simplifier/SKILL.md: sha256:db0f704d5a9220d7cd8c5388fca7370fad3dc15315fabbc12bb9cab4c3354dfb
   .agents/skills/skill-authoring/SKILL.md: sha256:d4e85aba46f018e7359d2188efdf6807bd20c2dea37a01138ee55b151c9c9bad
   .agents/skills/skill-authoring/assets/update.sh: sha256:bca78bc84921945ba56ffb658d6bf0235331a69b8a5dbbea1836d42349edcdbd
   .agents/skills/skill-authoring/references/best-practices.md: sha256:f176904160b69baf4dc1de4972303512ce1dfc0da9770df49485d0a764b6195b
@@ -1140,7 +1161,7 @@ local_deployed_file_hashes:
   .agents/skills/taskfile/references/up-to-date.md: sha256:3d10d9b3e376f0b8ffc935c6eb745a3e2968621b9e32c6ad6fc2ce979fb55be2
   .agents/skills/taskfile/references/variables.md: sha256:28254b1fc8e815cb1c31d70414c4903ddf00b0ebbe5f0b5b25f8a2b7b6732751
   .agents/skills/taskfile/scripts/update.sh: sha256:74e9f9c41bc7a6a95487ff0282069addd95247d868a4123822fec5839532c44f
-  .agents/skills/technical-docs/SKILL.md: sha256:8c85030dc4a3e269a9ce761f51b2eabc5e89255d5f2a783f90fde57cea194b5b
+  .agents/skills/technical-docs/SKILL.md: sha256:3d1b0bfc892ce124ee4ba4e08c9f2f0c969b0fc8ca0d8c12d3e7a4c0cec5167a
   .agents/skills/technical-docs/references/audit-and-ia.md: sha256:915f7851923178d0ef3c601b277d3f3a607e27c9942a30d039fc03654e43654c
   .agents/skills/technical-docs/references/coverage-ledger.md: sha256:c3de3a81b0356e366ebfca337cf85d38a4bfd61ff7996df614706b342799cad8
   .agents/skills/technical-docs/references/page-templates.md: sha256:465b60cb7a2bb1d8d7e2d656b0f5dc164b325cbc0dc93458423892e6f3c7e76c
@@ -1149,4 +1170,4 @@ local_deployed_file_hashes:
   .agents/skills/test-and-ci-scoping/SKILL.md: sha256:7d1c497a8576cef8e969d498df71f76de91fe97667fe89fe51da61b10547f839
   .agents/skills/test-and-ci-scoping/references/ci-and-concurrency-policy.md: sha256:76eadd796a479cc2487dc89a33a5b29cf34851dafc41ffacf7ef5661c9e6157c
   .agents/skills/test-and-ci-scoping/references/profiling-and-hygiene.md: sha256:37dcbf28037ca0086742d761a61e2cf1ae9737cf608165e61d6b5d611d3ac9f2
-  .agents/skills/verifier/SKILL.md: sha256:ce10e76e4e0ba4ccbc153025f17713c90069818c4ad916b875970f082b313997
+  .agents/skills/verifier/SKILL.md: sha256:ce44270774d3db9853f00202dd63adf097d63a0810485427052196d6e9e4cf5f
