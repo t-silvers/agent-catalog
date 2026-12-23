@@ -1,5 +1,5 @@
 lockfile_version: '4'
-apm_version: 0.39.2
+apm_version: 0.42.0
 manifest_targets:
 - antigravity
 - codex
@@ -67,6 +67,24 @@ deployments:
   - .
   active_owner: .
   content_hash: sha256:dae01602ae7c9c60b18d44f7d506df14f38728c5d1d440ded92f5baf41f75c51
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/agent-references
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/agent-references/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:25a6c5fd5ff21db8eaeea75595ed644a2e462b2f903cafcd3e26c69f9baa0698
 - kind: project-relative
   target: antigravity
   value: .agents/skills/apm-usage
@@ -1033,6 +1051,8 @@ deployments:
 local_deployed_files:
 - .agents/skills/agent-catalog-manager
 - .agents/skills/agent-catalog-manager/SKILL.md
+- .agents/skills/agent-references
+- .agents/skills/agent-references/SKILL.md
 - .agents/skills/architect
 - .agents/skills/architect/SKILL.md
 - .agents/skills/bats
@@ -1130,6 +1150,7 @@ local_deployed_files:
 - .agents/skills/verifier/SKILL.md
 local_deployed_file_hashes:
   .agents/skills/agent-catalog-manager/SKILL.md: sha256:dae01602ae7c9c60b18d44f7d506df14f38728c5d1d440ded92f5baf41f75c51
+  .agents/skills/agent-references/SKILL.md: sha256:25a6c5fd5ff21db8eaeea75595ed644a2e462b2f903cafcd3e26c69f9baa0698
   .agents/skills/architect/SKILL.md: sha256:5e04de733517e2ee1c610f86da91179f822a2fa38d564b1a09be6e59d9481754
   .agents/skills/bats/SKILL.md: sha256:626bb89d47df54609cb4a49dff2e77d96f9ded4cf9be0ad2d3473187dff6d7e2
   .agents/skills/blind-funnel-review/SKILL.md: sha256:d6f1d627c6a60c2dcb3b5f0242c2409fd16b6432ebf20fe76c26bb4a881bea66

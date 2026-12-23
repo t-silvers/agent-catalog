@@ -32,6 +32,7 @@ flowchart LR
 | Skill                                                                 | Purpose                                                                                                                                         |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | [agent-catalog-manager](.apm/skills/agent-catalog-manager/SKILL.md)   | Equip consumer repos and user scope declaratively with skills, meta-bundles, and MCPs (`fnox`).                                                 |
+| [agent-references](.apm/skills/agent-references/SKILL.md)             | Query, cite, and synthesize from a materialized `agent-references` public bundle (`search`/`show`/`grep`/`gaps`/`errata list`, Parquet marts).  |
 | [architect](.apm/skills/architect/SKILL.md)                           | Decompose open-ended features, boundaries, and migrations into read-only implementation contracts before editing code.                          |
 | [bats](.apm/skills/bats/SKILL.md)                                     | Write, review, and lint modern `bats-core` shell and CLI test suites with `shellcheck` and `shfmt -ln bats`.                                    |
 | [blind-funnel-review](.apm/skills/blind-funnel-review/SKILL.md)       | Run multi-round, workspace-blind panel reviews with progressive constraint layering, contamination audits, and two-track synthesis.             |
