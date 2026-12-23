@@ -1,7 +1,7 @@
 ---
 name: agent-references
 description: Use when querying, citing, comparing, or synthesizing from local reference books, textbooks, Zotero bibliography/notes, or the materialized `agent-references` public bundle (`agent-references search`/`show`/`grep`/`gaps`/`errata list`, `public_*.parquet`). Do not use for online literature searches or for developing, running, curating errata in, or debugging the `agent-references` ETL pipeline itself.
-compatibility: Requires `agent-references` CLI on PATH and/or `duckdb` with a materialized bundle at `$AGENT_REFERENCES_CACHE_DIR/public/` (or `${XDG_CACHE_HOME:-~/.cache}/agent-references/public/`).
+compatibility: Requires `agent-references` CLI on PATH and/or `duckdb` with a materialized bundle at `$AGENT_REFERENCES_PUBLIC_DIR`, `$AGENT_REFERENCES_CACHE_DIR/public/`, or `${XDG_CACHE_HOME:-~/.cache}/agent-references/public/`.
 metadata:
   author: t-silvers
   version: "0.1.0"
@@ -11,7 +11,7 @@ metadata:
 
 Query, cross-reference, and synthesize from the materialized public reference bundle with strict provenance, coverage-gap awareness, and explicit epistemic boundaries.
 
-**Bundle root:** `PUBLIC_DIR="${AGENT_REFERENCES_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/agent-references}/public"` (CLI override: `--cache-dir <cache_root>`, pointing to the parent of `public/`, not `public/` itself).
+**Bundle root:** `PUBLIC_DIR="${AGENT_REFERENCES_PUBLIC_DIR:-${AGENT_REFERENCES_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/agent-references}/public}"` (CLI overrides: `--public-dir <public_dir>` pointing directly at `public/`, or `--cache-dir <cache_root>` pointing to its parent).
 
 ## Custody & Progressive Disclosure (L0 → L1 → L2)
 
@@ -73,7 +73,7 @@ Always pass `-light-mode` (or `-dark-mode`) with `-csv`, `-markdown`, or `-json`
 > **Errata note for SQL reads:** Reading `body_md` from `public_blocks.parquet` does **not** print errata callouts. Inspect `errata_count` and join `public_errata.parquet` whenever `errata_count > 0` (or fetch via `agent-references show`).
 
 ```bash
-PUBLIC_DIR="${AGENT_REFERENCES_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/agent-references}/public"
+PUBLIC_DIR="${AGENT_REFERENCES_PUBLIC_DIR:-${AGENT_REFERENCES_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/agent-references}/public}"
 
 duckdb -light-mode -markdown -c "
 SELECT citation_key, kind, COUNT(*) AS n
