@@ -21,6 +21,9 @@ marketplace:
     - name: agent-catalog-manager
       description: Equip consumer repos and user scope declaratively with skills, meta-bundles, and MCP servers (with fnox) from agent-catalog.
       source: ./.apm/skills/agent-catalog-manager
+    - name: agent-references
+      description: Query, cross-reference, and synthesize from a materialized local agent-references public bundle (search/show/grep/gaps/errata list and DuckDB Parquet marts) with strict provenance and epistemic discipline.
+      source: ./.apm/skills/agent-references
     - name: architect
       description: Decompose an open-ended feature, system boundary, module interface, or migration into a read-only implementation contract before editing code.
       source: ./.apm/skills/architect
