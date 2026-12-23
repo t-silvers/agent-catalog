@@ -1,17 +1,12 @@
-min_version = "2026.9.7"
+min_version = "2026.12.11"
 
 [tools]
-apm = "0.39.2"
-biome = "2.6.9"
-fnox = "1.50.0"
-"github:Fission-AI/OpenSpec" = { version = "2.3.0", github_attestations = false }
-"pypi:check-jsonschema" = "0.40.0"
-task = "3.55.0"
-uv = "0.13.10"
-yq = "4.54.3"
-
-[settings]
-experimental = true
-
-[settings.pypi]
-uvx = true
+apm = "latest"
+biome = "latest"
+fnox = "latest"
+"github:Fission-AI/OpenSpec" = { version = "latest", github_attestations = false }
+"pypi:check-jsonschema" = "latest"
+python = "3.14"
+task = "latest"
+uv = "latest"
+yq = "latest"
