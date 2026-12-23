@@ -81,6 +81,9 @@ marketplace:
     - name: test-and-ci-scoping
       description: Audit and harden test suites, check tiers, and CI gates for multi-agent workflows.
       source: ./.apm/skills/test-and-ci-scoping
+    - name: tool-radar
+      description: Consult and maintain a local developer-tool decision log, observations, and usage footprints with the radar CLI.
+      source: ./.apm/skills/tool-radar
     - name: verifier
       description: Execute deterministic verification checks and health ratchets, classifying pass, retryable domain failure, or exit-2 breach.
       source: ./.apm/skills/verifier

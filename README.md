@@ -52,6 +52,7 @@ flowchart LR
 | [taskfile](.apm/skills/taskfile/SKILL.md)                             | Write, review, and lint Go Task `Taskfile.yml` workflows.                                                                                       |
 | [technical-docs](.apm/skills/technical-docs/SKILL.md)                 | Author, structure, audit, rewrite, and reconstruct technical docs (Diátaxis, TGDP, Google style, code-first coverage ledgers).                  |
 | [test-and-ci-scoping](.apm/skills/test-and-ci-scoping/SKILL.md)       | Audit and harden test suites, check tiers, and CI gates.                                                                                        |
+| [tool-radar](.apm/skills/tool-radar/SKILL.md)                         | Consult and maintain a local developer-tool decision log, observations, and usage footprints with `radar` (`v0.7.0+`).                          |
 | [verifier](.apm/skills/verifier/SKILL.md)                             | Run deterministic verification checks and empirical probes, classifying `0`/`1`/`2` receipts cleanly.                                           |
 
 ## Equip a project with skills

@@ -3,7 +3,7 @@ name: agent-catalog-manager
 description: Use when equipping a consumer project or user scope with APM skills, meta-bundles, or MCP servers from t-silvers/agent-catalog, editing apm.yml, running apm install/approve/update/audit/export-patch (with fnox for secret-backed MCPs), or graduating a repo-local skill into the catalog. Do not use for authoring, reviewing, or evaluating skills inside agent-catalog itself.
 metadata:
   author: t-silvers
-  version: "0.4.7"
+  version: "0.4.8"
 ---
 
 # Agent Catalog Manager (APM Consumer Workflow)
@@ -41,7 +41,7 @@ Prefer `plugins/` bundles over listing individual skills one by one, keeping ins
 
 ## Global Scope & Zero Duplicate Roles
 
-- Keep `~/.apm/apm.yml` restricted to global control-plane skills (`agent-catalog-manager`) and shared read-only registry MCPs (such as `io.github.upstash/context7`).
+- Keep `~/.apm/apm.yml` restricted to global control-plane skills (`agent-catalog-manager`, `tool-radar`) and shared read-only registry MCPs (such as `io.github.upstash/context7`).
 - **Never install `roles` or domain bundles globally via APM:** keep domain bundles project-scoped so unrelated sessions stay focused; reserve GUI harness plugins for hosted/OAuth MCP integrations.
 - Treat `~/.apm/` and `~/.config/` as read-only unless the user explicitly consents before any global edit.
 
