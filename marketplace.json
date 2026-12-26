@@ -11,6 +11,11 @@
       "source": "./.apm/skills/agent-catalog-manager"
     },
     {
+      "name": "agent-references",
+      "description": "Query, cross-reference, pack prerequisite chains, and compare cross-book conventions over a materialized agent-references bundle.",
+      "source": "./.apm/skills/agent-references"
+    },
+    {
       "name": "architect",
       "description": "Decompose an open-ended feature, system boundary, module interface, or migration into a read-only implementation contract before editing code.",
       "source": "./.apm/skills/architect"
