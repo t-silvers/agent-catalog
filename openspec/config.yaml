@@ -1,3 +1,8 @@
+presets:
+  - repo: https://github.com/t-silvers/openspec-presets
+    sha: 45a09365f42a751a1df4d609faca814e255391f0
+    use: [standard, quick, spike]
+
 schema: spec-driven
 
 context: |
