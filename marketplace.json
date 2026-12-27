@@ -62,7 +62,7 @@
     },
     {
       "name": "notion-stream",
-      "description": "Log completed high-signal work to Notion Raw Inbox -> Stream and sweep interactive comment inbox via the notion-manager CLI.",
+      "description": "Inspect open Notion Stream cards (read-only), log completed high-signal work to Raw Inbox -> Stream, and sweep interactive comment inbox via the notion-manager CLI.",
       "source": "./.apm/skills/notion-stream"
     },
     {

@@ -516,7 +516,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:a62197a7b380c7ede631036c8636643d99f96ab49373261be010a0f8a17395b2
+  content_hash: sha256:cb3e3d588da05a69aa25ba33cdc0ab40e393b9896d511fe81cedd48ec7652b84
 - kind: project-relative
   target: antigravity
   value: .agents/skills/operator
@@ -1197,7 +1197,7 @@ local_deployed_file_hashes:
   .agents/skills/mise/references/secrets.md: sha256:f3c32e26c1af2ce2a1f3e0e0588fb9dc1012ea1ff55a57358f1d35461cf85a92
   .agents/skills/mise/references/task-discovery.md: sha256:88adda9d5679ba22b61ee34462d590235c3ea471b4a57d1f51266be9bdbc56f8
   .agents/skills/mise/scripts/update.sh: sha256:942cb6ff76ca883c1eee906211f56ed5fdcc2d8b1599b4cd3270563cc3855a80
-  .agents/skills/notion-stream/SKILL.md: sha256:a62197a7b380c7ede631036c8636643d99f96ab49373261be010a0f8a17395b2
+  .agents/skills/notion-stream/SKILL.md: sha256:cb3e3d588da05a69aa25ba33cdc0ab40e393b9896d511fe81cedd48ec7652b84
   .agents/skills/operator/SKILL.md: sha256:03bff3b77ca015268171c8aacfe7ac01ce78e705bb97423c2b9ef17a9617c829
   .agents/skills/oss-community-docs/SKILL.md: sha256:851b1df016c668dd2d46aa5b31ea7bfff0ebcb05d474ccc433ebfdd6ea11a825
   .agents/skills/oss-community-docs/references/community-templates.md: sha256:95a2beba8f014abd30f5e1c4b4e8100ea0afa13a9b4ad7e5efa5c146381063f9
