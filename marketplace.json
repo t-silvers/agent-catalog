@@ -61,6 +61,11 @@
       "source": "./.apm/skills/mise"
     },
     {
+      "name": "notion-stream",
+      "description": "Log completed high-signal work to Notion Raw Inbox -> Stream and sweep interactive comment inbox via the notion-manager CLI.",
+      "source": "./.apm/skills/notion-stream"
+    },
+    {
       "name": "operator",
       "description": "Evaluate a built CLI, binary, library, or artifact cold through its public surface (--help, README, docs, companion tools) without reading source or tests.",
       "source": "./.apm/skills/operator"

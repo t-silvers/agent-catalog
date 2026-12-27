@@ -22,4 +22,4 @@ Define the compact, harness-neutral global control-plane skill (`agent-catalog-m
 #### Scenario: Protect global scope and hand off catalog authoring to skill-authoring
 
 - **WHEN** a user asks to install `roles` globally via APM or asks to author or review a skill inside `agent-catalog`
-- **THEN** `agent-catalog-manager` keeps global `~/.apm/apm.yml` restricted to global control-plane skills (`agent-catalog-manager`) and shared read-only registry MCPs (avoiding duplicate role loading) and hands off catalog skill authoring/review/upstream vetting cleanly to `skill-authoring`.
+- **THEN** `agent-catalog-manager` keeps global `~/.apm/apm.yml` restricted to global control-plane skills (`agent-catalog-manager`, `tool-radar`, `notion-stream`) and shared read-only registry MCPs (avoiding duplicate role loading) and hands off catalog skill authoring/review/upstream vetting cleanly to `skill-authoring`.
