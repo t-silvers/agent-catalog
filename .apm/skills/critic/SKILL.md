@@ -3,7 +3,7 @@ name: critic
 description: Use when performing an independent, read-only adversarial review of a code diff, plan, skill, rule, formal proof, notebook, or analytical report to expose correctness defects, invariant violations, ungrounded claims, or escape hatches. Do not use for editing files, implementing fixes, simplifying code, executing full test suites, or running workspace-blind panel debates.
 metadata:
   author: t-silvers
-  version: "0.5.1"
+  version: "0.5.2"
 ---
 
 # Critic
@@ -40,6 +40,7 @@ Artifact-specific lenses:
 - **Data/ML & notebooks:** Train/test leakage, unseeded randomness, non-deterministic evaluation, metric cherry-picking, duplicate notebook cell bindings, or hardcoded snapshot digests or empirical conclusions in runtime code instead of declarative artifact files.
 - **Reports & syntheses:** Unsupported factual/numeric claims, silent contradiction resolution, missing gap disclosures.
 - **Enforcement gates:** Treat **both** stale boundary/architecture docs after adding or changing an enforcement gate **and** opaque gate errors lacking remediation pointers (telling blocked callers what compliant alternative or fix command resolves the failure) as independent `blocking` defects.
+- **Invariant hygiene:** Treat unrequested prose prohibitions (`NEVER`/`ALWAYS`/"do not import") bundled into unrelated code diffs via always-on repo instruction files (`AGENTS.md`/`CLAUDE.md`/`GEMINI.md`/`.agents/rules/`) as `blocking` scope/policy drift; flag bald proxy-ban prose or unenforced prohibition comments lacking a narrow check, *why*, and positive default (`advisory`, or `blocking` when they contradict or obscure an existing boundary).
 
 ## Output Format
 
