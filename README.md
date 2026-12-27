@@ -42,6 +42,7 @@ flowchart LR
 | [dbt-duckdb](.apm/skills/dbt-duckdb/SKILL.md)                         | Build portable `dbt-duckdb` staging and mart layers over DuckDB, DuckLake (persisted catalog), and MotherDuck.                                  |
 | [dlt](.apm/skills/dlt/SKILL.md)                                       | Build, refactor, and debug idiomatic OSS `dlt` extract-load pipelines with `mise` environments and GC hygiene.                                  |
 | [mise](.apm/skills/mise/SKILL.md)                                     | Configure tools, versions, and environment variables with `mise`.                                                                               |
+| [notion-stream](.apm/skills/notion-stream/SKILL.md)                   | Log completed high-signal work to Notion `Raw Inbox -> Stream` and sweep interactive comments via `notion-manager` (`v0.2.0+`).                 |
 | [operator](.apm/skills/operator/SKILL.md)                             | Dogfood built CLIs, binaries, libraries, and artifacts cold through their public surface without reading source or tests.                       |
 | [oss-community-docs](.apm/skills/oss-community-docs/SKILL.md)         | Author and audit public open-source community, governance, and repository health files.                                                         |
 | [project-kickoff](.apm/skills/project-kickoff/SKILL.md)               | Bootstrap greenfield repos from `project-templates`, choose starter vs. Reference App stacks, attach OpenSpec, and record Day-0 ADRs.           |
