@@ -282,7 +282,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:958789631e104c3424a1d93a2a7d18366ec8e52864ba79aefe76ffda3444131b
+  content_hash: sha256:968622c4e92fd270a84c44937702cd2f7d58c497d7a082de282148bb727a18a1
 - kind: project-relative
   target: antigravity
   value: .agents/skills/critic
@@ -300,7 +300,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:6cb00cc9fc169dd2f927f8750a4d9c8c89aa9a1140141313e77636aa0134b0a1
+  content_hash: sha256:c21f038c0e9db8a60cb739cfd8d3588c3bca6b38cbcbd2446fc0663e53f4e2ed
 - kind: project-relative
   target: antigravity
   value: .agents/skills/dagster
@@ -1177,8 +1177,8 @@ local_deployed_file_hashes:
   .agents/skills/blind-funnel-review/assets/panelist-system-prompt.md: sha256:8cb07f118aff386868d69225590bb1192879b0b77ee43e71c5993c039f9156b5
   .agents/skills/blind-funnel-review/assets/round-prompt-template.md: sha256:9527f1c384b801d09dcd01ab1ff0a46e89e2b922fe5f7ec474fdfb7a823e6bcb
   .agents/skills/blind-funnel-review/references/failure-modes-and-audit.md: sha256:f7884a46b73867abdbb47fbf1ffb5160e02d96ee2ea963997a950154577bead1
-  .agents/skills/builder/SKILL.md: sha256:958789631e104c3424a1d93a2a7d18366ec8e52864ba79aefe76ffda3444131b
-  .agents/skills/critic/SKILL.md: sha256:6cb00cc9fc169dd2f927f8750a4d9c8c89aa9a1140141313e77636aa0134b0a1
+  .agents/skills/builder/SKILL.md: sha256:968622c4e92fd270a84c44937702cd2f7d58c497d7a082de282148bb727a18a1
+  .agents/skills/critic/SKILL.md: sha256:c21f038c0e9db8a60cb739cfd8d3588c3bca6b38cbcbd2446fc0663e53f4e2ed
   .agents/skills/dagster/SKILL.md: sha256:f0fdece83a7337d8433f7eb910e741a81cc62c2ad6e91ddcf8a286c514a525bc
   .agents/skills/dbt-duckdb/SKILL.md: sha256:3988b367d0e3d4d1350c906232dec05ea6ca589a9d2fa84d816d33cc0ec3c0bc
   .agents/skills/dlt/SKILL.md: sha256:3518b603bee55d43644d55808b3f3e95a2c184bafffb75a0713e94cb47b0b9c9
