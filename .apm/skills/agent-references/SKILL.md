@@ -1,24 +1,28 @@
 ---
 name: agent-references
-description: Use when querying, citing, comparing, or synthesizing from local reference books, textbooks, Zotero bibliography/notes, or the materialized `agent-references` bundle (`agent-references books`/`search`/`show`/`grep`/`gaps`/`deps`/`pack`/`errata list`/`conventions`/`guides`, `tables/*.parquet`). Do not use for online literature searches or for developing, running, curating errata in, or debugging the `agent-references` ETL pipeline itself.
+description: Use when querying, citing, comparing, or synthesizing from local reference books, textbooks, verified topic guides, cross-book conventions, Zotero bibliography/notes, or the materialized `agent-references` bundle (`agent-references books`/`guides`/`conventions`/`search`/`show`/`grep`/`gaps`/`deps`/`pack`/`errata list`, `tables/*.parquet`). Do not use for online literature searches or for developing, running, curating errata in, or debugging the `agent-references` ETL pipeline itself.
 compatibility: Requires `agent-references` CLI on PATH and/or `duckdb` with a materialized bundle at `$AGENT_REFERENCES_BUNDLE_DIR`, `$AGENT_REFERENCES_CACHE_DIR/bundle/`, or `${XDG_CACHE_HOME:-~/.cache}/agent-references/bundle/`.
 metadata:
   author: t-silvers
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Querying the `agent-references` Bundle
 
-Query, cross-reference, pack prerequisite chains, reconcile cross-book conventions, and synthesize from the materialized reference bundle with strict provenance, coverage-gap awareness, and explicit epistemic boundaries.
+Query, cross-reference, consult verified topic guides, pack prerequisite chains, reconcile cross-book conventions, and synthesize from the materialized reference bundle with strict provenance, coverage-gap awareness, and explicit epistemic boundaries.
 
 **Bundle root:** `BUNDLE_DIR="${AGENT_REFERENCES_BUNDLE_DIR:-${AGENT_REFERENCES_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/agent-references}/bundle}"` (CLI overrides: `--bundle-dir <bundle_dir>` pointing directly at `bundle/`, or `--cache-dir <cache_root>` pointing to its parent).
 
 ## Custody & Progressive Disclosure (L0 → L1 → L2)
 
 1. **Read strictly from `$BUNDLE_DIR`:** Never open `references.duckdb`, write inside `bundle/`, or inspect upstream Zotero/PDF storage.
-2. **Start at L0 (`$BUNDLE_DIR/index.md`), then discover beyond titles:** `index.md` summarizes all 14 Parquet tables, book tiers, topic guides, code languages, and (for >25 books) alphabetical directory shards under `$BUNDLE_DIR/catalog/books-*.md`. Pair L0 with `agent-references guides list`, an unscoped `agent-references search`, `agent-references conventions list`, or `agent-references grep "<pattern>" --count-only` sweep before narrowing to a book subset.
-3. **Read L1 book cards (`$BUNDLE_DIR/books/<slug>.md`, following links from `index.md` or `catalog/books-*.md`) before deep retrieval:** Slugs suffix `--<attachment_key>` on collisions. Check `## Notation Guidance`, `## Deliverables` (`deliverable_key`s and exact `unit_id`s), structural index counts, code languages, any page-offset note, `## Coverage Gaps`, and `## Verified Errata`.
-4. **Route L2 retrieval across two lanes:** Use the read-only `agent-references` CLI (`search`, `pack`, `deps`, `conventions`, `guides`, `show`, `grep`, `gaps`, `errata list`) for discovery and verbatim fetches, and DuckDB SQL over `$BUNDLE_DIR/tables/*.parquet` for aggregations, equation/term lookups, and corpus-wide audits. Once you locate primary target block(s) for a derivation or implementation, default to `agent-references pack "<block_uid...>" --budget 8000` (bundling targets, transitive prerequisites, notation, conventions, and verified errata in one call) before falling back to individual `show` calls.
+2. **Start at L0 (`$BUNDLE_DIR/index.md` + discovery):** `index.md` summarizes all 15 Parquet tables, materialized topic guides (`$BUNDLE_DIR/guides/<topic_id>.md`), book tiers, code languages, and (for >25 books) alphabetical directory shards under `$BUNDLE_DIR/catalog/books-*.md`. Route by task shape right at L0:
+   - **Domain-level design, review, solver/architecture choice, or pitfall checks:** Discover available topic guides dynamically via `agent-references guides list` (or `--domain` / `--tag`) before doing ad-hoc book sweeps—never hardcode or assume which topics exist.
+   - **Specific theorem, equation, symbol, convention, or passage lookup:** Run an unscoped `agent-references search`, `agent-references conventions list`, or `agent-references grep "<pattern>" --count-only` sweep before narrowing to a book subset.
+3. **Read L1 cards before deep L2 retrieval:**
+   - **Topic-guide cards** (`$BUNDLE_DIR/guides/<topic_id>.md` or `agent-references guides show <topic_id> --summary`): Treat verified topic guides as first-class L1 synthesis objects—inspect `applicability`, section IDs/kinds, and staleness/growth notices, pull only the needed `--section` / `--kind` cards (or `--layer consensus` / `both`), and spot-check cited `doc_uid`s verbatim via `show` or `pack` before relying on exact formulas, hypotheses, or edge-case constraints.
+   - **Book cards** (`$BUNDLE_DIR/books/<slug>.md`, following links from `index.md` or `catalog/books-*.md`): Slugs suffix `--<attachment_key>` on collisions. Check `## Notation Guidance`, `## Deliverables` (`deliverable_key`s and exact `unit_id`s), structural index counts, code languages, any page-offset note, `## Coverage Gaps`, and `## Verified Errata`.
+4. **Route L2 retrieval across two lanes:** Use the read-only `agent-references` CLI (`guides`, `search`, `pack`, `deps`, `conventions`, `show`, `grep`, `gaps`, `errata list`) for discovery and verbatim fetches, and DuckDB SQL over `$BUNDLE_DIR/tables/*.parquet` for aggregations, equation/term lookups, and corpus-wide audits. Once you locate primary target block(s) for a derivation or implementation, default to `agent-references pack "<block_uid...>" --budget 8000` (bundling targets, transitive prerequisites, notation, conventions, and verified errata in one call) before falling back to individual `show` calls.
 
 ## Two-Lane Retrieval Playbook
 
@@ -46,8 +50,13 @@ agent-references conventions list --concepts-only
 agent-references conventions list --book <citekey>
 agent-references conventions show <concept_id>
 
-# Verified topic guides distilled from the library (`consensus` and `guide` layers)
+# Verified sectioned topic guides (Layer 2 operational guide + Layer 1 corpus consensus)
 agent-references guides list
+agent-references guides list --domain <domain> --tag <tag>
+agent-references guides show <topic_id> --summary
+agent-references guides show <topic_id> --section <section_id>
+agent-references guides show <topic_id> --kind decision_rule --kind pitfall
+agent-references guides show <topic_id> --layer consensus
 agent-references guides show <topic_id> --layer both
 
 # Single-call RE2 regex sweep across all 6 bundle text tables (double-escape backslashes for RE2)
@@ -77,13 +86,14 @@ agent-references show --book <citekey> --pdf-page <pdf_page_number>
 | `pack <uid...>` | `--budget <500..64000>` (def `6000` tok), `--depth <0..4>` (def `2`), `--include-notation/--no-notation`, `--include-conventions/--no-conventions` | 6000 tok | Automatic on targets & packed prerequisites + omitted manifest |
 | `conventions list` | `--concept*`, `--book*`, `--domain*`, `--concepts-only` | 100 / 500 | N/A (`block_uid`-anchored overlay) |
 | `conventions show <id>` | `--book*` | — | Side-by-side table, standalone LaTeX, translation notes, verbatim quotes |
-| `guides list` | `--domain*`, `--book*`, `--layer` (`consensus`/`guide`) | 100 / 500 | Lists verified topic guides and available layers |
-| `guides show <id>` | `--layer` (`guide` def if present, `consensus`, `both`) | — | Tracks `cited_erratum_uids` & `stale_errata_count` |
+| `guides list` | `--domain*`, `--tag*`, `--book*`, `--layer` (`consensus`/`guide`) | 100 / 500 | Surfaces `stale_errata_count`, `missing_source_books_count`, `closed_corpus_gaps_count`, & `new_candidate_books_count` |
+| `guides show <id>` | `--layer` (`guide`/`consensus`/`both`), `--section*`, `--kind*` (`consensus`/`tension`/`decision_rule`/`recipe`/`pitfall`/`tooling_boundary`/`supersession`), `--summary` | — | Per-section & topic provenance counts, staleness/growth notices, and `cited_erratum_uids` (`--json`) |
 | `grep <re>` | `--book*`, `--table*` (`blocks`/`sections`/`toc_entries`/`notes`/`items`/`coverage_gaps`), `--case-sensitive`, `--count-only` | 20 / 200 | None (neither text nor `--json`) |
 | `gaps` | `--book*`, `--kind` (scalar, case-insensitive), `--extractable-only` | 100 / 500 | N/A |
 | `errata list` | `--book*`, `--severity*` (`breaking`/`minor`), `--kind*`, `--block*` | 100 / 500 | Lists errata directly |
 
-- **When to reach for `deps`, `pack`, `conventions`, and `--lang` first:**
+- **When to reach for `guides`, `deps`, `pack`, `conventions`, and `--lang` first:**
+  - Starting domain-wide work, code/design review, solver or architecture selection, or pitfall audits? Run `agent-references guides list` (optionally `--domain` / `--tag` / `--book`) at L0 to discover whether a verified topic guide covers the area, inspect its outline with `agent-references guides show <topic_id> --summary`, and pull only the relevant `--section` or `--kind` (`decision_rule`, `pitfall`, `recipe`, `tension`, `consensus`, `tooling_boundary`, `supersession`) cards before spot-checking cited `doc_uid`s verbatim via `show` or `pack`.
   - Implementing a theorem or algorithm that cites earlier lemmas/definitions/equations? Use `agent-references pack "<block_uid...>" --budget 8000 --depth 2` (or inspect the graph first with `agent-references deps "<block_uid>" --depth 3`) instead of chasing citations one block at a time; check `## Omitted Prerequisites` if the budget filled up.
   - Translating or combining formulas across books (Fourier/DFT, wavelets/Daubechies, LASSO/Tikhonov, Kalman/EnKF, Markov chains, POMDPs, inner products, matrix calculus, MCMC, Fisher info, Dirichlet processes, spectral density)? Run `agent-references conventions show <concept_id>` first to inspect verified per-book sign/scaling/indexing rules, then verify full primary blocks with `show`.
   - Looking for runnable code implementations? Pair `search "<topic>" --lang python` (or `--lang bash`, `--lang r`, `--lang matlab`, `--lang cpp`, `--lang sql`, `--lang console`; aliases like `py`/`sh`/`c++` normalize automatically).
@@ -91,7 +101,7 @@ agent-references show --book <citekey> --pdf-page <pdf_page_number>
 - **`search` query semantics:** Queries containing `\macro` or Unicode math/Greek/arrow symbols require verbatim `AND` matches on `latex_symbols` (no stemming fallback). Queries with structured reference numbers (`Algorithm 10.5`, `Theorem B.2.3`, `Eq. (11.71)`) require matching tokens on `label`/`latex_symbols` and boost exact defining labels. Punctuation and ASCII operators (`=`, `+`, `^`) are not indexed—use `grep` for exact syntax.
 - **`search --kind` casing:** Matches both the exact input and its lowercase form (`--kind Theorem` matches `theorem`; exact Zotero camelCase `item_type` like `journalArticle` still works with `--source-kind item`).
 - **`grep` RE2 & starvation caveats:** Double-escape literal backslashes (`'\\alpha'`), pass `--` before patterns starting with `-`, and run `--count-only` first or pass `--table` so `blocks` does not starve later tables.
-- **`--json` & exit codes:** All consumer commands support `--json`, `--bundle-dir`, `--cache-dir`, and `--contract`. Exit codes: `0` (success, including 0 matches on `search`/`grep`/`gaps`/`errata list`/`conventions`), `2` (invalid flags/regex/enum/custody or unknown `<block_uid>` on `deps`/`pack`), `3` (missing/unmaterialized bundle).
+- **`--json` & exit codes:** All consumer commands support `--json`, `--bundle-dir`, `--cache-dir`, and `--contract`. Exit codes: `0` (success, including 0 matches on `search`/`grep`/`gaps`/`errata list`/`conventions`/`guides list`), `2` (invalid flags/regex/enum/custody, unknown `<block_uid>` on `deps`/`pack`, or unknown `<topic_id>` / unavailable `--layer` / unmatched `--section` or `--kind` on `guides show`), `3` (missing/unmaterialized bundle or Parquet table).
 
 ### Lane 2: DuckDB SQL over `$BUNDLE_DIR/tables/*.parquet`
 
@@ -110,7 +120,7 @@ ORDER BY equation_uid LIMIT 15;
 "
 ```
 
-All 14 Parquet marts under `$BUNDLE_DIR/tables/`:
+All 15 Parquet marts under `$BUNDLE_DIR/tables/`:
 
 | Table | Key columns & notable types |
 | :--- | :--- |
@@ -120,7 +130,8 @@ All 14 Parquet marts under `$BUNDLE_DIR/tables/`:
 | `equations` | `equation_uid`, `block_uid`, `attachment_key`, `citation_key`, `unit_id`, `kind`, `label`, `eq_tag`, `latex`, `pdf_pages`, `printed_pages` |
 | `defined_terms` | `term_uid`, `block_uid`, `attachment_key`, `citation_key`, `block_kind`, `block_label`, `term`, `term_norm`, `term_kind` (`term` / `symbol`), `extraction_source`, `description`, `pdf_pages`, `printed_pages` |
 | `conventions` | `convention_uid`, `concept_id`, `concept_name`, `domain`, `summary`, `drift_axes` (`VARCHAR[]`), `block_uid`, `attachment_key`, `citation_key`, `supporting_block_uids` (`VARCHAR[]`), `defining_formula_latex`, `convention_signature`, `parameter_conventions` (`JSON`), `translation_notes`, `verbatim_quote`, `generated_at` |
-| `guides` | `topic_id`, `title`, `domain`, `version`, `summary`, `available_layers` (`VARCHAR[]`), `source_attachment_keys` (`VARCHAR[]`), `source_citation_keys` (`VARCHAR[]`), `source_books` (`JSON`), `cited_block_uids` (`VARCHAR[]`), `cited_erratum_uids` (`VARCHAR[]`), `cited_concept_ids` (`VARCHAR[]`), `consensus_md`, `guide_md`, `guide_epistemic_mode`, `target_runtime`, `stale_errata_count`, `missing_source_books_count`, `generated_at` |
+| `guides` | `topic_id`, `title`, `domain`, `tags` (`VARCHAR[]`), `version`, `summary`, `applicability`, `source_selector` (`JSON`), `available_layers` (`VARCHAR[]`), `section_count`, `source_attachment_keys` (`VARCHAR[]`), `source_citation_keys` (`VARCHAR[]`), `source_books` (`JSON`), `corpus_gaps` (`JSON`), `cited_doc_uids` (`VARCHAR[]`), `cited_erratum_uids` (`VARCHAR[]`), `cited_concept_ids` (`VARCHAR[]`), `stale_errata_count`, `missing_source_books_count`, `closed_corpus_gaps_count`, `candidate_citation_keys` (`VARCHAR[]`), `new_candidate_books_count`, `generated_at` |
+| `guide_sections` | `section_uid`, `topic_id`, `section_id`, `section_index`, `title`, `layer` (`consensus`/`guide`), `kind`, `epistemic_mode`, `cited_doc_uids` (`VARCHAR[]`), `cited_erratum_uids` (`VARCHAR[]`), `cited_concept_ids` (`VARCHAR[]`), `body_md`, `stale_errata_count` |
 | `toc_entries` | `entry_id`, `attachment_key`, `citation_key`, `work_title`, `level`, `title`, `source` (`pdf_outline` / `docling_headings` / `vision_contents` / `vision_sections` / `docling_sections`), `page_start`, `page_end`, `page_label` |
 | `sections` | `section_id`, `attachment_key`, `citation_key`, `work_title`, `heading`, `page_start`, `page_end`, `page_label`, `body` |
 | `coverage_gaps` | `gap_uid`, `attachment_key`, `citation_key`, `work_title`, `gap_index`, `kind`, `label`, `pdf_page_ranges`, `reason`, `extractable_later` |
@@ -150,7 +161,7 @@ Honor the caller's requested mode (default: **`corpus-anchored`**). For corpus-b
 Apply these citation invariants across all modes:
 
 - **Exact individual `doc_uid`s only:** List every cited `doc_uid` verbatim and individually—never compress consecutive IDs into range shorthands or infer adjacent indices; cite `unit_id` when referring to a unit as a whole.
-- **Inspect full bodies before citing:** Never reconstruct claims, conditions, constants, or statements from truncated search snippets, `--summary` headers, `conventions` summaries alone, or partial SQL previews. Fetch full verbatim bodies first via `agent-references show`, `agent-references pack`, `agent-references search --full`, or an untruncated DuckDB query.
+- **Inspect full primary bodies before citing source statements:** Never reconstruct primary-source claims, conditions, constants, or formulas from truncated search snippets, `--summary` headers, `conventions` summaries, topic-guide synthesis cards alone, or partial SQL previews. Fetch full verbatim records first via `agent-references show`, `agent-references pack`, `agent-references search --full`, or an untruncated DuckDB query.
 - **Tag derived conversions explicitly:** Mark any cross-source convention mapping, unit/scale conversion, or derived expression not stated verbatim in a retrieved record with `[Derived Translation]`.
 - **Apply verified errata with dual provenance:** When a retrieved block has an `errata` entry, preserve the printed text (`body` / `body_md`) verbatim for what the source prints, apply `correction_md` in downstream derivations or implementations, and cite both `<doc_uid>` and `<erratum_uid>`.
 - **Never patch unlisted errors silently:** If a block without an `errata` entry appears to contain a printed or extraction error, do not silently overwrite it from pretraining memory. Document the discrepancy explicitly and either preserve verbatim, exclude the broken result, or derive a correction strictly from other retrieved corpus records under `[Derived Translation]` (or `[General Knowledge]` only in `open-augmented` mode).
