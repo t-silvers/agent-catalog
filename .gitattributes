@@ -1,0 +1,15 @@
+# Normalize text files to LF (matching Biome/Ruff); exempt lock sidecars below.
+* text=auto eol=lf
+
+# Count Go Task Taskfiles in GitHub Linguist stats (YAML is excluded as `type: data` by default)
+Taskfile.yml linguist-detectable=true
+
+# Generated manifests and lockfiles
+apm.lock.yaml linguist-generated=true
+marketplace.json linguist-generated=true
+mise.lock linguist-generated=true
+uv.lock linguist-generated=true
+.mise/locks/** linguist-generated=true
+
+# mise verifies lock sidecars by exact SHA-256 digest; prevent CRLF conversion.
+.mise/locks/** -text

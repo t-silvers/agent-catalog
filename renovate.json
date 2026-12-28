@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>t-silvers/github-actions//renovate/base.json5"],
+  "packageRules": [
+    {
+      "description": "Do not mutate mise-managed pypi lock sidecars",
+      "matchFileNames": [".mise/locks/**"],
+      "enabled": false
+    }
+  ]
+}

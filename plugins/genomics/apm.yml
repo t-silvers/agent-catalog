@@ -1,0 +1,35 @@
+name: genomics
+version: 0.1.0
+description: Curated AlphaGenome and human genetics database skills from google-deepmind/science-skills.
+dependencies:
+  apm:
+    - name: science-alphagenome-atlas-website-links
+      marketplace: agent-catalog
+    - name: science-alphagenome-single-variant-analysis
+      marketplace: agent-catalog
+    - name: science-alphagenome-variant-impact-score
+      marketplace: agent-catalog
+    - name: science-clinvar-database
+      marketplace: agent-catalog
+    - name: science-dbsnp-database
+      marketplace: agent-catalog
+    - name: science-embl-ebi-ols
+      marketplace: agent-catalog
+    - name: science-encode-ccres-database
+      marketplace: agent-catalog
+    - name: science-ensembl-database
+      marketplace: agent-catalog
+    - name: science-gnomad-database
+      marketplace: agent-catalog
+    - name: science-gtex-database
+      marketplace: agent-catalog
+    - name: science-jaspar-database
+      marketplace: agent-catalog
+    - name: science-opentargets-database
+      marketplace: agent-catalog
+    - name: science-quickgo-database
+      marketplace: agent-catalog
+    - name: science-ucsc-conservation-and-tfbs
+      marketplace: agent-catalog
+    - name: science-unibind-database
+      marketplace: agent-catalog

@@ -1,0 +1,13 @@
+name: docker
+version: 0.1.0
+description: Core Docker authoring and safety skills (project foundations, build strategies, Compose patterns, destructive guardrails).
+dependencies:
+  apm:
+    - name: docker-project-foundations
+      marketplace: agent-catalog
+    - name: docker-build-strategies
+      marketplace: agent-catalog
+    - name: docker-compose-patterns
+      marketplace: agent-catalog
+    - name: docker-destructive-guardrails
+      marketplace: agent-catalog

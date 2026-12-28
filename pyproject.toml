@@ -1,0 +1,47 @@
+[project]
+name = "agent-catalog-tools"
+version = "0.1.0"
+requires-python = ">=3.14"
+
+[dependency-groups]
+dev = [
+  "pyyaml>=6.0",
+  "types-pyyaml>=6.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py314"
+include = ["scripts/**/*.py"]
+
+[tool.ruff.lint]
+extend-select = [
+  "I",
+  "UP",
+  "B",
+  "SIM",
+  "E402",
+  "B905",
+  "PERF401",
+  "C901",
+  "PLR0911",
+  "PLR0912",
+  "PLR0913",
+  "PLR0915",
+  "PLC0415",
+  "RUF022",
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.pylint]
+max-args = 7
+max-branches = 12
+max-returns = 6
+max-statements = 50
+
+[tool.ty.src]
+include = ["scripts"]

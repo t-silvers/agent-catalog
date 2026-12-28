@@ -1,0 +1,17 @@
+name: roles
+version: 0.2.0
+description: Canonical portable agent roles (architect, builder, simplifier, critic, verifier, operator) for GUI and CLI workflows.
+dependencies:
+  apm:
+    - name: architect
+      marketplace: agent-catalog
+    - name: builder
+      marketplace: agent-catalog
+    - name: simplifier
+      marketplace: agent-catalog
+    - name: critic
+      marketplace: agent-catalog
+    - name: verifier
+      marketplace: agent-catalog
+    - name: operator
+      marketplace: agent-catalog

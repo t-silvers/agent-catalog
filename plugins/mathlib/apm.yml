@@ -1,0 +1,15 @@
+name: mathlib
+version: 0.1.0
+description: Mathlib and upstream Lean contribution skills (build, PR workflow, review, Lean PRs, nightly testing).
+dependencies:
+  apm:
+    - name: mathlib-build
+      marketplace: agent-catalog
+    - name: mathlib-pr
+      marketplace: agent-catalog
+    - name: mathlib-review
+      marketplace: agent-catalog
+    - name: lean-pr
+      marketplace: agent-catalog
+    - name: lean-nightly-testing
+      marketplace: agent-catalog

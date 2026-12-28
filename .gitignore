@@ -1,0 +1,20 @@
+# macOS Finder metadata
+.DS_Store
+
+# APM cache, receipts, and local deployments
+.agents/
+.apm-local/
+.codex/
+.codex-plugin/
+apm_modules/
+
+# Local task and tool state
+.task/
+/Taskfile.local.yml
+mise.local.toml
+mise.*.local.toml
+.miserc.local.toml
+.venv/
+.ruff_cache/
+__pycache__/
+*.py[cod]

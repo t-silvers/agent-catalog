@@ -1,0 +1,13 @@
+name: lean
+version: 0.2.0
+description: Core Lean 4 development skills (setup, theorem proving, minimal working examples, regression bisecting).
+dependencies:
+  apm:
+    - name: lean-setup
+      marketplace: agent-catalog
+    - name: lean-proof
+      marketplace: agent-catalog
+    - name: lean-mwe
+      marketplace: agent-catalog
+    - name: lean-bisect
+      marketplace: agent-catalog
