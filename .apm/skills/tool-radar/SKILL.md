@@ -4,7 +4,7 @@ description: Use when consulting or reviewing the user's tool radar, choosing or
 compatibility: Requires the radar CLI (v0.7.0+) and a radar directory containing radar.toml selected via --repo, RADAR_REPO, local ./radar.toml, or $XDG_CONFIG_HOME/radar/config.toml (~/.config/radar/config.toml).
 metadata:
   author: t-silvers
-  version: "0.7.1"
+  version: "0.8.0"
 ---
 
 # Tool Radar (`radar` CLI)
@@ -19,14 +19,15 @@ Consult a local developer-tool decision log (`tools.toml` entity registry + `adr
 
 ## Core Boundaries
 
-1. **Treat stances as informed defaults, not hard vetoes:**
+1. **Treat stances as conditional, informed defaults—not hard vetoes:**
+   - Rings express fit **conditional on problem, ecosystem, and project stack** (not raw install count): `Adopt` (proven default or approved conditional choice), `Trial` (likely fit whose contours are being validated), `Assess` (open evaluation / overlapping competitors / unresolved trade-offs), and `Hold`/`Avoid` (discouraged, superseded, or broken).
    - **`not_found`, undecided (`placement: null`), or `status: proposed`** means *unassessed*, **not** forbidden — recommend the best option and note it is unsettled. Still inspect `summary`, `evidence.observations`, and `evidence.usage` when present.
    - **`Caution`/`Hold`/`Avoid` (discouraged rings at or after `retirement_ring`), `retired`, or `superseded`** means *"there was a prior reason not to default here"* — inspect `rationale`, `constraints`, `revisit_when`, and evidence; surface valid exceptions, triggered `revisit_when`, or ecosystem shifts transparently.
-   - **`Adopt`/`Trial`** is revisable — flag degradation or stronger alternatives rather than defending a stale default.
+   - **`Adopt`/`Trial`** is revisable — when comparing a brand-new or undocumented competitor against an incumbent, read the incumbent's ADR (`Decision Outcome`, `Consequences`, `revisit_when`) and evaluate the newcomer against the original selection and overturn criteria rather than defending a stale default.
    - **Breaking upstream package renames vs. aliases:** Reserve `aliases` for interchangeable spellings of the same living package (e.g., `rg` ↔ `ripgrep`, `go-task` ↔ `task`). When a rename/rewrite ships as a separate package requiring explicit uninstall/reinstall migration (e.g., `jactionlint` v2 → `arbitre` v3), model the predecessor as a separate `superseded` tool so `audit`, `review`, and `inventory align` surface migration drift.
 2. **Read-only by default & four-plane write discipline:**
    - Treat the radar repository and user-global `~/.config/radar/config.toml` as read-only during routine coding or research unless the user asks to update them.
-   - Ask/confirm before mutating `tools.toml` (`radar tool set/remove`), `observations/` (`radar log add`), or `usage/streams/` (`radar inventory sync/archive`) unless explicitly requested. Before `radar log add`, check `radar log list --tool <tool> --json` (or `radar lookup <tool> --full --json`) to avoid duplicating an existing note.
+   - Ask/confirm before mutating `tools.toml` (`radar tool set/remove/import`), `observations/` (`radar log add/import`), or `usage/streams/` (`radar inventory sync/archive`) unless explicitly requested. Before `radar log add`, check `radar log list --tool <tool> --json` (or `radar lookup <tool> --full --json`) to avoid duplicating an existing note.
    - **Never mint ADRs (`radar note` / `radar decide`), run `radar init`, or edit `~/.config/radar/config.toml` without explicit user approval**, and never edit committed ADRs in place.
    - Keep **portfolio tool stances** (`<radar-root>/docs/decisions/`) distinct from **project-local architecture ADRs** (`<repo>/docs/decisions/`).
 3. **Output & path hygiene:**
@@ -59,12 +60,12 @@ Pick the command matching the question; run `radar <subcmd> --help` for full fil
   radar lookup ruff --no-evidence --json   # omits evidence block; preferred when drafting public-repo docs
   ```
   Inspect top-level `outcome`, `match_kind` (treat `substring` as tentative and follow up with `search`), `tools[]` (`summary`, nullable `placement` and `decision`, derived `supersedes[]`), `mentions[]`, `evidence` (including `evidence.usage.lifespan`, `active_scopes`, `removed_scopes`, `archived_scopes`), and `warnings`.
-- **Periodic review, timeline, and field log:**
+- **Periodic review, timeline, field log, and offline external-radar discovery:**
   ```sh
   radar review --json                      # revisits, proposed, aging, post-ADR log, hotspots, extinct_active, high-usage undecided
   radar history <stable-id> --with-evidence --json
   radar log list --tool ruff --basis observed --json
-  radar log search parquet speedup --json
+  radar log search parquet speedup --json  # offline full-text search across personal notes + static ingested external radars (Thoughtworks/Zalando/AOE)
   radar log show <id-or-prefix> --json
   ```
 - **Observed inventory & manifest drift:**
@@ -86,7 +87,7 @@ Pick the command matching the question; run `radar <subcmd> --help` for full fil
 
 Propose concise, ready-to-run captures only when session work produces **durable, reusable signal** (a triggered `revisit_when`, a settled multi-repo tool trade-off, a reusable tool quirk, a recurring alias/watchlist entry, or a stale manifest sync) — skip one-off debugging noise, application-local libraries, and zero-choice boilerplate.
 
-**Before drafting or executing any mutating or file-writing command (`tool set/remove`, `log add`, `inventory sync/archive`, `note`, `decide`, `export byor/tables`), read [references/capture-playbook.md](references/capture-playbook.md) first.**
+**Before drafting or executing any mutating or file-writing command (`tool set/remove/import`, `log add/import`, `inventory sync/archive`, `note`, `decide`, `export byor/tables`), read [references/capture-playbook.md](references/capture-playbook.md) first.**
 
 ## Query Gotchas
 
