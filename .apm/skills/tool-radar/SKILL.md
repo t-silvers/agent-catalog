@@ -4,7 +4,7 @@ description: Use when consulting or reviewing the user's tool radar, choosing or
 compatibility: Requires the radar CLI (v0.7.0+) and a radar directory containing radar.toml selected via --repo, RADAR_REPO, local ./radar.toml, or $XDG_CONFIG_HOME/radar/config.toml (~/.config/radar/config.toml).
 metadata:
   author: t-silvers
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 # Tool Radar (`radar` CLI)
@@ -43,7 +43,7 @@ Consult a local developer-tool decision log (`tools.toml` entity registry + `adr
 
 ## Query & Audit Playbook (Read-Only)
 
-Pick the command matching the question; run `radar <subcmd> --help` for full filter flags:
+Start with the narrowest query matching the question (`lookup` for a named tool or competitor, `search` for a problem domain, `log search` for external radars) and stop querying once the target stance and ADR are resolved—avoid dumping the full catalog (`tags`, `list`, `review`, `audit`) on single-domain questions. Run `radar <subcmd> --help` for full filter flags:
 
 - **Explore a domain, watchlist, or inventory** (do not use `lookup` for domain discovery):
   ```sh
