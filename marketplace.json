@@ -12,7 +12,7 @@
     },
     {
       "name": "agent-references",
-      "description": "Query, cross-reference, pack prerequisite chains, and compare cross-book conventions over a materialized agent-references bundle.",
+      "description": "Query, cross-reference, consult verified topic guides, pack prerequisite chains, and compare cross-book conventions over a materialized agent-references bundle.",
       "source": "./.apm/skills/agent-references"
     },
     {
