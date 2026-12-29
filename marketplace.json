@@ -62,7 +62,7 @@
     },
     {
       "name": "notion-stream",
-      "description": "Inspect open Notion Stream cards (read-only), log completed high-signal work to Raw Inbox -> Stream, and sweep interactive comment inbox via the notion-manager CLI.",
+      "description": "Discover Notion Stream cards (`stream brief`/`list`/`show`), preflight active repos offline (`catalog`), log work or cross-repo handoffs (`jot`), and sweep `!agy-i` comments (`inbox`) via `notion-manager`.",
       "source": "./.apm/skills/notion-stream"
     },
     {
