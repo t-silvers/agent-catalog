@@ -69,32 +69,32 @@ Standalone upstream skills (`colima`, `dagster-expert`, `modal`, `receiving-code
 
 First-party skills maintained in this repository. Each can be installed directly or through the bundles above.
 
-| Skill                                                                 | What it helps with                                                                                                 |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| [agent-catalog-manager](.apm/skills/agent-catalog-manager/SKILL.md)   | Equip consumer projects and user scope with skills, bundles, and MCP servers from this catalog.                    |
-| [agent-references](.apm/skills/agent-references/SKILL.md)             | Query local textbooks, bibliography notes, prerequisite chains, and topic guides in an `agent-references` bundle.  |
-| [architect](.apm/skills/architect/SKILL.md)                           | Decompose open-ended features, boundaries, and migrations into read-only implementation contracts before coding.   |
-| [bats](.apm/skills/bats/SKILL.md)                                     | Write, review, and lint modern `bats-core` shell and CLI test suites with `shellcheck` and `shfmt -ln bats`.       |
-| [blind-funnel-review](.apm/skills/blind-funnel-review/SKILL.md)       | Run multi-round, workspace-blind panel reviews with progressive constraint layering and contamination audits.      |
-| [builder](.apm/skills/builder/SKILL.md)                               | Implement specified features, bugfixes, and migrations across source code and tests against an agreed contract.    |
-| [critic](.apm/skills/critic/SKILL.md)                                 | Perform independent, read-only adversarial review of diffs, plans, proofs, notebooks, and analytical reports.      |
-| [dagster](.apm/skills/dagster/SKILL.md)                               | Author and validate lightweight Dagster asset graphs, `dagster-dbt` integrations, and `dg.Config` schemas.         |
-| [dbt-duckdb](.apm/skills/dbt-duckdb/SKILL.md)                         | Build portable `dbt-duckdb` staging and mart layers over DuckDB, DuckLake, and MotherDuck.                         |
-| [dlt](.apm/skills/dlt/SKILL.md)                                       | Build, refactor, and debug idiomatic OSS `dlt` extract-load pipelines with clean environments and storage hygiene. |
-| [mise](.apm/skills/mise/SKILL.md)                                     | Configure tools, versions, and environment variables with `mise-en-place`.                                         |
-| [notion-stream](.apm/skills/notion-stream/SKILL.md)                   | Inspect open Notion task cards, log completed work, and sweep interactive comments with the `notion-manager` CLI.  |
-| [operator](.apm/skills/operator/SKILL.md)                             | Dogfood built CLIs, binaries, libraries, and artifacts cold through their public surface without reading source.   |
-| [oss-community-docs](.apm/skills/oss-community-docs/SKILL.md)         | Author and audit public open-source community, governance, and repository health files.                            |
-| [project-kickoff](.apm/skills/project-kickoff/SKILL.md)               | Bootstrap new repositories from project templates, attach OpenSpec, and record initial architecture decisions.     |
-| [python-clean-contracts](.apm/skills/python-clean-contracts/SKILL.md) | Design clean Python data contracts, serialization boundaries, freeze-locks, and reproducible analytical reports.   |
-| [quarto-manuscript](.apm/skills/quarto-manuscript/SKILL.md)           | Author reproducible Quarto manuscripts, BibTeX/LaTeX PDF pipelines, declarative evidence locks, and Marimo decks.  |
-| [simplifier](.apm/skills/simplifier/SKILL.md)                         | Simplify, deduplicate, and reduce structural complexity after tests pass without changing observable behavior.     |
-| [skill-authoring](.apm/skills/skill-authoring/SKILL.md)               | Create, update, review, and catalog Agent Skills in this repository.                                               |
-| [taskfile](.apm/skills/taskfile/SKILL.md)                             | Write, review, and lint Go Task `Taskfile.yml` workflows.                                                          |
-| [technical-docs](.apm/skills/technical-docs/SKILL.md)                 | Author, audit, rewrite, and reconstruct user- and developer-facing technical documentation.                        |
-| [test-and-ci-scoping](.apm/skills/test-and-ci-scoping/SKILL.md)       | Audit and harden test suites, verification tiers, and CI gates.                                                    |
-| [tool-radar](.apm/skills/tool-radar/SKILL.md)                         | Maintain a local developer-tool radar, decision log, observations, and usage footprints with the `radar` CLI.      |
-| [verifier](.apm/skills/verifier/SKILL.md)                             | Run deterministic verification checks and empirical probes, classifying pass, domain, and environment failures.    |
+| Skill                                                                 | What it helps with                                                                                                        |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [agent-catalog-manager](.apm/skills/agent-catalog-manager/SKILL.md)   | Equip consumer projects and user scope with skills, bundles, and MCP servers from this catalog.                           |
+| [agent-references](.apm/skills/agent-references/SKILL.md)             | Query local textbooks, bibliography notes, prerequisite chains, and topic guides in an `agent-references` bundle.         |
+| [architect](.apm/skills/architect/SKILL.md)                           | Decompose open-ended features, boundaries, and migrations into read-only implementation contracts before coding.          |
+| [bats](.apm/skills/bats/SKILL.md)                                     | Write, review, and lint modern `bats-core` shell and CLI test suites with `shellcheck` and `shfmt -ln bats`.              |
+| [blind-funnel-review](.apm/skills/blind-funnel-review/SKILL.md)       | Run multi-round, workspace-blind panel reviews with progressive constraint layering and contamination audits.             |
+| [builder](.apm/skills/builder/SKILL.md)                               | Implement specified features, bugfixes, and migrations across source code and tests against an agreed contract.           |
+| [critic](.apm/skills/critic/SKILL.md)                                 | Perform independent, read-only adversarial review of diffs, plans, proofs, notebooks, and analytical reports.             |
+| [dagster](.apm/skills/dagster/SKILL.md)                               | Author and validate lightweight Dagster asset graphs, `dagster-dbt` integrations, and `dg.Config` schemas.                |
+| [dbt-duckdb](.apm/skills/dbt-duckdb/SKILL.md)                         | Build portable `dbt-duckdb` staging and mart layers over DuckDB, DuckLake, and MotherDuck.                                |
+| [dlt](.apm/skills/dlt/SKILL.md)                                       | Build, refactor, and debug idiomatic OSS `dlt` extract-load pipelines with clean environments and storage hygiene.        |
+| [mise](.apm/skills/mise/SKILL.md)                                     | Configure tools, versions, and environment variables with `mise-en-place`.                                                |
+| [notion-stream](.apm/skills/notion-stream/SKILL.md)                   | Discover Notion Stream cards, preflight active repos offline, log work/handoffs, and sweep comments via `notion-manager`. |
+| [operator](.apm/skills/operator/SKILL.md)                             | Dogfood built CLIs, binaries, libraries, and artifacts cold through their public surface without reading source.          |
+| [oss-community-docs](.apm/skills/oss-community-docs/SKILL.md)         | Author and audit public open-source community, governance, and repository health files.                                   |
+| [project-kickoff](.apm/skills/project-kickoff/SKILL.md)               | Bootstrap new repositories from project templates, attach OpenSpec, and record initial architecture decisions.            |
+| [python-clean-contracts](.apm/skills/python-clean-contracts/SKILL.md) | Design clean Python data contracts, serialization boundaries, freeze-locks, and reproducible analytical reports.          |
+| [quarto-manuscript](.apm/skills/quarto-manuscript/SKILL.md)           | Author reproducible Quarto manuscripts, BibTeX/LaTeX PDF pipelines, declarative evidence locks, and Marimo decks.         |
+| [simplifier](.apm/skills/simplifier/SKILL.md)                         | Simplify, deduplicate, and reduce structural complexity after tests pass without changing observable behavior.            |
+| [skill-authoring](.apm/skills/skill-authoring/SKILL.md)               | Create, update, review, and catalog Agent Skills in this repository.                                                      |
+| [taskfile](.apm/skills/taskfile/SKILL.md)                             | Write, review, and lint Go Task `Taskfile.yml` workflows.                                                                 |
+| [technical-docs](.apm/skills/technical-docs/SKILL.md)                 | Author, audit, rewrite, and reconstruct user- and developer-facing technical documentation.                               |
+| [test-and-ci-scoping](.apm/skills/test-and-ci-scoping/SKILL.md)       | Audit and harden test suites, verification tiers, and CI gates.                                                           |
+| [tool-radar](.apm/skills/tool-radar/SKILL.md)                         | Maintain a local developer-tool radar, decision log, observations, and usage footprints with the `radar` CLI.             |
+| [verifier](.apm/skills/verifier/SKILL.md)                             | Run deterministic verification checks and empirical probes, classifying pass, domain, and environment failures.           |
 
 ## Development
 
