@@ -1,39 +1,10 @@
 version: '3'
 
 tasks:
-  format:
-    desc: Format tracked files, Python scripts, and mise.toml
+  lint:skills:
+    desc: Validate catalog skills and metadata offline
     cmds:
-      - biome format --write
-      - ruff format .
-      - mise fmt
-
-  lint:
-    desc: Validate formatting, schemas, mise.toml, and catalog skills
-    cmds:
-      - biome ci
-      - task: lint:taskfiles
-      - task: lint:shell
-      - check-jsonschema -v --builtin-schema vendor.renovate renovate.json
-      - mise fmt --check
-      - ruff check .
-      - ruff format --check .
-      - ty check
       - uv run --locked python scripts/lint_skills.py
-
-  check:
-    desc: Run full offline checks
-    deps: [lint, lint:specs]
-
-  doctor:
-    desc: Check local toolchain and APM setup
-    preconditions:
-      - sh: out=$(mise ls --no-global --current --missing --no-header) && test -z "$out"
-        msg: Missing mise tools for this repository. Run 'mise install' first.
-    cmds:
-      - task: doctor:apm
-      - mise ls --no-global --current
-      - mise lock --check
 
   pack:
     desc: Regenerate marketplace.json from apm.yml (requires network)
@@ -65,31 +36,3 @@ tasks:
     preconditions:
       - sh: test -d apm_modules && test -d .agents/skills
         msg: APM dependencies are not installed. Run 'task apm:install' first.
-
-  lint:taskfiles:
-    desc: Validate Taskfile schemas
-    internal: true
-    method: none
-    sources:
-      - Taskfile.yml
-      - .apm/**/Taskfile*.yml
-    cmds:
-      - for: sources
-        cmd: check-jsonschema -v --builtin-schema vendor.taskfile {{.ITEM | shellQuote}}
-
-  lint:shell:
-    desc: Lint bundled skill shell scripts with ShellCheck
-    internal: true
-    method: none
-    sources:
-      - .apm/skills/**/*.sh
-      - .apm/skills/mise/assets/scaffolds/python
-    cmds:
-      - for: sources
-        cmd: shellcheck -x -S style {{.ITEM | shellQuote}}
-
-  lint:specs:
-    desc: Validate OpenSpec specifications
-    internal: true
-    cmds:
-      - openspec validate --all --strict

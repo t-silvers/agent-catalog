@@ -24,7 +24,7 @@ for entry in "${AGENTSKILLS_DOCS[@]}"; do
   src=${entry#*:}
   curl -fsSL "$AGENTSKILLS_BASE/$src" -o "$tmpdir/$dest.raw"
   test -s "$tmpdir/$dest.raw"
-  sed 's|](/\([^/]\)|](https://agentskills.io/\1|g' "$tmpdir/$dest.raw" > "$tmpdir/$dest"
+  sed 's|](/\([^/]\)|](https://agentskills.io/\1|g' "$tmpdir/$dest.raw" >"$tmpdir/$dest"
 done
 
 curl -fsSL "$OPENAI_URL" -o "$tmpdir/openai-skill-creator.md"

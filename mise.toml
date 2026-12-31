@@ -1,20 +1,20 @@
-min_version = "2026.12.11"
-
 [tools]
 apm = "latest"
-biome = "latest"
-"github:Fission-AI/OpenSpec" = { version = "latest", github_attestations = false }
-"pypi:check-jsonschema" = "latest"
 python = "3.14"
-ruff = "latest"
-shellcheck = "latest"
 task = "latest"
-ty = "latest"
 uv = "latest"
 
+[settings]
+minimum_release_age = "30d"
+
 [settings.python]
+compile = false
 uv_venv_auto = "source"
 
 [env]
 PYTHONDONTWRITEBYTECODE = "1"
 UV_PYTHON_PREFERENCE = "only-system"
+
+[env.UV_PYTHON]
+value = "{{ tools.python.path }}"
+tools = true

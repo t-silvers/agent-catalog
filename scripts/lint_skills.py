@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Offline static linter for agent-catalog skills, bundles, parity, and public safety."""
 
-from __future__ import annotations
-
 import re
 import sys
 from dataclasses import dataclass
@@ -85,18 +83,12 @@ def check_relative_links(
         for match in MD_LINK_RE.finditer(INLINE_CODE_RE.sub("", line)):
             raw = match.group(1).strip("<>")
             parsed = urlsplit(raw)
-            if (
-                not raw
-                or raw.startswith("#")
-                or parsed.scheme.lower() in EXTERNAL_SCHEMES
-            ):
+            if not raw or raw.startswith("#") or parsed.scheme.lower() in EXTERNAL_SCHEMES:
                 continue
             if rel_path := unquote(parsed.path):
                 resolved = (skill_dir / rel_path).resolve()
                 if not resolved.exists():
-                    errors.append(
-                        f"{rel_md}:{lineno}: broken relative link {rel_path!r}"
-                    )
+                    errors.append(f"{rel_md}:{lineno}: broken relative link {rel_path!r}")
                 elif not resolved.is_relative_to(skill_root):
                     errors.append(
                         f"{rel_md}:{lineno}: relative link {rel_path!r} escapes skill bundle"
@@ -110,9 +102,7 @@ def validate_skill(root: Path, skill_dir: Path) -> list[str]:
     rel_dir = skill_dir.relative_to(root)
 
     if (skill_dir / "apm.yml").exists():
-        errors.append(
-            f"{rel_dir}/apm.yml: forbidden inside .apm/skills/ (keep non-HYBRID)"
-        )
+        errors.append(f"{rel_dir}/apm.yml: forbidden inside .apm/skills/ (keep non-HYBRID)")
 
     skill_md = skill_dir / "SKILL.md"
     if not skill_md.is_file():
@@ -145,9 +135,7 @@ def validate_skill(root: Path, skill_dir: Path) -> list[str]:
 
     desc = fm.get("description")
     if not isinstance(desc, str) or not desc.strip() or len(desc) > 1024:
-        errors.append(
-            f"{rel_md}: frontmatter 'description' must be non-empty string <= 1024 chars"
-        )
+        errors.append(f"{rel_md}: frontmatter 'description' must be non-empty string <= 1024 chars")
 
     compat = fm.get("compatibility")
     if "compatibility" in fm and (
@@ -162,9 +150,7 @@ def validate_skill(root: Path, skill_dir: Path) -> list[str]:
         if not isinstance(meta, dict) or any(
             not isinstance(k, str) or not isinstance(v, str) for k, v in meta.items()
         ):
-            errors.append(
-                f"{rel_md}: frontmatter 'metadata' must map strings to strings"
-            )
+            errors.append(f"{rel_md}: frontmatter 'metadata' must map strings to strings")
 
     errors.extend(check_relative_links(skill_dir, body_lines, body_start, rel_md))
     return errors
@@ -182,9 +168,7 @@ def check_plugin(
     if (plugin_dir / "SKILL.md").exists():
         errors.append(f"{rel_dir}/SKILL.md: forbidden inside plugins/ bundle")
     if (plugin_dir / ".apm").exists():
-        errors.append(
-            f"{rel_dir}/.apm: forbidden inside plugins/ bundle (must stay hook-free)"
-        )
+        errors.append(f"{rel_dir}/.apm: forbidden inside plugins/ bundle (must stay hook-free)")
 
     plugin_yml = plugin_dir / "apm.yml"
     if not plugin_yml.is_file():
@@ -199,12 +183,8 @@ def check_plugin(
     if data.get("name") != name:
         errors.append(f"{rel_yml}: name {data.get('name')!r} != dir {name!r}")
     if "targets" in data or "target" in data:
-        errors.append(
-            f"{rel_yml}: targets/target forbidden (bundles must be target-agnostic)"
-        )
-    if root_pkg is not None and data.get("description", "") != root_pkg.get(
-        "description", ""
-    ):
+        errors.append(f"{rel_yml}: targets/target forbidden (bundles must be target-agnostic)")
+    if root_pkg is not None and data.get("description", "") != root_pkg.get("description", ""):
         errors.append(f"{rel_yml}: description out of sync with root apm.yml")
 
     deps = data.get("dependencies") or {}
@@ -218,9 +198,7 @@ def check_plugin(
 
     if mcps := deps.get("mcp") or []:
         if not name.endswith("-mcp"):
-            errors.append(
-                f"{rel_yml}: dependencies.mcp only allowed in plugins/*-mcp/ bundles"
-            )
+            errors.append(f"{rel_yml}: dependencies.mcp only allowed in plugins/*-mcp/ bundles")
         errors.extend(
             f"{rel_yml}: MCP entry {mcp!r} must use credential-free stdio transport"
             for mcp in mcps
@@ -244,10 +222,7 @@ def _check_local_parity(
         if str(v.get("source", "")).startswith(prefix)
     }
     return [
-        *(
-            f"apm.yml: missing {kind} {n!r}"
-            for n in sorted(disk_names - declared.keys())
-        ),
+        *(f"apm.yml: missing {kind} {n!r}" for n in sorted(disk_names - declared.keys())),
         *(f"apm.yml: stale {kind} {n!r}" for n in sorted(declared.keys() - disk_names)),
         *(
             f"apm.yml: {kind} {n!r} source {src!r} != {f'{prefix}{n}'!r}"
@@ -257,9 +232,7 @@ def _check_local_parity(
     ]
 
 
-def check_catalog(
-    root: Path, skill_names: set[str], plugin_dirs: list[Path]
-) -> list[str]:
+def check_catalog(root: Path, skill_names: set[str], plugin_dirs: list[Path]) -> list[str]:
     apm_yml = root / "apm.yml"
     if not apm_yml.is_file():
         return ["missing root apm.yml"]
@@ -289,18 +262,12 @@ def check_catalog(
         elif src.startswith("http://"):
             errors.append(f"apm.yml: upstream {pname!r} must use https://")
 
+    errors.extend(_check_local_parity("skill", "./.apm/skills/", skill_names, pkg_by_name))
     errors.extend(
-        _check_local_parity("skill", "./.apm/skills/", skill_names, pkg_by_name)
-    )
-    errors.extend(
-        _check_local_parity(
-            "plugin", "./plugins/", {d.name for d in plugin_dirs}, pkg_by_name
-        )
+        _check_local_parity("plugin", "./plugins/", {d.name for d in plugin_dirs}, pkg_by_name)
     )
     for plugin_dir in plugin_dirs:
-        errors.extend(
-            check_plugin(plugin_dir, pkg_by_name.get(plugin_dir.name), pkg_by_name)
-        )
+        errors.extend(check_plugin(plugin_dir, pkg_by_name.get(plugin_dir.name), pkg_by_name))
     return errors
 
 
@@ -366,9 +333,7 @@ def main() -> int:
             print(f"ERROR: {err}", file=sys.stderr)
         print(f"lint-skills: FAILED ({len(result.errors)} error(s))", file=sys.stderr)
         return 1
-    print(
-        f"lint-skills: OK ({result.skills} skills, {result.plugins} plugins, 0 errors)"
-    )
+    print(f"lint-skills: OK ({result.skills} skills, {result.plugins} plugins, 0 errors)")
     return 0
 
 
