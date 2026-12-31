@@ -22,7 +22,7 @@ for entry in "${DOCS[@]}"; do
   src=${entry#*:}
   curl -fsSL "$BASE_URL/$src" -o "$tmpdir/$dest.raw"
   test -s "$tmpdir/$dest.raw"
-  sed "s|](/\\([^/]\\)|](${SITE_URL}/\\1|g" "$tmpdir/$dest.raw" > "$tmpdir/$dest"
+  sed "s|](/\\([^/]\\)|](${SITE_URL}/\\1|g" "$tmpdir/$dest.raw" >"$tmpdir/$dest"
 done
 
 mkdir -p "$refs_dir"
